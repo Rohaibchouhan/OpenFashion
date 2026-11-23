@@ -23,6 +23,9 @@ export interface ProductCategory {
   description?: string;
   image?: string;
   itemCount?: number;
+  productCount?: number;
+  status?: string;
+  featured?: boolean;
   subcategories?: Array<{
     id: string;
     name: string;
@@ -68,6 +71,7 @@ export interface Product {
   compareAtPrice?: number;
   cost?: number;
   margin?: string;
+  lowStockThreshold?: number;
   status?: 'Active' | 'Draft' | 'Archived' | string;
 }
 

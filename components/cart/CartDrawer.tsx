@@ -141,7 +141,7 @@ export default function CartDrawer() {
                         {/* Qty */}
                         <div className="flex items-center border border-surface-variant rounded bg-white">
                           <button
-                            onClick={() => updateQuantity(item.itemKey, item.quantity - 1)}
+                            onClick={() => updateQuantity(item.itemKey || item.id, item.quantity - 1)}
                             className="px-2 py-0.5 text-xs text-secondary hover:text-black"
                           >
                             <Minus className="w-3 h-3" />
@@ -150,7 +150,7 @@ export default function CartDrawer() {
                             {item.quantity}
                           </span>
                           <button
-                            onClick={() => updateQuantity(item.itemKey, item.quantity + 1)}
+                            onClick={() => updateQuantity(item.itemKey || item.id, item.quantity + 1)}
                             className="px-2 py-0.5 text-xs text-secondary hover:text-black"
                           >
                             <Plus className="w-3 h-3" />
@@ -161,7 +161,7 @@ export default function CartDrawer() {
                         <div className="flex items-center gap-3 text-xs text-secondary">
                           <button
                             onClick={() => {
-                              saveForLater(item.itemKey);
+                              saveForLater(item.itemKey || item.id);
                               addToast(`Saved "${item.name}" for later`, 'info');
                             }}
                             title="Save for later"
@@ -172,7 +172,7 @@ export default function CartDrawer() {
                           </button>
                           <button
                             onClick={() => {
-                              removeItem(item.itemKey);
+                              removeItem(item.itemKey || item.id);
                               addToast(`Removed "${item.name}" from cart`, 'info');
                             }}
                             title="Remove item"
@@ -209,7 +209,7 @@ export default function CartDrawer() {
                       <div className="flex items-center gap-2 shrink-0">
                         <button
                           onClick={() => {
-                            moveToCart(item.itemKey);
+                            moveToCart(item.itemKey || item.id);
                             addToast(`Moved "${item.name}" to cart`, 'success');
                           }}
                           className="text-[11px] font-medium text-black underline hover:no-underline"
@@ -217,7 +217,7 @@ export default function CartDrawer() {
                           Move to Bag
                         </button>
                         <button
-                          onClick={() => removeSavedItem(item.itemKey)}
+                          onClick={() => removeSavedItem(item.itemKey || item.id)}
                           className="text-secondary hover:text-rose-600 p-1"
                         >
                           <X className="w-3 h-3" />

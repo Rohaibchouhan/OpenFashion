@@ -5,15 +5,28 @@ import { Customer, User } from './user';
 export type AdminKPIPeriod = '30d' | 'quarter' | 'ytd';
 
 export interface AdminKPIMetrics {
-  totalRevenue: number;
-  ordersCount: number;
-  newClients: number;
-  averageOrderValue: number;
-  returnRate: string;
+  totalRevenue: number | string;
+  revenueGrowth?: string;
+  ordersCount?: number;
+  totalOrders?: number | string;
+  ordersGrowth?: string;
+  newClients?: number;
+  totalCustomers?: number | string;
+  vipCustomers?: number | string;
+  averageOrderValue?: number;
+  aov?: number | string;
+  profitMargin?: string;
+  pendingOrders?: number | string;
+  returnsTotal?: string | number;
+  conversionRate?: string;
+  netRevenue?: string | number;
+  returnRate?: string;
+  chartData?: Array<{ date: string; revenue: number; profit: number; orders: number }>;
 }
 
 export interface InventoryVariant {
   size: string;
+  color?: string;
   stock: number;
   available: number;
 }
@@ -21,19 +34,23 @@ export interface InventoryVariant {
 export interface AdminInventoryItem {
   id: string;
   sku: string;
-  title: string;
+  title?: string;
+  productName?: string;
   category: string;
+  gender?: string;
   unitPrice: number;
   totalStock: number;
+  reservedStock?: number;
   availableStock: number;
   reorderPoint: number;
   status: 'In Stock' | 'Low Stock Alert' | 'Out of Stock' | string;
   totalValuation: number;
+  image?: string;
   variants: InventoryVariant[];
 }
 
 export interface ReturnTimelineEvent {
-  id: string;
+  id?: string;
   title: string;
   description: string;
   date: string;
@@ -55,29 +72,72 @@ export interface ReturnRequest {
   id: string;
   orderId: string;
   customerName: string;
-  customerEmail: string;
-  requestDate: string;
-  items: ReturnItem[];
-  reason: string;
+  customerEmail?: string;
+  requestDate?: string;
+  date?: string;
+  productName?: string;
+  refundAmount?: string | number;
+  items?: ReturnItem[];
+  reason?: string;
   status:
     | 'Pending Review'
+    | 'Item Received'
+    | 'Pending Inspection'
     | 'Inspection Passed'
     | 'Inspection Failed'
     | 'Approved & Refunded'
     | 'Store Credit Issued'
     | 'Exchange Authorized'
+    | 'Completed'
     | 'Rejected'
     | string;
-  timeline: ReturnTimelineEvent[];
-  inspection: {
-    status: string;
+  customer?: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    id?: string;
+    type?: string;
+    shippingAddress?: { street?: string; city?: string; postalCode?: string; country?: string };
+  };
+  product?: {
+    name?: string;
+    sku?: string;
+    category?: string;
+    size?: string;
+    color?: string;
+    quantity?: number;
+    originalPrice?: number;
+    finalPrice?: number;
+    image?: string;
+  };
+  returnInfo?: {
+    reason?: string;
+    requestedAction?: string;
+    returnMethod?: string;
+    customerExplanation?: string;
+    customerNotes?: string;
+    shippingInfo?: { carrier?: string; trackingNumber?: string; status?: string };
+  };
+  timeline?: ReturnTimelineEvent[];
+  inspection?: {
+    status?: string;
     notes?: string;
     inspector?: string;
+    inspectorName?: string;
+    inspectionDate?: string;
+    productCondition?: string;
+    tagsAndPackaging?: string;
+    signsOfWear?: string;
   };
-  financial: {
-    refundAmount: number;
-    method: string;
-    processingStatus: string;
+  financial?: {
+    refundAmount?: number | string;
+    method?: string;
+    refundMethod?: string;
+    processingStatus?: string;
+    transactionReference?: string;
+    originalOrderAmount?: number;
+    returnedProductAmount?: number;
+    applicableDeductions?: number;
   };
 }
 
@@ -145,8 +205,11 @@ export interface AdminNotification {
 }
 
 export interface InventoryValuation {
-  totalValue: number;
-  totalUnits: number;
-  lowStockCount: number;
-  outOfStockCount: number;
+  totalValue?: number;
+  totalValuation?: string | number;
+  totalUnits?: number | string;
+  availableUnits?: number | string;
+  reservedUnits?: number | string;
+  lowStockCount?: number;
+  outOfStockCount?: number;
 }

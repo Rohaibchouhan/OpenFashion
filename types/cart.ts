@@ -1,6 +1,6 @@
 export interface CartItem {
   id: string;
-  itemKey: string;
+  itemKey?: string;
   slug?: string;
   name: string;
   price: number;
@@ -17,6 +17,7 @@ export interface AppliedPromo {
   code: string;
   discountType: 'percentage' | 'fixed' | 'shipping' | string;
   value: number;
+  description?: string;
 }
 
 export interface CartSummary {

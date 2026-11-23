@@ -524,9 +524,9 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
             completed: true,
           };
 
-          const updatedTimeline = [...r.timeline, newEvent];
-          let updatedInspection = { ...r.inspection };
-          let updatedFinancial = { ...r.financial };
+          const updatedTimeline = [...(r.timeline || []), newEvent];
+          let updatedInspection = { status: 'Pending Review', ...(r.inspection || {}) };
+          let updatedFinancial = { ...(r.financial || {}) };
 
           if (newStatus === 'Inspection Passed') {
             updatedInspection.status = 'Inspection Passed';

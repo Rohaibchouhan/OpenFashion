@@ -4,3 +4,6 @@ export * from './order';
 export * from './user';
 export * from './admin';
 export * from './api';
+
+export type AdminUser = import('./user').User;
+
