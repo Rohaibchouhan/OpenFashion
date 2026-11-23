@@ -69,18 +69,18 @@ The project contains **116 JavaScript files** in the frontend, categorized as fo
 - Consumes: npm dependencies
 - Produces: TypeScript compiler configuration with strict mode and path alias `@/*`
 
-- [ ] **Step 1: Install TypeScript dependencies**
+- [x] **Step 1: Install TypeScript dependencies**
 Run:
 ```bash
 npm install --save-dev typescript @types/react @types/react-dom @types/node
 ```
 
-- [ ] **Step 2: Create `tsconfig.json`**
+- [x] **Step 2: Create `tsconfig.json`**
 Configure strict typechecking, Next.js plugin, JSX preserve, and path aliases:
 ```json
 {
   "compilerOptions": {
-    "target": "es5",
+    "target": "es2020",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
@@ -107,10 +107,10 @@ Configure strict typechecking, Next.js plugin, JSX preserve, and path aliases:
 }
 ```
 
-- [ ] **Step 3: Remove `jsconfig.json` and convert `tailwind.config.js` to TypeScript**
+- [x] **Step 3: Remove `jsconfig.json` and convert `tailwind.config.js` to TypeScript**
 Delete `jsconfig.json`. Add `import type { Config } from 'tailwindcss'` to `tailwind.config.ts`.
 
-- [ ] **Step 4: Verify initial setup**
+- [x] **Step 4: Verify initial setup**
 Run: `npx tsc --noEmit`
 Expected: Passes or reports missing types for JS files.
 

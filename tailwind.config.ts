@@ -1,10 +1,11 @@
-/** @type {import('tailwindcss').Config} */
-module.exports = {
+import type { Config } from 'tailwindcss';
+
+const config: Config = {
   darkMode: 'class',
   content: [
-    './app/**/*.{js,jsx}',
-    './components/**/*.{js,jsx}',
-    './lib/**/*.{js,jsx}',
+    './app/**/*.{js,jsx,ts,tsx}',
+    './components/**/*.{js,jsx,ts,tsx}',
+    './lib/**/*.{js,jsx,ts,tsx}',
   ],
   theme: {
     extend: {
@@ -55,24 +56,24 @@ module.exports = {
           sand: '#E9DECF',
           taupe: '#655D51',
           gold: '#C5A880',
-          border: '#E4E2DF'
+          border: '#E4E2DF',
         },
         // Stitch Admin Atelier Tokens
-        "surface-lowest": "#FFFFFF",
-        "surface-low": "#FAF8F5",
-        "surface-high": "#EFECE6",
-        "surface-highest": "#E6E2DC",
-        "border-subtle": "#E8E4DE",
-        "border-medium": "#D8D3CC",
-        "primary-soft": "#2A2A2A",
-        "secondary-dark": "#3D3934",
-        "gold": "#967540",
-        "gold-light": "#F8F3EA",
-        "gold-border": "#E5D7BE",
-        "accent-green": "#2B6343",
-        "accent-green-bg": "#EBF4EE",
-        "accent-crimson": "#A62B2B",
-        "accent-crimson-bg": "#FCECEC"
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#FAF8F5',
+        'surface-high': '#EFECE6',
+        'surface-highest': '#E6E2DC',
+        'border-subtle': '#E8E4DE',
+        'border-medium': '#D8D3CC',
+        'primary-soft': '#2A2A2A',
+        'secondary-dark': '#3D3934',
+        gold: '#967540',
+        'gold-light': '#F8F3EA',
+        'gold-border': '#E5D7BE',
+        'accent-green': '#2B6343',
+        'accent-green-bg': '#EBF4EE',
+        'accent-crimson': '#A62B2B',
+        'accent-crimson-bg': '#FCECEC',
       },
       fontFamily: {
         serif: ['var(--font-playfair)', 'Playfair Display', 'Georgia', 'serif'],
@@ -83,16 +84,18 @@ module.exports = {
       spacing: {
         'margin-desktop': '4rem',
         'margin-tablet': '2.5rem',
-        'margin': '1.25rem',
+        margin: '1.25rem',
         'gutter-desktop': '2.5rem',
-        'gutter': '1.5rem',
+        gutter: '1.5rem',
       },
       boxShadow: {
-        'velora': '0 4px 20px -2px rgba(18, 18, 18, 0.05)',
+        velora: '0 4px 20px -2px rgba(18, 18, 18, 0.05)',
         'velora-lg': '0 10px 30px -4px rgba(18, 18, 18, 0.08)',
         'velora-card': '0 2px 12px 0 rgba(18, 18, 18, 0.04)',
-      }
+      },
     },
   },
   plugins: [],
 };
+
+export default config;
