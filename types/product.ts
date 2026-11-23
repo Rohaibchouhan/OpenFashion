@@ -1,0 +1,94 @@
+export interface ProductColor {
+  name: string;
+  hex: string;
+  image?: string;
+}
+
+export interface ProductVariant {
+  id?: string | number;
+  sku?: string;
+  color?: string;
+  size?: string;
+  price?: number;
+  originalPrice?: number;
+  stock?: number;
+  available?: number;
+  inStock?: boolean;
+}
+
+export interface ProductCategory {
+  id: string;
+  name: string;
+  slug: string;
+  description?: string;
+  image?: string;
+  itemCount?: number;
+  subcategories?: Array<{
+    id: string;
+    name: string;
+    slug: string;
+    description?: string;
+  }> | string[];
+}
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  title?: string;
+  price: number;
+  originalPrice?: number;
+  discount?: number | null;
+  category: string;
+  categoryName?: string;
+  subcategory?: string;
+  gender?: 'women' | 'men' | 'unisex' | string;
+  images: string[];
+  colors?: ProductColor[];
+  sizes?: string[];
+  description?: string;
+  details?: string[];
+  care?: string[];
+  fit?: string;
+  material?: string;
+  badge?: string | null;
+  isFeatured?: boolean;
+  isNewArrival?: boolean;
+  isBestSeller?: boolean;
+  rating?: number;
+  reviewsCount?: number;
+  salesCount?: number;
+  defaultSku?: string;
+  variants?: ProductVariant[];
+  stock?: number;
+  inStock?: boolean;
+  status?: 'Active' | 'Draft' | 'Archived' | string;
+}
+
+export interface ProductFilters {
+  category?: string;
+  subcategory?: string;
+  gender?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  priceRange?: [number, number];
+  colors?: string[];
+  sizes?: string[];
+  sort?: string;
+  search?: string;
+  inStockOnly?: boolean;
+  page?: number;
+  per_page?: number;
+}
+
+export interface ProductReview {
+  id: string;
+  productId: string;
+  author: string;
+  rating: number;
+  date: string;
+  title?: string;
+  content: string;
+  verified?: boolean;
+  helpfulCount?: number;
+}

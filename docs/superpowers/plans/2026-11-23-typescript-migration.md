@@ -137,16 +137,16 @@ Expected: Passes or reports missing types for JS files.
   - `AdminKPIs`, `InventoryItem`, `ReturnRequest`, `Promotion`, `AdminSettings`
   - `ApiResponse<T>`, `PaginatedResponse<T>`, `ApiError`
 
-- [ ] **Step 1: Create `types/product.ts` and `types/cart.ts`**
+- [x] **Step 1: Create `types/product.ts` and `types/cart.ts`**
 Define interfaces matching existing product schema and cart attributes.
 
-- [ ] **Step 2: Create `types/order.ts` and `types/user.ts`**
+- [x] **Step 2: Create `types/order.ts` and `types/user.ts`**
 Define customer, user management, order timeline, and address types.
 
-- [ ] **Step 3: Create `types/admin.ts` and `types/api.ts`**
+- [x] **Step 3: Create `types/admin.ts` and `types/api.ts`**
 Define inventory items, returns, KPIs, settings, and standardized API envelopes.
 
-- [ ] **Step 4: Create `types/index.ts`**
+- [x] **Step 4: Create `types/index.ts`**
 Re-export all domain types for unified imports (`import { Product, CartItem } from '@/types'`).
 
 ---
