@@ -35,10 +35,10 @@ export default function CartDrawer() {
 
   if (!isCartOpen) return null;
 
-  const handleApplyPromo = (e) => {
+  const handleApplyPromo = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!promoInput.trim()) return;
-    const result = applyPromo(promoInput);
+    const result = await applyPromo(promoInput);
     if (result.success) {
       addToast(result.message, 'success');
       setPromoInput('');
@@ -110,7 +110,7 @@ export default function CartDrawer() {
                       <div>
                         <div className="flex justify-between items-start gap-2">
                           <Link
-                            href={`/products/${item.slug}`}
+                            href={`/products/${item.slug || item.id}`}
                             onClick={closeCart}
                             className="text-xs font-serif font-medium text-on-surface hover:text-secondary line-clamp-1 transition-colors"
                           >
@@ -240,7 +240,7 @@ export default function CartDrawer() {
                     <div className="flex items-center gap-2">
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
                       <span>
-                        Promo <strong>{appliedPromo.code}</strong> applied ({appliedPromo.description})
+                        Promo <strong>{appliedPromo.code}</strong> applied ({appliedPromo.discountType})
                       </span>
                     </div>
                     <button

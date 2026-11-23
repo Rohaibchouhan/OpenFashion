@@ -238,16 +238,16 @@ Expected: Zero type errors in `store/` and `hooks/`.
 - Consumes: `types/*`, `store/*`, `hooks/*`
 - Produces: Typed React functional components with `React.FC<Props>` or `(props: Props)`
 
-- [ ] **Step 1: Convert common and layout components**
+- [x] **Step 1: Convert common and layout components**
 Define prop interfaces for modals, headers, navigation, footer, breadcrumbs, and toast containers.
 
-- [ ] **Step 2: Convert product components and cart drawer**
+- [x] **Step 2: Convert product components and cart drawer**
 Type `ProductCardProps { product: Product; className?: string }`, `ProductFiltersProps`, `ProductGridProps`, and `CartDrawer`.
 
-- [ ] **Step 3: Convert homepage section components**
+- [x] **Step 3: Convert homepage section components**
 Type carousel props, campaign cards, showcase grids, and newsletter subscription forms.
 
-- [ ] **Step 4: Verify Storefront Component Types**
+- [x] **Step 4: Verify Storefront Component Types**
 Run: `npx tsc --noEmit`
 Expected: Zero type errors in storefront components.
 

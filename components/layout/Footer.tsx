@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useToastStore } from '@/store/toast-store';
 
 export default function Footer() {
@@ -10,7 +10,7 @@ export default function Footer() {
   const [subscribed, setSubscribed] = useState(false);
   const { addToast } = useToastStore();
 
-  const handleSubscribe = (e) => {
+  const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes('@')) {
       addToast('Please enter a valid email address.', 'error');

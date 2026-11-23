@@ -5,7 +5,12 @@ import { X, Heart, User, Package, HelpCircle, ChevronRight, ShoppingBag } from '
 import { useWishlist } from '@/hooks/use-wishlist';
 import { useCart } from '@/hooks/use-cart';
 
-export default function MobileNavigation({ isOpen, onClose }) {
+export interface MobileNavigationProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function MobileNavigation({ isOpen, onClose }: MobileNavigationProps) {
   const { itemCount: wishlistCount } = useWishlist();
   const { itemCount: cartCount, openCart } = useCart();
 

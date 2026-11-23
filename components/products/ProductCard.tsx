@@ -3,14 +3,20 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eye, ShoppingBag, Check } from 'lucide-react';
+import { Eye, ShoppingBag } from 'lucide-react';
 import WishlistButton from './WishlistButton';
 import PriceDisplay from './PriceDisplay';
 import { useQuickViewStore } from '@/store/quickview-store';
 import { useCartStore } from '@/store/cart-store';
 import { useToastStore } from '@/store/toast-store';
+import { Product } from '@/types';
 
-export default function ProductCard({ product, className = '' }) {
+export interface ProductCardProps {
+  product: Product;
+  className?: string;
+}
+
+export default function ProductCard({ product, className = '' }: ProductCardProps) {
   const { openQuickView } = useQuickViewStore();
   const { addItem } = useCartStore();
   const { addToast } = useToastStore();
@@ -19,7 +25,7 @@ export default function ProductCard({ product, className = '' }) {
   const activeColor = product.colors && product.colors.length > 0 ? product.colors[activeColorIndex] : null;
   const displayImage = activeColor?.image || product.images[0];
 
-  const handleQuickAdd = (e) => {
+  const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
 
@@ -48,7 +54,7 @@ export default function ProductCard({ product, className = '' }) {
     addToast(`Added "${product.name}" to your bag`, 'success');
   };
 
-  const handleQuickView = (e) => {
+  const handleQuickView = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     openQuickView(product);

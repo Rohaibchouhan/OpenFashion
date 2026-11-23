@@ -40,7 +40,7 @@ export default function CollectionsSection() {
 
         {/* Categories Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {categories.map((cat) => (
+          {categories.map((cat: any) => (
             <Link
               key={cat.id}
               href={`/categories/${cat.slug}`}

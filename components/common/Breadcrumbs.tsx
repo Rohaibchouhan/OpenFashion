@@ -1,7 +1,16 @@
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
-export default function Breadcrumbs({ items }) {
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface BreadcrumbsProps {
+  items?: BreadcrumbItem[];
+}
+
+export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   if (!items || items.length === 0) return null;
 
   return (

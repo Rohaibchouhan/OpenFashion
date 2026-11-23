@@ -1,7 +1,17 @@
 import Image from 'next/image';
-import { Star, Quote } from 'lucide-react';
+import { Star } from 'lucide-react';
 
-const TESTIMONIALS = [
+export interface TestimonialItem {
+  quote: string;
+  author: string;
+  role: string;
+  location: string;
+  image: string;
+  rating: number;
+  purchasedItem: string;
+}
+
+const TESTIMONIALS: TestimonialItem[] = [
   {
     quote:
       'The Structured Double-Breasted Wool Coat is genuinely comparable to Savile Row bespoke tailoring. The shoulder structure and weight of the Biella wool exceeded every expectation.',

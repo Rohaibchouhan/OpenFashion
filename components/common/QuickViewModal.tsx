@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { X, Check, Star, ShoppingBag, Eye, ArrowRight } from 'lucide-react';
+import { X, Check, Star, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useQuickViewStore } from '@/store/quickview-store';
 import { useCartStore } from '@/store/cart-store';
 import { useToastStore } from '@/store/toast-store';
@@ -15,8 +15,8 @@ export default function QuickViewModal() {
   const { addItem } = useCartStore();
   const { addToast } = useToastStore();
 
-  const [selectedColor, setSelectedColor] = useState(null);
-  const [selectedSize, setSelectedSize] = useState(null);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
 
@@ -32,16 +32,17 @@ export default function QuickViewModal() {
   if (!isOpen || !product) return null;
 
   // Find active variant if any
-  const activeVariant = product.variants?.find((v) => {
-    const matchColor = !selectedColor || v.color === selectedColor;
-    const matchSize = !selectedSize || v.size === selectedSize;
-    return matchColor && matchSize;
-  }) || product.variants?.[0];
+  const activeVariant =
+    product.variants?.find((v) => {
+      const matchColor = !selectedColor || v.color === selectedColor;
+      const matchSize = !selectedSize || v.size === selectedSize;
+      return matchColor && matchSize;
+    }) || product.variants?.[0];
 
-  const currentPrice = activeVariant ? activeVariant.price : product.price;
-  const currentOriginalPrice = activeVariant ? activeVariant.originalPrice : product.originalPrice;
-  const inStock = activeVariant ? activeVariant.stock > 0 : true;
-  const currentSku = activeVariant ? activeVariant.sku : product.defaultSku || `VEL-${product.id}`;
+  const currentPrice = activeVariant?.price ?? product.price;
+  const currentOriginalPrice = activeVariant?.originalPrice ?? product.originalPrice;
+  const inStock = activeVariant ? (activeVariant.stock ?? 0) > 0 : true;
+  const currentSku = activeVariant?.sku ?? product.defaultSku ?? `VEL-${product.id}`;
 
   const handleAddToCart = () => {
     if (!inStock) {
@@ -138,7 +139,7 @@ export default function QuickViewModal() {
                 <div className="flex items-center gap-1 text-amber-500">
                   <Star className="w-3.5 h-3.5 fill-current" />
                   <span className="font-semibold text-on-surface">{product.rating}</span>
-                  <span className="text-secondary">({product.reviewCount} reviews)</span>
+                  <span className="text-secondary">({product.reviewsCount || 0} reviews)</span>
                 </div>
                 <span>|</span>
                 <span className="font-mono text-secondary">SKU: {currentSku}</span>
@@ -156,7 +157,7 @@ export default function QuickViewModal() {
 
               {/* Short description */}
               <p className="text-sm text-secondary font-light leading-relaxed mb-6">
-                {product.shortDescription || product.description}
+                {product.description}
               </p>
 
               {/* Variations - Color Selection */}

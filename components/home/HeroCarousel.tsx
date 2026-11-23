@@ -5,7 +5,18 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
 
-const SLIDES = [
+export interface HeroSlide {
+  id: number;
+  badge: string;
+  titleLine1: string;
+  titleLine2: string;
+  subtitle: string;
+  image: string;
+  primaryCta: { label: string; href: string };
+  secondaryCta: { label: string; href: string } | null;
+}
+
+const SLIDES: HeroSlide[] = [
   {
     id: 1,
     badge: 'New Season 2026',
@@ -68,11 +79,11 @@ export default function HeroCarousel() {
   };
 
   // Touch Swipe Handlers
-  const handleTouchStart = (e) => {
+  const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.targetTouches[0].clientX;
   };
 
-  const handleTouchMove = (e) => {
+  const handleTouchMove = (e: React.TouchEvent) => {
     touchEndX.current = e.targetTouches[0].clientX;
   };
 

@@ -1,6 +1,22 @@
 import { formatCurrency } from '@/lib/utils/format';
 
-export default function PriceDisplay({ price, originalPrice, discount, className = '', priceClassName = '', originalClassName = '' }) {
+export interface PriceDisplayProps {
+  price: number;
+  originalPrice?: number;
+  discount?: number | null;
+  className?: string;
+  priceClassName?: string;
+  originalClassName?: string;
+}
+
+export default function PriceDisplay({
+  price,
+  originalPrice,
+  discount,
+  className = '',
+  priceClassName = '',
+  originalClassName = '',
+}: PriceDisplayProps) {
   const hasDiscount = originalPrice && originalPrice > price;
 
   return (
@@ -13,11 +29,11 @@ export default function PriceDisplay({ price, originalPrice, discount, className
           {formatCurrency(originalPrice)}
         </span>
       )}
-      {hasDiscount && discount > 0 && (
+      {hasDiscount && discount && discount > 0 ? (
         <span className="text-xs font-medium text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded">
           -{discount}%
         </span>
-      )}
+      ) : null}
     </div>
   );
 }

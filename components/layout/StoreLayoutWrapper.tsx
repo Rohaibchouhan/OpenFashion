@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
@@ -9,7 +9,11 @@ import QuickViewModal from '@/components/common/QuickViewModal';
 import ToastContainer from '@/components/common/ToastContainer';
 import { useCatalogStore } from '@/store/catalog-store';
 
-export default function StoreLayoutWrapper({ children }) {
+export interface StoreLayoutWrapperProps {
+  children: ReactNode;
+}
+
+export default function StoreLayoutWrapper({ children }: StoreLayoutWrapperProps) {
   const pathname = usePathname();
   const isAdmin = pathname?.startsWith('/admin');
   const { isLoaded, isLoading, fetchCatalog } = useCatalogStore();

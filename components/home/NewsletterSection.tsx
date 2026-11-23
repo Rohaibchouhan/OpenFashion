@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ArrowRight } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useToastStore } from '@/store/toast-store';
 
 export default function NewsletterSection() {
@@ -9,7 +9,7 @@ export default function NewsletterSection() {
   const [subscribed, setSubscribed] = useState(false);
   const { addToast } = useToastStore();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes('@')) {
       addToast('Please enter a valid email address.', 'error');

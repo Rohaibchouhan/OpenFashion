@@ -8,7 +8,12 @@ import { Search, X, ArrowRight, TrendingUp, History } from 'lucide-react';
 import { useCatalogStore } from '@/store/catalog-store';
 import { formatCurrency } from '@/lib/utils/format';
 
-export default function SearchOverlay({ isOpen, onClose }) {
+export interface SearchOverlayProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export default function SearchOverlay({ isOpen, onClose }: SearchOverlayProps) {
   const { products } = useCatalogStore();
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState([
@@ -17,7 +22,7 @@ export default function SearchOverlay({ isOpen, onClose }) {
     'Nappa Sneakers',
     'Cashmere',
   ]);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
   const popularSearches = ['Camel Wool Coat', 'Italian Loafers', 'Slip Dress', 'Titanium Sunglasses', 'Cashmere Scarf'];
@@ -35,14 +40,17 @@ export default function SearchOverlay({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   const filteredProducts = query.trim()
-    ? products.filter((p) =>
-        p.name.toLowerCase().includes(query.toLowerCase()) ||
-        (p.categoryName && p.categoryName.toLowerCase().includes(query.toLowerCase())) ||
-        (p.description && p.description.toLowerCase().includes(query.toLowerCase()))
-      ).slice(0, 4)
+    ? products
+        .filter(
+          (p) =>
+            p.name.toLowerCase().includes(query.toLowerCase()) ||
+            (p.categoryName && p.categoryName.toLowerCase().includes(query.toLowerCase())) ||
+            (p.description && p.description.toLowerCase().includes(query.toLowerCase()))
+        )
+        .slice(0, 4)
     : [];
 
-  const handleSearchSubmit = (e) => {
+  const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!query.trim()) return;
 
@@ -54,7 +62,7 @@ export default function SearchOverlay({ isOpen, onClose }) {
     onClose();
   };
 
-  const handleTermClick = (term) => {
+  const handleTermClick = (term: string) => {
     setQuery(term);
     router.push(`/search?q=${encodeURIComponent(term)}`);
     onClose();

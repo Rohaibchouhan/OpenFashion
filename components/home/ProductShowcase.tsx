@@ -7,7 +7,7 @@ import ProductGrid from '@/components/products/ProductGrid';
 import { useCatalogStore } from '@/store/catalog-store';
 
 export default function ProductShowcase() {
-  const [activeTab, setActiveTab] = useState('featured');
+  const [activeTab, setActiveTab] = useState<'featured' | 'new' | 'bestsellers'>('featured');
   const { featured, newArrivals, bestSellers, isLoaded, fetchCatalog, isLoading } = useCatalogStore();
 
   useEffect(() => {
@@ -74,13 +74,13 @@ export default function ProductShowcase() {
         </div>
 
         {/* Dynamic Product Grid */}
-        <ProductGrid products={currentProducts} columns={4} />
+        <ProductGrid products={currentProducts} />
 
         {/* View All Collection CTA */}
         <div className="mt-16 text-center">
           <Link
             href="/shop"
-            className="inline-flex items-center space-x-3 px-8 py-4 bg-primary text-on-primary hover:bg-primary-hover text-xs uppercase tracking-widest font-semibold transition-all duration-200"
+            className="inline-flex items-center space-x-3 px-8 py-4 bg-primary text-on-primary hover:bg-[#252525] text-xs uppercase tracking-widest font-semibold transition-all duration-200"
           >
             <span>Explore Complete Collection</span>
             <ArrowRight className="w-4 h-4" />

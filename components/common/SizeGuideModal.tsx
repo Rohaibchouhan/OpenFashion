@@ -2,7 +2,13 @@
 
 import { X } from 'lucide-react';
 
-export default function SizeGuideModal({ isOpen, onClose, category = 'clothing' }) {
+export interface SizeGuideModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  category?: string;
+}
+
+export default function SizeGuideModal({ isOpen, onClose, category = 'clothing' }: SizeGuideModalProps) {
   if (!isOpen) return null;
 
   return (

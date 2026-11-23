@@ -3,6 +3,27 @@
 import { X, RotateCcw } from 'lucide-react';
 import { useCatalogStore } from '@/store/catalog-store';
 
+export interface FilterState {
+  gender: string;
+  category: string;
+  subcategory?: string;
+  colors: string[];
+  sizes: string[];
+  priceRange: [number, number];
+  search?: string;
+  sortBy?: string;
+  [key: string]: any;
+}
+
+export interface ProductFiltersProps {
+  filters: FilterState;
+  setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
+  onReset: () => void;
+  totalCount: number;
+  isMobile?: boolean;
+  onCloseMobile?: () => void;
+}
+
 export default function ProductFilters({
   filters,
   setFilters,
@@ -10,7 +31,7 @@ export default function ProductFilters({
   totalCount,
   isMobile = false,
   onCloseMobile,
-}) {
+}: ProductFiltersProps) {
   const { categories } = useCatalogStore();
 
   const genderOptions = [
@@ -38,15 +59,15 @@ export default function ProductFilters({
 
   const sizeOptions = ['XS', 'S', 'M', 'L', 'XL', 'EU 39', 'EU 40', 'EU 41', 'EU 42', 'EU 43', 'EU 44', 'One Size'];
 
-  const handleGenderChange = (val) => {
+  const handleGenderChange = (val: string) => {
     setFilters((prev) => ({ ...prev, gender: val }));
   };
 
-  const handleCategoryChange = (val) => {
+  const handleCategoryChange = (val: string) => {
     setFilters((prev) => ({ ...prev, category: val, subcategory: 'all' }));
   };
 
-  const handleColorToggle = (colorName) => {
+  const handleColorToggle = (colorName: string) => {
     setFilters((prev) => {
       const exists = prev.colors.includes(colorName);
       return {
@@ -56,7 +77,7 @@ export default function ProductFilters({
     });
   };
 
-  const handleSizeToggle = (size) => {
+  const handleSizeToggle = (size: string) => {
     setFilters((prev) => {
       const exists = prev.sizes.includes(size);
       return {
@@ -66,7 +87,7 @@ export default function ProductFilters({
     });
   };
 
-  const handlePriceChange = (e) => {
+  const handlePriceChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const maxVal = Number(e.target.value);
     setFilters((prev) => ({ ...prev, priceRange: [prev.priceRange[0], maxVal] }));
   };

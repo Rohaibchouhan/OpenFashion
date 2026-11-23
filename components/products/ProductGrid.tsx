@@ -1,6 +1,17 @@
 import ProductCard from './ProductCard';
+import { Product } from '@/types';
 
-export default function ProductGrid({ products, viewMode = 'grid', emptyMessage = 'No products found.' }) {
+export interface ProductGridProps {
+  products: Product[];
+  viewMode?: 'grid' | 'list';
+  emptyMessage?: string;
+}
+
+export default function ProductGrid({
+  products,
+  viewMode = 'grid',
+  emptyMessage = 'No products found.',
+}: ProductGridProps) {
   if (!products || products.length === 0) {
     return (
       <div className="py-16 text-center">
