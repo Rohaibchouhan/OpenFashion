@@ -7,6 +7,7 @@ import { Product, ProductCategory, ProductFilters } from '@/types';
 export interface CatalogFilterParams extends ProductFilters {
   sortBy?: string;
   shortDescription?: string;
+  query?: string;
 }
 
 export interface CatalogStore {

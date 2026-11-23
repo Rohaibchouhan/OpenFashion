@@ -263,13 +263,13 @@ Expected: Zero type errors in storefront components.
 - Consumes: `types/admin.ts`, `store/admin-store.ts`
 - Produces: Fully typed Admin components with modal callbacks and form payloads
 
-- [ ] **Step 1: Convert Admin layout components (`AdminHeader.tsx`, `AdminSidebar.tsx`, `AdminToastContainer.tsx`)**
+- [x] **Step 1: Convert Admin layout components (`AdminHeader.tsx`, `AdminSidebar.tsx`, `AdminToastContainer.tsx`)**
 Type collapse toggles, search handlers, notification dropdowns, and admin badge statuses.
 
-- [ ] **Step 2: Convert Admin modals and drawers**
+- [x] **Step 2: Convert Admin modals and drawers**
 Type form fields, product editor state, order detail drawer props, user management modal, customer notes modal, and discount creator.
 
-- [ ] **Step 3: Verify Admin Component Types**
+- [x] **Step 3: Verify Admin Component Types**
 Run: `npx tsc --noEmit`
 Expected: Zero type errors in `components/admin/`.
 
@@ -303,16 +303,16 @@ Expected: Zero type errors in `components/admin/`.
 - Consumes: Next.js App Router route interfaces (`{ params: { slug: string } }`, `{ searchParams: { [key: string]: string | string[] | undefined } }`)
 - Produces: Type-checked App Router pages and metadata
 
-- [ ] **Step 1: Convert Root layout and home page**
+- [x] **Step 1: Convert Root layout and home page**
 Type metadata object, root HTML/body children props `({ children }: { children: React.ReactNode })`.
 
-- [ ] **Step 2: Convert customer-facing pages (catalog, product detail, checkout, auth)**
+- [x] **Step 2: Convert customer-facing pages (catalog, product detail, checkout, auth)**
 Type route params for `products/[slug]` and `categories/[slug]`, react-hook-form bindings, and checkout submission.
 
-- [ ] **Step 3: Convert admin layout and all admin sub-pages**
+- [x] **Step 3: Convert admin layout and all admin sub-pages**
 Type admin tab navigation, route parameters for `returns/[id]` and `users/[id]`, and data table filter inputs.
 
-- [ ] **Step 4: Verify App Router Types**
+- [x] **Step 4: Verify App Router Types**
 Run: `npx tsc --noEmit`
 Expected: Zero type errors in `app/`.
 
@@ -324,17 +324,17 @@ Expected: Zero type errors in `app/`.
 - Inspect: All migrated files
 - Verify: Full project type integrity and Next.js production build
 
-- [ ] **Step 1: Verify clean JS removal**
+- [x] **Step 1: Verify clean JS removal**
 Confirm that no unwanted `.js` / `.jsx` files remain in `app/`, `components/`, `hooks/`, `lib/`, `store/`.
 
-- [ ] **Step 2: Run complete type check**
+- [x] **Step 2: Run complete type check**
 Run:
 ```bash
 npx tsc --noEmit
 ```
 Expected: Exit code 0, 0 errors found.
 
-- [ ] **Step 3: Run Next.js production build**
+- [x] **Step 3: Run Next.js production build**
 Run:
 ```bash
 npm run build
