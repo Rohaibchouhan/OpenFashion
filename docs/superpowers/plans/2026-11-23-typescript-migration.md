@@ -173,16 +173,16 @@ Re-export all domain types for unified imports (`import { Product, CartItem } fr
   - Strongly typed `ApiClient` with generic request method: `request<T>(endpoint: string, options?: RequestOptions): Promise<T>`
   - Typed mock data matching `Product[]`, `Category[]`, `Order[]`, etc.
 
-- [ ] **Step 1: Convert `lib/utils/format.ts` and `lib/validations/schemas.ts`**
+- [x] **Step 1: Convert `lib/utils/format.ts` and `lib/validations/schemas.ts`**
 Add TypeScript types and export `z.infer` types.
 
-- [ ] **Step 2: Convert `lib/api/*.ts`**
+- [x] **Step 2: Convert `lib/api/*.ts`**
 Type API client methods, query params, headers, and payload returns with generic return types.
 
-- [ ] **Step 3: Convert `lib/mock-data/**/*.ts`**
+- [x] **Step 3: Convert `lib/mock-data/**/*.ts`**
 Annotate mock arrays with corresponding domain types (`Product[]`, `Category[]`, `AdminOrder[]`, etc.).
 
-- [ ] **Step 4: Verify Lib Types**
+- [x] **Step 4: Verify Lib Types**
 Run: `npx tsc --noEmit`
 Expected: No type errors in `lib/`.
 

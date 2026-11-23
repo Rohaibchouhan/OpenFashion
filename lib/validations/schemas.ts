@@ -58,7 +58,7 @@ export const registerSchema = z.object({
   password: z.string().min(6, 'Password must be at least 6 characters'),
   confirmPassword: z.string().min(6, 'Please confirm your password'),
   agreeTerms: z.literal(true, {
-    errorMap: () => ({ message: 'You must agree to the Terms & Privacy Policy' }),
+    message: 'You must agree to the Terms & Privacy Policy',
   }),
 }).refine((data) => data.password === data.confirmPassword, {
   message: 'Passwords do not match',
@@ -80,3 +80,10 @@ export const trackOrderSchema = z.object({
   orderNumber: z.string().min(4, 'Please enter a valid order reference (e.g. VEL-89421)'),
   email: z.string().email('Please enter the email associated with the order'),
 });
+
+export type CheckoutFormData = z.infer<typeof checkoutSchema>;
+export type LoginFormData = z.infer<typeof loginSchema>;
+export type RegisterFormData = z.infer<typeof registerSchema>;
+export type NewsletterFormData = z.infer<typeof newsletterSchema>;
+export type ContactFormData = z.infer<typeof contactSchema>;
+export type TrackOrderFormData = z.infer<typeof trackOrderSchema>;

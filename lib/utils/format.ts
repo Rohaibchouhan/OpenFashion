@@ -1,4 +1,4 @@
-export function formatCurrency(amount) {
+export function formatCurrency(amount: number): string {
   if (typeof amount !== 'number') return '$0';
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -8,7 +8,7 @@ export function formatCurrency(amount) {
   }).format(amount);
 }
 
-export function formatDate(dateString) {
+export function formatDate(dateString?: string | Date | null): string {
   if (!dateString) return '';
   const date = new Date(dateString);
   return new Intl.DateTimeFormat('en-US', {
@@ -18,6 +18,6 @@ export function formatDate(dateString) {
   }).format(date);
 }
 
-export function cn(...classes) {
+export function cn(...classes: Array<string | boolean | null | undefined>): string {
   return classes.filter(Boolean).join(' ');
 }

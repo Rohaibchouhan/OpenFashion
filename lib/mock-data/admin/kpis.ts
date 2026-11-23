@@ -2,7 +2,7 @@
  * VELORA Admin Performance & KPI Constants
  * Core metrics are computed dynamically from live MySQL REST API (/api/admin/overview).
  */
-export const ADMIN_KPIS = {};
+export const ADMIN_KPIS: Record<string, any> = {};
 
 export const CATEGORY_SALES = [
   { name: 'Architectural Tailoring & Suiting', percentage: 38, amount: '$162,900', color: '#121212' },
@@ -28,4 +28,4 @@ export const PAYMENT_METHODS = [
   { name: 'Klarna Pay Later', percentage: 4, amount: '$17,170', count: 49 },
 ];
 
-export const TOP_SELLING_PRODUCTS = [];
+export const TOP_SELLING_PRODUCTS: any[] = [];
