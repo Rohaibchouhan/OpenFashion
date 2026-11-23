@@ -2,8 +2,31 @@
 
 import { create } from 'zustand';
 import { productsApi } from '@/lib/api/products';
+import { Product, ProductCategory, ProductFilters } from '@/types';
 
-export const useCatalogStore = create((set, get) => ({
+export interface CatalogFilterParams extends ProductFilters {
+  sortBy?: string;
+  shortDescription?: string;
+}
+
+export interface CatalogStore {
+  products: Product[];
+  categories: ProductCategory[];
+  featured: Product[];
+  newArrivals: Product[];
+  bestSellers: Product[];
+  isLoading: boolean;
+  isLoaded: boolean;
+  error: string | null;
+
+  fetchCatalog: () => Promise<void>;
+  getProductBySlug: (slug: string) => Product | null;
+  getProductById: (id: string) => Product | null;
+  getRelatedProducts: (product: Product, limit?: number) => Product[];
+  searchProducts: (filters?: CatalogFilterParams) => Product[];
+}
+
+export const useCatalogStore = create<CatalogStore>((set, get) => ({
   products: [],
   categories: [],
   featured: [],
@@ -41,28 +64,30 @@ export const useCatalogStore = create((set, get) => ({
         isLoading: false,
         isLoaded: true,
       });
-    } catch (err) {
+    } catch (err: any) {
       console.warn('Failed to fetch catalog from live API:', err);
       set({ isLoading: false, error: err.message });
     }
   },
 
-  getProductBySlug: (slug) => {
+  getProductBySlug: (slug: string) => {
     return get().products.find((p) => p.slug === slug || p.id === slug) || null;
   },
 
-  getProductById: (id) => {
+  getProductById: (id: string) => {
     return get().products.find((p) => p.id === id) || null;
   },
 
-  getRelatedProducts: (product, limit = 4) => {
+  getRelatedProducts: (product: Product, limit = 4) => {
     if (!product) return [];
-    return get().products
-      .filter((p) => p.id !== product.id && (p.category === product.category || p.gender === product.gender))
+    return get()
+      .products.filter(
+        (p) => p.id !== product.id && (p.category === product.category || p.gender === product.gender)
+      )
       .slice(0, limit);
   },
 
-  searchProducts: (filters = {}) => {
+  searchProducts: (filters: CatalogFilterParams = {}) => {
     let result = [...get().products];
 
     if (filters.gender && filters.gender !== 'all') {
@@ -74,24 +99,28 @@ export const useCatalogStore = create((set, get) => ({
     }
 
     if (filters.subcategory && filters.subcategory !== 'all') {
-      result = result.filter((p) => p.subcategory === filters.subcategory || p.subcategory?.endsWith(filters.subcategory));
+      result = result.filter(
+        (p) => p.subcategory === filters.subcategory || p.subcategory?.endsWith(filters.subcategory || '')
+      );
     }
 
     if (filters.priceRange && Array.isArray(filters.priceRange)) {
-      result = result.filter((p) => p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]);
+      result = result.filter(
+        (p) => p.price >= (filters.priceRange?.[0] ?? 0) && p.price <= (filters.priceRange?.[1] ?? Infinity)
+      );
     }
 
     if (filters.colors && filters.colors.length > 0) {
       result = result.filter((p) =>
-        p.colors?.some((c) => filters.colors.includes(c.name)) ||
-        p.variants?.some((v) => filters.colors.includes(v.color))
+        p.colors?.some((c) => filters.colors?.includes(c.name)) ||
+        p.variants?.some((v) => v.color && filters.colors?.includes(v.color))
       );
     }
 
     if (filters.sizes && filters.sizes.length > 0) {
       result = result.filter((p) =>
-        p.sizes?.some((s) => filters.sizes.some((fs) => s.includes(fs))) ||
-        p.variants?.some((v) => filters.sizes.some((fs) => v.size?.includes(fs)))
+        p.sizes?.some((s) => filters.sizes?.some((fs) => s.includes(fs))) ||
+        p.variants?.some((v) => v.size && filters.sizes?.some((fs) => v.size?.includes(fs)))
       );
     }
 
@@ -100,7 +129,6 @@ export const useCatalogStore = create((set, get) => ({
       result = result.filter(
         (p) =>
           p.name.toLowerCase().includes(q) ||
-          p.shortDescription?.toLowerCase().includes(q) ||
           p.description?.toLowerCase().includes(q)
       );
     }

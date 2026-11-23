@@ -207,19 +207,19 @@ Expected: No type errors in `lib/`.
   - Strongly typed Zustand stores (`ToastStore`, `QuickViewStore`, `WishlistStore`, `CatalogStore`, `CartStore`, `AdminStore`)
   - Strongly typed hooks (`useCart()`, `useProducts()`, `useWishlist()`)
 
-- [ ] **Step 1: Convert simple stores (`toast-store.ts`, `quickview-store.ts`, `wishlist-store.ts`, `catalog-store.ts`)**
+- [x] **Step 1: Convert simple stores (`toast-store.ts`, `quickview-store.ts`, `wishlist-store.ts`, `catalog-store.ts`)**
 Type state interfaces, action signatures, and create Zustand stores with proper generics `create<StoreState>()(...)`.
 
-- [ ] **Step 2: Convert `cart-store.ts` and `hooks/use-cart.ts`**
+- [x] **Step 2: Convert `cart-store.ts` and `hooks/use-cart.ts`**
 Type `CartStore` including `persist` middleware typing, computed getters (`getSubtotal`, `getTotal`), promo code application, and `useCart` hook return type.
 
-- [ ] **Step 3: Convert `admin-store.ts`**
+- [x] **Step 3: Convert `admin-store.ts`**
 Type all admin domain data arrays (`orders`, `products`, `customers`, `inventory`, `returns`, `users`, `discounts`, `kpis`), modals state, and mutation actions.
 
-- [ ] **Step 4: Convert remaining hooks (`use-products.ts`, `use-wishlist.ts`)**
+- [x] **Step 4: Convert remaining hooks (`use-products.ts`, `use-wishlist.ts`)**
 Type hook arguments, state returns, and effect callbacks.
 
-- [ ] **Step 5: Verify Store & Hook Types**
+- [x] **Step 5: Verify Store & Hook Types**
 Run: `npx tsc --noEmit`
 Expected: Zero type errors in `store/` and `hooks/`.
 

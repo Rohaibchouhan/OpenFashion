@@ -1,9 +1,25 @@
 'use client';
 
 import { useEffect, useMemo } from 'react';
-import { useCatalogStore } from '@/store/catalog-store';
+import { useCatalogStore, CatalogFilterParams } from '@/store/catalog-store';
+import { Product, ProductCategory } from '@/types';
 
-export function useProducts(filterParams) {
+export interface UseProductsReturn {
+  products: Product[];
+  allProducts: Product[];
+  categories: ProductCategory[];
+  featuredProducts: Product[];
+  newArrivals: Product[];
+  bestSellers: Product[];
+  isLoading: boolean;
+  getProductBySlug: (slug: string) => Product | null;
+  getProductById: (id: string) => Product | null;
+  getRelatedProducts: (product: Product, limit?: number) => Product[];
+  searchProducts: (filters?: CatalogFilterParams) => Product[];
+  refetch: () => Promise<void>;
+}
+
+export function useProducts(filterParams?: CatalogFilterParams): UseProductsReturn {
   const {
     products,
     categories,

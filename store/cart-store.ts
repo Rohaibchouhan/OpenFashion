@@ -3,8 +3,38 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { cartApi } from '@/lib/api/cart';
+import { CartItem, AppliedPromo } from '@/types';
 
-export const useCartStore = create(
+export interface CartStore {
+  items: CartItem[];
+  isCartOpen: boolean;
+  appliedPromo: AppliedPromo | null;
+  savedForLater: CartItem[];
+
+  openCart: () => void;
+  closeCart: () => void;
+  toggleCart: () => void;
+
+  addItem: (item: any) => void;
+  updateQuantity: (itemKey: string, quantity: number) => void;
+  removeItem: (itemKey: string) => void;
+
+  saveForLater: (itemKey: string) => void;
+  moveToCart: (itemKey: string) => void;
+  removeSavedItem: (itemKey: string) => void;
+
+  applyPromo: (code: string) => Promise<{ success: boolean; message: string }>;
+  removePromo: () => void;
+  clearCart: () => void;
+
+  getSubtotal: () => number;
+  getDiscountAmount: () => number;
+  getShippingFee: () => number;
+  getTotal: () => number;
+  getItemCount: () => number;
+}
+
+export const useCartStore = create<CartStore>()(
   persist(
     (set, get) => ({
       items: [],
@@ -106,7 +136,7 @@ export const useCartStore = create(
             return { success: true, message: res.message || `Promo code ${cleanCode} applied successfully!` };
           }
           return { success: false, message: res.message || 'Invalid promotional code.' };
-        } catch (err) {
+        } catch (err: any) {
           return { success: false, message: err.message || 'Invalid promotional code.' };
         }
       },

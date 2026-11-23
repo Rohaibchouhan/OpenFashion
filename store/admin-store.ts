@@ -2,14 +2,159 @@
 
 import { create } from 'zustand';
 import { adminApi } from '@/lib/api/admin';
+import {
+  AdminKPIPeriod,
+  AdminKPIMetrics,
+  Order,
+  Product,
+  ProductCategory,
+  AdminInventoryItem,
+  Customer,
+  Promotion,
+  ReturnRequest,
+  User,
+  AdminSettings,
+  AdminNotification,
+  InventoryValuation,
+} from '@/types';
 
-export const useAdminStore = create((set, get) => ({
+export interface AdminStoreToast {
+  id: string;
+  message: string;
+  type: string;
+}
+
+export interface AdminStore {
+  // Core filters & period
+  activePeriod: AdminKPIPeriod;
+  activeStore: string;
+  setActivePeriod: (period: AdminKPIPeriod) => void;
+  setActiveStore: (store: string) => void;
+
+  // Shell Layout UI State
+  isSidebarCollapsed: boolean;
+  toggleSidebarCollapse: () => void;
+  isMobileSidebarOpen: boolean;
+  setMobileSidebarOpen: (isOpen: boolean) => void;
+
+  // Command Palette
+  isCmdPaletteOpen: boolean;
+  openCmdPalette: () => void;
+  closeCmdPalette: () => void;
+
+  // Modals & Drawers
+  isOrderDrawerOpen: boolean;
+  selectedOrderId: string | null;
+  openOrderDrawer: (orderId: string) => void;
+  closeOrderDrawer: () => void;
+
+  selectedCustomerId: string | null;
+  isCustomerModalOpen: boolean;
+  openCustomerModal: (customerId: string) => void;
+  closeCustomerModal: () => void;
+
+  isProductModalOpen: boolean;
+  editingProduct: Product | null;
+  openProductModal: (prod?: Product | null) => void;
+  closeProductModal: () => void;
+
+  isNewOrderModalOpen: boolean;
+  openNewOrderModal: () => void;
+  closeNewOrderModal: () => void;
+
+  isNewDiscountModalOpen: boolean;
+  openNewDiscountModal: () => void;
+  closeNewDiscountModal: () => void;
+
+  // User Management Modal
+  isUserModalOpen: boolean;
+  editingUser: User | null;
+  openUserModal: (user?: User | null) => void;
+  closeUserModal: () => void;
+
+  // Deprecated modal state stubs
+  isNewTransferModalOpen: boolean;
+  openNewTransferModal: () => void;
+  closeNewTransferModal: () => void;
+  isNewAppointmentModalOpen: boolean;
+  openNewAppointmentModal: () => void;
+  closeNewAppointmentModal: () => void;
+
+  // Toasts
+  toasts: AdminStoreToast[];
+  triggerToast: (message: string, type?: string) => void;
+  removeToast: (id: string) => void;
+
+  // Core Data States
+  isLoading: boolean;
+  isLoaded: boolean;
+  kpis: Record<string, AdminKPIMetrics>;
+  orders: Order[];
+  products: Product[];
+  categories: ProductCategory[];
+  inventory: AdminInventoryItem[];
+  inventoryValuation: InventoryValuation;
+  customers: Customer[];
+  discounts: Promotion[];
+  returns: ReturnRequest[];
+  shipments: any[];
+  notifications: AdminNotification[];
+  reviews: any[];
+  campaigns: any[];
+  settings: AdminSettings;
+  users: User[];
+
+  fetchDashboardData: () => Promise<void>;
+
+  // Legacy stubs
+  fabricBolts: any[];
+  stockTransfers: any[];
+  suppliers: any[];
+  purchaseOrders: any[];
+  staff: any[];
+  stores: any[];
+
+  // Actions
+  updateOrderStatus: (orderId: string, newStatus: string) => void;
+  cancelOrder: (orderId: string, reason?: string) => void;
+  addNewOrder: (newOrder: Order) => void;
+
+  saveProduct: (productData: Partial<Product> & { title?: string }) => void;
+  toggleProductStatus: (productId: string) => void;
+  deleteProduct: (productId: string) => void;
+
+  adjustProductStock: (productId: string, variantSize?: string, deltaQty?: number, reason?: string) => void;
+  adjustBoltQuantity: (boltId: string, deltaMeters: number, reason?: string) => void;
+  addNewTransfer: () => void;
+
+  toggleDiscountStatus: (discountId: string) => void;
+  addNewDiscount: (discount: Promotion) => void;
+
+  updateReturnStatus: (returnId: string, newStatus: string, actionNote?: string) => void;
+  updateCustomerNotes: (customerId: string, notes: string) => void;
+
+  markNotificationRead: (id: string) => void;
+  markAllNotificationsRead: () => void;
+
+  updateSettings: (newSettings: Partial<AdminSettings>) => void;
+
+  addUser: (userData: any) => void;
+  updateUser: (userId: string, updatedData: any) => void;
+  toggleUserStatus: (userId: string) => void;
+  deleteUser: (userId: string) => void;
+}
+
+export const useAdminStore = create<AdminStore>((set, get) => ({
   // Core filters & period
   activePeriod: '30d',
   activeStore: 'global',
   setActivePeriod: (period) => {
     set({ activePeriod: period });
-    get().triggerToast(`Analytics updated for period: ${period === '30d' ? 'Last 30 Days' : period === 'quarter' ? 'This Quarter' : 'Year to Date'}`);
+    get().triggerToast(
+      `Analytics updated for period: ${
+        period === '30d' ? 'Last 30 Days' : period === 'quarter' ? 'This Quarter' : 'Year to Date'
+      }`
+    );
   },
   setActiveStore: (store) => {
     set({ activeStore: store });
@@ -68,7 +213,7 @@ export const useAdminStore = create((set, get) => ({
   toasts: [],
   triggerToast: (message, type = 'info') => {
     const id = Date.now().toString() + Math.random().toString().slice(2, 6);
-    const newToast = { id, message, type };
+    const newToast: AdminStoreToast = { id, message, type };
     set((state) => ({ toasts: [...state.toasts, newToast] }));
     setTimeout(() => {
       set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) }));
@@ -78,19 +223,19 @@ export const useAdminStore = create((set, get) => ({
     set((state) => ({ toasts: state.toasts.filter((t) => t.id !== id) }));
   },
 
-  // E-COMMERCE CORE DATA STATES (Backed by Live API & MySQL Database)
+  // E-COMMERCE CORE DATA STATES
   isLoading: false,
   isLoaded: false,
   kpis: {
-    '30d': { totalRevenue: 10871.30, ordersCount: 9, newClients: 2, averageOrderValue: 1207.92, returnRate: '1.2%' },
-    'quarter': { totalRevenue: 28450.00, ordersCount: 24, newClients: 12, averageOrderValue: 1185.40, returnRate: '1.1%' },
-    'ytd': { totalRevenue: 84200.00, ordersCount: 72, newClients: 45, averageOrderValue: 1169.44, returnRate: '1.0%' },
+    '30d': { totalRevenue: 10871.3, ordersCount: 9, newClients: 2, averageOrderValue: 1207.92, returnRate: '1.2%' },
+    quarter: { totalRevenue: 28450.0, ordersCount: 24, newClients: 12, averageOrderValue: 1185.4, returnRate: '1.1%' },
+    ytd: { totalRevenue: 84200.0, ordersCount: 72, newClients: 45, averageOrderValue: 1169.44, returnRate: '1.0%' },
   },
   orders: [],
   products: [],
   categories: [],
   inventory: [],
-  inventoryValuation: { totalValue: 94720.00, totalUnits: 153, lowStockCount: 4, outOfStockCount: 0 },
+  inventoryValuation: { totalValue: 94720.0, totalUnits: 153, lowStockCount: 4, outOfStockCount: 0 },
   customers: [],
   discounts: [],
   returns: [],
@@ -115,8 +260,8 @@ export const useAdminStore = create((set, get) => ({
     },
     logistics: {
       freeShippingThreshold: 500,
-      expressShippingRate: 25.00,
-      internationalShippingRate: 45.00,
+      expressShippingRate: 25.0,
+      internationalShippingRate: 45.0,
       defaultPackaging: 'Signature VELORA Monogrammed Box & Archival Garment Bag',
     },
     notifications: {
@@ -132,7 +277,17 @@ export const useAdminStore = create((set, get) => ({
   fetchDashboardData: async () => {
     set({ isLoading: true });
     try {
-      const [overviewRes, ordersRes, productsRes, inventoryRes, returnsRes, usersRes, promosRes, customersRes, categoriesRes] = await Promise.allSettled([
+      const [
+        overviewRes,
+        ordersRes,
+        productsRes,
+        inventoryRes,
+        returnsRes,
+        usersRes,
+        promosRes,
+        customersRes,
+        categoriesRes,
+      ] = await Promise.allSettled([
         adminApi.getOverview(),
         adminApi.getOrders(),
         adminApi.getProducts(),
@@ -147,26 +302,35 @@ export const useAdminStore = create((set, get) => ({
       set((state) => ({
         isLoading: false,
         isLoaded: true,
-        kpis: overviewRes.status === 'fulfilled' && overviewRes.value?.kpis ? {
-          ...state.kpis,
-          '30d': {
-            totalRevenue: overviewRes.value.kpis.totalRevenue,
-            ordersCount: overviewRes.value.kpis.totalOrders,
-            newClients: overviewRes.value.kpis.totalClients,
-            averageOrderValue: overviewRes.value.kpis.totalOrders > 0
-              ? +(overviewRes.value.kpis.totalRevenue / overviewRes.value.kpis.totalOrders).toFixed(2)
-              : 0,
-            returnRate: '1.1%',
-          }
-        } : state.kpis,
+        kpis:
+          overviewRes.status === 'fulfilled' && overviewRes.value?.kpis
+            ? {
+                ...state.kpis,
+                '30d': {
+                  totalRevenue: overviewRes.value.kpis.totalRevenue,
+                  ordersCount: overviewRes.value.kpis.totalOrders,
+                  newClients: overviewRes.value.kpis.totalClients,
+                  averageOrderValue:
+                    overviewRes.value.kpis.totalOrders > 0
+                      ? +(overviewRes.value.kpis.totalRevenue / overviewRes.value.kpis.totalOrders).toFixed(2)
+                      : 0,
+                  returnRate: '1.1%',
+                },
+              }
+            : state.kpis,
         orders: ordersRes.status === 'fulfilled' && ordersRes.value?.data ? ordersRes.value.data : state.orders,
         products: productsRes.status === 'fulfilled' && productsRes.value?.data ? productsRes.value.data : state.products,
-        inventory: inventoryRes.status === 'fulfilled' && inventoryRes.value?.data ? inventoryRes.value.data : state.inventory,
+        inventory:
+          inventoryRes.status === 'fulfilled' && inventoryRes.value?.data ? inventoryRes.value.data : state.inventory,
         returns: returnsRes.status === 'fulfilled' && returnsRes.value?.data ? returnsRes.value.data : state.returns,
         users: usersRes.status === 'fulfilled' && usersRes.value?.users ? usersRes.value.users : state.users,
         discounts: promosRes.status === 'fulfilled' && promosRes.value?.data ? promosRes.value.data : state.discounts,
-        customers: customersRes.status === 'fulfilled' && customersRes.value?.customers ? customersRes.value.customers : state.customers,
-        categories: categoriesRes.status === 'fulfilled' && categoriesRes.value?.data ? categoriesRes.value.data : state.categories,
+        customers:
+          customersRes.status === 'fulfilled' && customersRes.value?.customers
+            ? customersRes.value.customers
+            : state.customers,
+        categories:
+          categoriesRes.status === 'fulfilled' && categoriesRes.value?.data ? categoriesRes.value.data : state.categories,
       }));
     } catch (err) {
       set({ isLoading: false });
@@ -189,12 +353,12 @@ export const useAdminStore = create((set, get) => ({
         if (o.id === orderId) {
           const updatedTimeline = [
             ...o.timeline,
-            { timestamp: 'Just now', event: `Order status changed to: ${newStatus}` }
+            { timestamp: 'Just now', event: `Order status changed to: ${newStatus}` },
           ];
           return { ...o, status: newStatus, timeline: updatedTimeline };
         }
         return o;
-      })
+      }),
     }));
     get().triggerToast(`Order #${orderId} status updated to: ${newStatus}`);
   },
@@ -207,21 +371,18 @@ export const useAdminStore = create((set, get) => ({
             ...o,
             status: 'Cancelled',
             paymentStatus: 'Refunded - Original Method',
-            timeline: [
-              ...o.timeline,
-              { timestamp: 'Just now', event: `Cancelled: ${reason}` }
-            ]
+            timeline: [...o.timeline, { timestamp: 'Just now', event: `Cancelled: ${reason}` }],
           };
         }
         return o;
-      })
+      }),
     }));
     get().triggerToast(`Order #${orderId} has been cancelled and refund initiated.`);
   },
 
   addNewOrder: (newOrder) => {
     set((state) => ({
-      orders: [newOrder, ...state.orders]
+      orders: [newOrder, ...state.orders],
     }));
     get().triggerToast(`New Order #${newOrder.id} successfully created!`);
   },
@@ -231,25 +392,30 @@ export const useAdminStore = create((set, get) => ({
     const { products, editingProduct } = get();
     if (editingProduct) {
       set({
-        products: products.map((p) => (p.id === editingProduct.id ? { ...p, ...productData } : p)),
+        products: products.map((p) => (p.id === editingProduct.id ? ({ ...p, ...productData } as Product) : p)),
         isProductModalOpen: false,
-        editingProduct: null
+        editingProduct: null,
       });
-      get().triggerToast(`Product "${productData.title}" updated successfully.`);
+      get().triggerToast(`Product "${productData.title || productData.name}" updated successfully.`);
     } else {
-      const newProduct = {
+      const newProduct: Product = {
         id: `prod-${Date.now()}`,
+        name: productData.name || productData.title || '',
+        slug: (productData.name || productData.title || '').toLowerCase().replace(/\s+/g, '-'),
+        price: productData.price || 0,
+        category: productData.category || 'all',
+        images: productData.images || [],
         rating: 5.0,
         reviewsCount: 0,
         salesCount: 0,
-        ...productData
+        ...(productData as any),
       };
       set({
         products: [newProduct, ...products],
         isProductModalOpen: false,
-        editingProduct: null
+        editingProduct: null,
       });
-      get().triggerToast(`New product "${productData.title}" added to catalog.`);
+      get().triggerToast(`New product "${productData.title || productData.name}" added to catalog.`);
     }
   },
 
@@ -261,20 +427,20 @@ export const useAdminStore = create((set, get) => ({
           return { ...p, status: nextStatus };
         }
         return p;
-      })
+      }),
     }));
     get().triggerToast('Product status updated.');
   },
 
   deleteProduct: (productId) => {
     set((state) => ({
-      products: state.products.filter((p) => p.id !== productId)
+      products: state.products.filter((p) => p.id !== productId),
     }));
     get().triggerToast('Product removed from catalog.');
   },
 
   // INVENTORY ACTIONS
-  adjustProductStock: (productId, variantSize, deltaQty, reason = 'Manual Stock Adjustment') => {
+  adjustProductStock: (productId, variantSize, deltaQty = 0, reason = 'Manual Stock Adjustment') => {
     set((state) => ({
       inventory: state.inventory.map((item) => {
         if (item.id === productId || item.sku === productId) {
@@ -298,17 +464,19 @@ export const useAdminStore = create((set, get) => ({
             totalStock: newTotalStock,
             availableStock: newAvailStock,
             status: newStatus,
-            totalValuation: +(newTotalStock * item.unitPrice).toFixed(2)
+            totalValuation: +(newTotalStock * item.unitPrice).toFixed(2),
           };
         }
         return item;
-      })
+      }),
     }));
-    get().triggerToast(`Adjusted inventory for ${variantSize ? `size ${variantSize}` : 'item'} by ${deltaQty > 0 ? '+' : ''}${deltaQty} (${reason}).`);
+    get().triggerToast(
+      `Adjusted inventory for ${variantSize ? `size ${variantSize}` : 'item'} by ${deltaQty > 0 ? '+' : ''}${deltaQty} (${reason}).`
+    );
   },
 
   // Legacy action stub
-  adjustBoltQuantity: (boltId, deltaMeters, reason) => {
+  adjustBoltQuantity: (_boltId, _deltaMeters, reason) => {
     get().triggerToast(`Stock adjusted (${reason || 'Updated'}).`);
   },
 
@@ -323,14 +491,14 @@ export const useAdminStore = create((set, get) => ({
           return { ...d, status: nextStatus };
         }
         return d;
-      })
+      }),
     }));
     get().triggerToast('Promotion status updated.');
   },
 
   addNewDiscount: (discount) => {
     set((state) => ({
-      discounts: [discount, ...state.discounts]
+      discounts: [discount, ...state.discounts],
     }));
     get().triggerToast(`Discount code ${discount.code} created.`);
   },
@@ -342,7 +510,7 @@ export const useAdminStore = create((set, get) => ({
       day: 'numeric',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
 
     set((state) => ({
@@ -353,7 +521,7 @@ export const useAdminStore = create((set, get) => ({
             title: `Status: ${newStatus}`,
             description: actionNote || `Return progressed to ${newStatus}.`,
             date: timestamp,
-            completed: true
+            completed: true,
           };
 
           const updatedTimeline = [...r.timeline, newEvent];
@@ -379,11 +547,11 @@ export const useAdminStore = create((set, get) => ({
             status: newStatus,
             timeline: updatedTimeline,
             inspection: updatedInspection,
-            financial: updatedFinancial
+            financial: updatedFinancial,
           };
         }
         return r;
-      })
+      }),
     }));
     get().triggerToast(`Return #${returnId} successfully updated to: ${newStatus}`);
   },
@@ -391,7 +559,7 @@ export const useAdminStore = create((set, get) => ({
   // CUSTOMER ACTIONS
   updateCustomerNotes: (customerId, notes) => {
     set((state) => ({
-      customers: state.customers.map((c) => (c.id === customerId ? { ...c, notes } : c))
+      customers: state.customers.map((c) => (c.id === customerId ? { ...c, notes } : c)),
     }));
     get().triggerToast('Customer notes updated.');
   },
@@ -399,13 +567,13 @@ export const useAdminStore = create((set, get) => ({
   // NOTIFICATION ACTIONS
   markNotificationRead: (id) => {
     set((state) => ({
-      notifications: state.notifications.map((n) => (n.id === id ? { ...n, unread: false } : n))
+      notifications: state.notifications.map((n) => (n.id === id ? { ...n, unread: false } : n)),
     }));
   },
 
   markAllNotificationsRead: () => {
     set((state) => ({
-      notifications: state.notifications.map((n) => ({ ...n, unread: false }))
+      notifications: state.notifications.map((n) => ({ ...n, unread: false })),
     }));
     get().triggerToast('All notifications marked as read.');
   },
@@ -413,7 +581,7 @@ export const useAdminStore = create((set, get) => ({
   // SETTINGS ACTION
   updateSettings: (newSettings) => {
     set((state) => ({
-      settings: { ...state.settings, ...newSettings }
+      settings: { ...state.settings, ...newSettings },
     }));
     get().triggerToast('Store Settings Saved.');
   },
@@ -423,13 +591,13 @@ export const useAdminStore = create((set, get) => ({
     const id = `USR-${String(get().users.length + 1).padStart(3, '0')}`;
     const initials = userData.name
       .split(' ')
-      .map((n) => n[0])
+      .map((n: string) => n[0])
       .slice(0, 2)
       .join('')
       .toUpperCase();
 
     const dateAdded = new Date().toISOString().split('T')[0];
-    const newUser = {
+    const newUser: User = {
       id,
       initials: initials || 'US',
       dateAdded,
@@ -441,16 +609,16 @@ export const useAdminStore = create((set, get) => ({
           id: `act-${Date.now()}`,
           event: `Account created with role: ${userData.role}`,
           timestamp: 'Just now',
-          category: 'User Management'
-        }
+          category: 'User Management',
+        },
       ],
-      ...userData
+      ...userData,
     };
 
     set((state) => ({
       users: [newUser, ...state.users],
       isUserModalOpen: false,
-      editingUser: null
+      editingUser: null,
     }));
     get().triggerToast(`User "${newUser.name}" (${newUser.role}) successfully created.`);
   },
@@ -464,20 +632,20 @@ export const useAdminStore = create((set, get) => ({
               id: `act-${Date.now()}`,
               event: `Account updated (Role: ${updatedData.role || u.role}, Status: ${updatedData.status || u.status})`,
               timestamp: 'Just now',
-              category: 'User Management'
+              category: 'User Management',
             },
-            ...(u.activityHistory || [])
+            ...(u.activityHistory || []),
           ];
           return {
             ...u,
             ...updatedData,
-            activityHistory: updatedHistory
+            activityHistory: updatedHistory,
           };
         }
         return u;
       }),
       isUserModalOpen: false,
-      editingUser: null
+      editingUser: null,
     }));
     get().triggerToast(`User details for #${userId} updated successfully.`);
   },
@@ -492,14 +660,14 @@ export const useAdminStore = create((set, get) => ({
               id: `act-${Date.now()}`,
               event: `Account status changed to: ${newStatus}`,
               timestamp: 'Just now',
-              category: 'Security'
+              category: 'Security',
             },
-            ...(u.activityHistory || [])
+            ...(u.activityHistory || []),
           ];
           return { ...u, status: newStatus, activityHistory: updatedHistory };
         }
         return u;
-      })
+      }),
     }));
     const user = get().users.find((u) => u.id === userId);
     get().triggerToast(`User "${user?.name}" status updated to ${user?.status}.`);
@@ -508,8 +676,8 @@ export const useAdminStore = create((set, get) => ({
   deleteUser: (userId) => {
     const userToDelete = get().users.find((u) => u.id === userId);
     set((state) => ({
-      users: state.users.filter((u) => u.id !== userId)
+      users: state.users.filter((u) => u.id !== userId),
     }));
     get().triggerToast(`User "${userToDelete?.name || userId}" has been removed from the platform.`);
-  }
+  },
 }));
