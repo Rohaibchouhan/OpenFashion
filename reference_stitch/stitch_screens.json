@@ -1,0 +1,91 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+    "content": [
+      {
+        "text": "{\"screens\":[{\"name\":\"projects/11055667767656672329/screens/bc03f660ab12433f979d8dda4fd4c72f\",\"title\":\"Editorial luxury fashion campaign photo for VELORA hero slide. A stylish male model and a female model together wearing neutral beige and cream tailored fashion outfits, posing in a warm minimalist architectural space, warm natural sunlight, Zara editorial look.\",\"screenshot\":{\"name\":\"projects/11055667767656672329/screens/bc03f660ab12433f979d8dda4fd4c72f/fileEntries/screenshot\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030db475da0034a4e356a382144:download\",\"mimeType\":\"image/png\"},\"htmlCode\":{},\"width\":\"1376\",\"height\":\"768\",\"screenType\":\"IMAGE\"},{\"name\":\"projects/11055667767656672329/screens/0db9a9c69f8d4166b7bc27110f3287f5\",\"title\":\"High-end luxury womenswear fashion editorial for VELORA. A graceful, elegant female model wearing a contemporary flowing silk tailored trench and cream drape dress, minimalist gallery setting with warm ivory walls and sculpted olive tree, soft golden hour sunlight, Vogue and Zara editorial aesthetic, luxurious and modern.\",\"screenshot\":{\"name\":\"projects/11055667767656672329/screens/0db9a9c69f8d4166b7bc27110f3287f5/fileEntries/screenshot\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030dac3bd330925d4de53393ada:download\",\"mimeType\":\"image/png\"},\"htmlCode\":{},\"width\":\"1376\",\"height\":\"768\",\"screenType\":\"IMAGE\"},{\"name\":\"projects/11055667767656672329/screens/81628185c9a440f99d0652d198e69b08\",\"title\":\"High-end luxury menswear fashion editorial for VELORA. A handsome, stylish male model in minimalist bespoke menswear, tailored relaxed blazer in soft taupe and structured trousers, modern architectural minimalist setting with warm concrete and beige stone textures, editorial fashion campaign lighting, sophisticated and timeless.\",\"screenshot\":{\"name\":\"projects/11055667767656672329/screens/81628185c9a440f99d0652d198e69b08/fileEntries/screenshot\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030dace410e0779af5362382883:download\",\"mimeType\":\"image/png\"},\"htmlCode\":{},\"width\":\"1376\",\"height\":\"768\",\"screenType\":\"IMAGE\"},{\"name\":\"projects/11055667767656672329/screens/d9373258585340599b7a6c97c0f73751\",\"title\":\"VELORA \u2014 Premium Fashion Storefront with Interactive Hero\",\"screenshot\":{\"name\":\"projects/11055667767656672329/screens/d9373258585340599b7a6c97c0f73751/fileEntries/screenshot\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030e15868be04eab4379c3cdc1e:download\",\"mimeType\":\"image/png\"},\"htmlCode\":{\"name\":\"projects/11055667767656672329/files/3593897025860004190\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/11055667767656672329/files/3593897025860004190:download\",\"mimeType\":\"text/html\"},\"width\":\"2560\",\"height\":\"11742\",\"deviceType\":\"DESKTOP\",\"screenType\":\"DESIGN\"},{\"name\":\"projects/11055667767656672329/screens/de21e284338344f39fdc15d0d0eb02bb\",\"title\":\"VELORA \u2014 Premium Fashion Storefront\",\"screenshot\":{\"name\":\"projects/11055667767656672329/files/14413241160848956923\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/11055667767656672329/files/14413241160848956923:download\",\"mimeType\":\"image/jpeg\"},\"htmlCode\":{\"name\":\"projects/11055667767656672329/files/6643753723583034508\",\"downloadUrl\":\"https://stitch.googleapis.com/v1/projects/11055667767656672329/files/6643753723583034508:download\",\"mimeType\":\"text/html\"},\"width\":\"2560\",\"height\":\"14384\",\"deviceType\":\"DESKTOP\",\"screenType\":\"DESIGN\"}]}",
+        "type": "text"
+      }
+    ],
+    "structuredContent": {
+      "screens": [
+        {
+          "height": "768",
+          "htmlCode": {},
+          "name": "projects/11055667767656672329/screens/bc03f660ab12433f979d8dda4fd4c72f",
+          "screenType": "IMAGE",
+          "screenshot": {
+            "downloadUrl": "https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030db475da0034a4e356a382144:download",
+            "mimeType": "image/png",
+            "name": "projects/11055667767656672329/screens/bc03f660ab12433f979d8dda4fd4c72f/fileEntries/screenshot"
+          },
+          "title": "Editorial luxury fashion campaign photo for VELORA hero slide. A stylish male model and a female model together wearing neutral beige and cream tailored fashion outfits, posing in a warm minimalist architectural space, warm natural sunlight, Zara editorial look.",
+          "width": "1376"
+        },
+        {
+          "height": "768",
+          "htmlCode": {},
+          "name": "projects/11055667767656672329/screens/0db9a9c69f8d4166b7bc27110f3287f5",
+          "screenType": "IMAGE",
+          "screenshot": {
+            "downloadUrl": "https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030dac3bd330925d4de53393ada:download",
+            "mimeType": "image/png",
+            "name": "projects/11055667767656672329/screens/0db9a9c69f8d4166b7bc27110f3287f5/fileEntries/screenshot"
+          },
+          "title": "High-end luxury womenswear fashion editorial for VELORA. A graceful, elegant female model wearing a contemporary flowing silk tailored trench and cream drape dress, minimalist gallery setting with warm ivory walls and sculpted olive tree, soft golden hour sunlight, Vogue and Zara editorial aesthetic, luxurious and modern.",
+          "width": "1376"
+        },
+        {
+          "height": "768",
+          "htmlCode": {},
+          "name": "projects/11055667767656672329/screens/81628185c9a440f99d0652d198e69b08",
+          "screenType": "IMAGE",
+          "screenshot": {
+            "downloadUrl": "https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030dace410e0779af5362382883:download",
+            "mimeType": "image/png",
+            "name": "projects/11055667767656672329/screens/81628185c9a440f99d0652d198e69b08/fileEntries/screenshot"
+          },
+          "title": "High-end luxury menswear fashion editorial for VELORA. A handsome, stylish male model in minimalist bespoke menswear, tailored relaxed blazer in soft taupe and structured trousers, modern architectural minimalist setting with warm concrete and beige stone textures, editorial fashion campaign lighting, sophisticated and timeless.",
+          "width": "1376"
+        },
+        {
+          "deviceType": "DESKTOP",
+          "height": "11742",
+          "htmlCode": {
+            "downloadUrl": "https://stitch.googleapis.com/v1/projects/11055667767656672329/files/3593897025860004190:download",
+            "mimeType": "text/html",
+            "name": "projects/11055667767656672329/files/3593897025860004190"
+          },
+          "name": "projects/11055667767656672329/screens/d9373258585340599b7a6c97c0f73751",
+          "screenType": "DESIGN",
+          "screenshot": {
+            "downloadUrl": "https://stitch.googleapis.com/v1/projects/11055667767656672329/files/screenshot_00066030e15868be04eab4379c3cdc1e:download",
+            "mimeType": "image/png",
+            "name": "projects/11055667767656672329/screens/d9373258585340599b7a6c97c0f73751/fileEntries/screenshot"
+          },
+          "title": "VELORA \u2014 Premium Fashion Storefront with Interactive Hero",
+          "width": "2560"
+        },
+        {
+          "deviceType": "DESKTOP",
+          "height": "14384",
+          "htmlCode": {
+            "downloadUrl": "https://stitch.googleapis.com/v1/projects/11055667767656672329/files/6643753723583034508:download",
+            "mimeType": "text/html",
+            "name": "projects/11055667767656672329/files/6643753723583034508"
+          },
+          "name": "projects/11055667767656672329/screens/de21e284338344f39fdc15d0d0eb02bb",
+          "screenType": "DESIGN",
+          "screenshot": {
+            "downloadUrl": "https://stitch.googleapis.com/v1/projects/11055667767656672329/files/14413241160848956923:download",
+            "mimeType": "image/jpeg",
+            "name": "projects/11055667767656672329/files/14413241160848956923"
+          },
+          "title": "VELORA \u2014 Premium Fashion Storefront",
+          "width": "2560"
+        }
+      ]
+    }
+  }
+}

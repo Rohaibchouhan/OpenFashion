@@ -1,0 +1,2955 @@
+[
+  {
+    "id": "prod-01",
+    "slug": "structured-double-breasted-wool-coat",
+    "name": "Structured Double-Breasted Wool Coat",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "coats-jackets",
+    "gender": "men",
+    "price": 580,
+    "originalPrice": 720,
+    "discount": 19,
+    "rating": 4.9,
+    "reviewCount": 38,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": true,
+    "isSale": true,
+    "badge": "Iconic",
+    "shortDescription": "Tailored double-breasted camel wool coat with sharp notched lapels, horn buttons, and handcrafted interior canvas.",
+    "description": "Cut from heavyweight, insulating virgin wool sourced from historic Biella mills, this structured double-breasted coat represents the pinnacle of VELORA tailoring. Designed with sharp architectural shoulders, an elongated silhouette, and hand-stitched horn buttons, it bridges timeless formal sophistication with modern versatility.",
+    "details": [
+      "100% Biella Virgin Wool (620gsm)",
+      "Cupro and viscose full lining with interior welt pockets",
+      "Genuine buffalo horn buttons with subtle burnished edges",
+      "Double-breasted six-button closure with functional cuffs",
+      "Dry clean only by luxury garment specialist",
+      "Crafted in Tuscany, Italy"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Camel",
+        "hex": "#C19A6B",
+        "code": "camel",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB0PeWF34qbvg5m6bOB09UQx61iMvtP2ywEjvV-mgHkc8Y743EtKyCgPvbQcWUdjqpZEHH5nuWwHpHvH-OdzGg9c5EiG7Rod35M6kbDOWejt0p8XN65HPa2dM7LKODlWXKtAJnoDTzLt4Q2pEha0jK6mHsbXd9j6c_C5svDd5L25h5PzMXhMJgqY9p1XQj9xxCs__PLd3qhKI_ZszDNvXjn6B5EXpOUAPYmG9Duwz4Q"
+      },
+      {
+        "name": "Charcoal",
+        "hex": "#2B2D2F",
+        "code": "charcoal",
+        "image": "https://images.unsplash.com/photo-1544923246-77307dd654cb?q=80&w=1000&auto=format&fit=crop"
+      },
+      {
+        "name": "Oatmeal",
+        "hex": "#D8C7B5",
+        "code": "oatmeal",
+        "image": "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?q=80&w=1000&auto=format&fit=crop"
+      }
+    ],
+    "sizes": [
+      "46 / S",
+      "48 / M",
+      "50 / L",
+      "52 / XL"
+    ],
+    "images": [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuB0PeWF34qbvg5m6bOB09UQx61iMvtP2ywEjvV-mgHkc8Y743EtKyCgPvbQcWUdjqpZEHH5nuWwHpHvH-OdzGg9c5EiG7Rod35M6kbDOWejt0p8XN65HPa2dM7LKODlWXKtAJnoDTzLt4Q2pEha0jK6mHsbXd9j6c_C5svDd5L25h5PzMXhMJgqY9p1XQj9xxCs__PLd3qhKI_ZszDNvXjn6B5EXpOUAPYmG9Duwz4Q",
+      "https://images.unsplash.com/photo-1544923246-77307dd654cb?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-CT-CAM-S",
+        "color": "Camel",
+        "size": "46 / S",
+        "price": 580,
+        "originalPrice": 720,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-CT-CAM-M",
+        "color": "Camel",
+        "size": "48 / M",
+        "price": 580,
+        "originalPrice": 720,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-CT-CAM-L",
+        "color": "Camel",
+        "size": "50 / L",
+        "price": 580,
+        "originalPrice": 720,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-CT-CAM-XL",
+        "color": "Camel",
+        "size": "52 / XL",
+        "price": 610,
+        "originalPrice": 750,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-CT-CHR-S",
+        "color": "Charcoal",
+        "size": "46 / S",
+        "price": 580,
+        "originalPrice": 720,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-CT-CHR-M",
+        "color": "Charcoal",
+        "size": "48 / M",
+        "price": 580,
+        "originalPrice": 720,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-CT-CHR-L",
+        "color": "Charcoal",
+        "size": "50 / L",
+        "price": 580,
+        "originalPrice": 720,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-CT-CHR-XL",
+        "color": "Charcoal",
+        "size": "52 / XL",
+        "price": 610,
+        "originalPrice": 750,
+        "stock": 1
+      },
+      {
+        "sku": "VEL-CT-OAT-S",
+        "color": "Oatmeal",
+        "size": "46 / S",
+        "price": 595,
+        "originalPrice": 740,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-CT-OAT-M",
+        "color": "Oatmeal",
+        "size": "48 / M",
+        "price": 595,
+        "originalPrice": 740,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-CT-OAT-L",
+        "color": "Oatmeal",
+        "size": "50 / L",
+        "price": 595,
+        "originalPrice": 740,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-CT-OAT-XL",
+        "color": "Oatmeal",
+        "size": "52 / XL",
+        "price": 625,
+        "originalPrice": 770,
+        "stock": 0
+      }
+    ],
+    "defaultSku": "VEL-CT-CAM-M"
+  },
+  {
+    "id": "prod-02",
+    "slug": "pleated-mulberry-silk-blouse",
+    "name": "Pleated Mulberry Silk Blouse",
+    "category": "women",
+    "categoryName": "Women's Collection",
+    "subcategory": "blouses-tops",
+    "gender": "women",
+    "price": 340,
+    "originalPrice": 420,
+    "discount": 19,
+    "rating": 4.8,
+    "reviewCount": 29,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Pure Silk",
+    "shortDescription": "Ivory crepe de chine blouse with hand-pleated collar, concealed placket, and elongated French cuffs.",
+    "description": "Constructed from 22mm heavyweight mulberry silk crepe de chine, this fluid blouse drapes effortlessly against the skin. Featuring micro-accordion pleating at the neckline and mother-of-pearl buttons beneath a concealed fly, it offers understated luxury for day-to-evening dressing.",
+    "details": [
+      "100% Grade 6A Mulberry Silk Crepe de Chine",
+      "Natural mother-of-pearl concealed buttons",
+      "Double-layer yoke with French seam finishing",
+      "Elongated tailored cuffs with twin closures",
+      "Hand wash cold with silk detergent or dry clean",
+      "Crafted in Lyon, France"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Ivory",
+        "hex": "#FFFFF0",
+        "code": "ivory",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB5Jx5KQt1eedmZByFdQi166FFTvaqZtq-T5dx3NNcCOIHS0cWzxVe1WRLY5WVyld-tOmb6kYf8StvoNC7BBN-SLsj-lzJkkoKA40j7_aQjdx9pa9QzsHgef5wmSRwYXuMMwrNcfQAy_Ncy7iyRtruViLAjJw96aAfOHe1lilhWxg7v3NYKJUoaosQchQdgFNaXDwNFCKTbQh5Ui0SUSBberwVQKMDnydia6sKQFXm3"
+      },
+      {
+        "name": "Midnight Noir",
+        "hex": "#121214",
+        "code": "black",
+        "image": "https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1000&auto=format&fit=crop"
+      },
+      {
+        "name": "Blush Rose",
+        "hex": "#E8C5C8",
+        "code": "blush",
+        "image": "https://images.unsplash.com/photo-1551803091-e20673f15770?q=80&w=1000&auto=format&fit=crop"
+      }
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "images": [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuB5Jx5KQt1eedmZByFdQi166FFTvaqZtq-T5dx3NNcCOIHS0cWzxVe1WRLY5WVyld-tOmb6kYf8StvoNC7BBN-SLsj-lzJkkoKA40j7_aQjdx9pa9QzsHgef5wmSRwYXuMMwrNcfQAy_Ncy7iyRtruViLAjJw96aAfOHe1lilhWxg7v3NYKJUoaosQchQdgFNaXDwNFCKTbQh5Ui0SUSBberwVQKMDnydia6sKQFXm3",
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-BLS-IVR-XS",
+        "color": "Ivory",
+        "size": "XS",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-BLS-IVR-S",
+        "color": "Ivory",
+        "size": "S",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 9
+      },
+      {
+        "sku": "VEL-BLS-IVR-M",
+        "color": "Ivory",
+        "size": "M",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-BLS-IVR-L",
+        "color": "Ivory",
+        "size": "L",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-BLS-NOIR-XS",
+        "color": "Midnight Noir",
+        "size": "XS",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-BLS-NOIR-S",
+        "color": "Midnight Noir",
+        "size": "S",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-BLS-NOIR-M",
+        "color": "Midnight Noir",
+        "size": "M",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-BLS-NOIR-L",
+        "color": "Midnight Noir",
+        "size": "L",
+        "price": 340,
+        "originalPrice": 420,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-BLS-BLS-XS",
+        "color": "Blush Rose",
+        "size": "XS",
+        "price": 360,
+        "originalPrice": 440,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-BLS-BLS-S",
+        "color": "Blush Rose",
+        "size": "S",
+        "price": 360,
+        "originalPrice": 440,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-BLS-BLS-M",
+        "color": "Blush Rose",
+        "size": "M",
+        "price": 360,
+        "originalPrice": 440,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-BLS-BLS-L",
+        "color": "Blush Rose",
+        "size": "L",
+        "price": 360,
+        "originalPrice": 440,
+        "stock": 0
+      }
+    ],
+    "defaultSku": "VEL-BLS-IVR-S"
+  },
+  {
+    "id": "prod-03",
+    "slug": "minimalist-italian-nappa-sneakers",
+    "name": "Minimalist Italian Nappa Sneakers",
+    "category": "footwear",
+    "categoryName": "Footwear",
+    "subcategory": "sneakers",
+    "gender": "unisex",
+    "price": 310,
+    "originalPrice": 380,
+    "discount": 18,
+    "rating": 5,
+    "reviewCount": 46,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "Best Seller",
+    "shortDescription": "Butter-soft full grain Italian nappa leather low-top court sneakers with hand-stitched margom cupsole.",
+    "description": "Crafted in the Marche region of Italy from hand-selected full-grain nappa leather, these low-top sneakers define minimal everyday refinement. Featuring calfskin leather lining, cushioned ergonomic footbeds, and authentic Italian Margom rubber soles.",
+    "details": [
+      "Full-grain Italian nappa leather upper",
+      "100% natural calfskin breathable lining",
+      "Original Italian Margom vulcanized rubber sole",
+      "Waxed cotton tonal laces with debossed metal tips",
+      "Subtle gold foil serial number stamped on heel tab",
+      "Handcrafted in Civitanova Marche, Italy"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Alabaster White",
+        "hex": "#F4F0EA",
+        "code": "white",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuD5q6MPv5y47484uqKENcho8lJgTOLx8A45S-yTreH8DaTc5fEEG-CWXL_D67TG9bnWHhw14l7728iYMyDLn4uromDZjL6KSNCUqNSAB4_KHUziINZ1FRIGjPve7fEMHwZchxI4L00OgdTocrdQz_v7yjKdf_lfEn4sbtZHMVQnc2J1eE-3QixUKI6XErr-8bJaQRZqvhbeKAirIxfBSZ7pAIattK0JyL4gjWPOijWh"
+      },
+      {
+        "name": "Triple Noir",
+        "hex": "#1A1A1A",
+        "code": "black",
+        "image": "https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=1000&auto=format&fit=crop"
+      },
+      {
+        "name": "Taupe Suede",
+        "hex": "#8C7A6B",
+        "code": "taupe",
+        "image": "https://images.unsplash.com/photo-1560769629-975ec94e6a86?q=80&w=1000&auto=format&fit=crop"
+      }
+    ],
+    "sizes": [
+      "EU 39",
+      "EU 40",
+      "EU 41",
+      "EU 42",
+      "EU 43",
+      "EU 44",
+      "EU 45"
+    ],
+    "images": [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuD5q6MPv5y47484uqKENcho8lJgTOLx8A45S-yTreH8DaTc5fEEG-CWXL_D67TG9bnWHhw14l7728iYMyDLn4uromDZjL6KSNCUqNSAB4_KHUziINZ1FRIGjPve7fEMHwZchxI4L00OgdTocrdQz_v7yjKdf_lfEn4sbtZHMVQnc2J1eE-3QixUKI6XErr-8bJaQRZqvhbeKAirIxfBSZ7pAIattK0JyL4gjWPOijWh",
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1560769629-975ec94e6a86?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SNK-WHT-39",
+        "color": "Alabaster White",
+        "size": "EU 39",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-SNK-WHT-40",
+        "color": "Alabaster White",
+        "size": "EU 40",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-SNK-WHT-41",
+        "color": "Alabaster White",
+        "size": "EU 41",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 10
+      },
+      {
+        "sku": "VEL-SNK-WHT-42",
+        "color": "Alabaster White",
+        "size": "EU 42",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 12
+      },
+      {
+        "sku": "VEL-SNK-WHT-43",
+        "color": "Alabaster White",
+        "size": "EU 43",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-SNK-WHT-44",
+        "color": "Alabaster White",
+        "size": "EU 44",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-SNK-WHT-45",
+        "color": "Alabaster White",
+        "size": "EU 45",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-SNK-BLK-41",
+        "color": "Triple Noir",
+        "size": "EU 41",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-SNK-BLK-42",
+        "color": "Triple Noir",
+        "size": "EU 42",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-SNK-BLK-43",
+        "color": "Triple Noir",
+        "size": "EU 43",
+        "price": 310,
+        "originalPrice": 380,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-SNK-TPE-41",
+        "color": "Taupe Suede",
+        "size": "EU 41",
+        "price": 330,
+        "originalPrice": 400,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-SNK-TPE-42",
+        "color": "Taupe Suede",
+        "size": "EU 42",
+        "price": 330,
+        "originalPrice": 400,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-SNK-TPE-43",
+        "color": "Taupe Suede",
+        "size": "EU 43",
+        "price": 330,
+        "originalPrice": 400,
+        "stock": 3
+      }
+    ],
+    "defaultSku": "VEL-SNK-WHT-42"
+  },
+  {
+    "id": "prod-04",
+    "slug": "ribbed-mongolian-cashmere-scarf",
+    "name": "Ribbed Mongolian Cashmere Scarf",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "scarves",
+    "gender": "unisex",
+    "price": 220,
+    "originalPrice": 280,
+    "discount": 21,
+    "rating": 4.9,
+    "reviewCount": 31,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "100% Cashmere",
+    "shortDescription": "Oversized rib-knit 100% Mongolian cashmere scarf in warm heather greige draped gently on raw stone.",
+    "description": "Spun from combed grade-A white cashmere fibers from Inner Mongolia, this generous scarf measures 200cm by 50cm. The 7-gauge fisherman rib provides plush, enveloping warmth with an extraordinarily soft hand feel.",
+    "details": [
+      "100% Grade-A Mongolian Cashmere (15.5 micron fiber)",
+      "Generous 200 cm x 50 cm dimensions",
+      "7-gauge ribbed fisherman knit structure",
+      "Hand-finished rolled self-hem edges",
+      "Dry clean or hand wash gently in lukewarm water",
+      "Crafted in Hawick, Scotland"
+    ],
+    "variationType": "color_only",
+    "colors": [
+      {
+        "name": "Heather Greige",
+        "hex": "#B5AEA5",
+        "code": "greige",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAe-T_-aFuhRy7ZDOESmEcroEFfdbwY0qOmZxoBMuFvkXegPLhTjzx2fpvGe_L_AeRlcmqYODrArfjilu_HecCOVeNGpkerosrIL2AdaU9loP79MHBbLpfege16D9Nv-A2ktzq0zZn4jNVILTYaht2SE0gg4JKxFjWdzeygJIK11WfRgUfGMRjWz6lXuSyECroLAjAh2WgB9Vp0nUje0ytxSGFm7peD_tkqlW5ywMH8"
+      },
+      {
+        "name": "Warm Sand",
+        "hex": "#D8C7B5",
+        "code": "sand",
+        "image": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=1000&auto=format&fit=crop"
+      },
+      {
+        "name": "Deep Espresso",
+        "hex": "#3E2723",
+        "code": "espresso",
+        "image": "https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?q=80&w=1000&auto=format&fit=crop"
+      }
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "images": [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuAe-T_-aFuhRy7ZDOESmEcroEFfdbwY0qOmZxoBMuFvkXegPLhTjzx2fpvGe_L_AeRlcmqYODrArfjilu_HecCOVeNGpkerosrIL2AdaU9loP79MHBbLpfege16D9Nv-A2ktzq0zZn4jNVILTYaht2SE0gg4JKxFjWdzeygJIK11WfRgUfGMRjWz6lXuSyECroLAjAh2WgB9Vp0nUje0ytxSGFm7peD_tkqlW5ywMH8",
+      "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1520903920243-00d872a2d1c9?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SCF-GRG",
+        "color": "Heather Greige",
+        "size": "One Size",
+        "price": 220,
+        "originalPrice": 280,
+        "stock": 14
+      },
+      {
+        "sku": "VEL-SCF-SND",
+        "color": "Warm Sand",
+        "size": "One Size",
+        "price": 220,
+        "originalPrice": 280,
+        "stock": 9
+      },
+      {
+        "sku": "VEL-SCF-ESP",
+        "color": "Deep Espresso",
+        "size": "One Size",
+        "price": 240,
+        "originalPrice": 300,
+        "stock": 6
+      }
+    ],
+    "defaultSku": "VEL-SCF-GRG"
+  },
+  {
+    "id": "prod-05",
+    "slug": "structured-calfskin-architectural-tote",
+    "name": "Structured Calfskin Architectural Tote",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "bags",
+    "gender": "women",
+    "price": 890,
+    "originalPrice": 890,
+    "discount": 0,
+    "rating": 4.9,
+    "reviewCount": 18,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "Signature",
+    "shortDescription": "Dark espresso full-grain calfskin tote with raw travertine hardware accents and magnetic closure.",
+    "description": "An architectural tour-de-force, this structured tote is sculpted from vegetable-tanned French calfskin that develops a rich, distinct patina over decades of use. Designed to fit a 15-inch laptop alongside daily essentials, it is lined in supple suede microfiber with gold-plated brass hardware.",
+    "details": [
+      "Full-grain French box calfskin leather",
+      "Ultra-soft bonded Italian suede microfiber interior",
+      "Interior zip compartment and dual leather slip pockets",
+      "Reinforced base with protective brushed palladium feet",
+      "Dimensions: 40 cm (W) x 32 cm (H) x 16 cm (D)",
+      "Handcrafted by master leather artisans in Florence"
+    ],
+    "variationType": "none",
+    "colors": [
+      {
+        "name": "Espresso Noir",
+        "hex": "#241E1A",
+        "code": "espresso"
+      }
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "images": [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuCLko-gopWymuV2Q9l2VRbbpTqO7rTBUBIIn6dJpt1-QmK8cUP7-IDawDnSBaRkMOQprzYAJHTyf9uo6a8aNYAy8xTGuLh3DUvVtBc82gmpl0sg4yW0I4vbwa79vlsUtVbkyRZRR4_whfbU1XO9_pa6FUSN5rlddaVj_9VBQxzV9z9CCnXvQIv-ECL7XgQJqpKqsBU61uHULNHJ3CHzXEgKcAjNnQh51-oRqHeybd3Y",
+      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1590874103328-eac38a683ce7?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-BAG-ESP-STD",
+        "color": "Espresso Noir",
+        "size": "One Size",
+        "price": 890,
+        "originalPrice": 890,
+        "stock": 7
+      }
+    ],
+    "defaultSku": "VEL-BAG-ESP-STD"
+  },
+  {
+    "id": "prod-06",
+    "slug": "handcrafted-italian-penny-loafers",
+    "name": "Handcrafted Italian Penny Loafers",
+    "category": "footwear",
+    "categoryName": "Footwear",
+    "subcategory": "loafers",
+    "gender": "men",
+    "price": 420,
+    "originalPrice": 490,
+    "discount": 14,
+    "rating": 4.9,
+    "reviewCount": 27,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Blake Stitched",
+    "shortDescription": "Blake-stitched burnished box calf leather loafers with beveled soles and memory-foam arch support.",
+    "description": "Constructed according to time-honored Blake rapid welt traditions in Civitanova Marche, these penny loafers blend effortless slip-on versatility with impeccable bespoke construction. The vegetable-tanned leather sole features an inset rubber forepart for all-weather grip.",
+    "details": [
+      "Hand-burnished Italian calfskin leather",
+      "Traditional Blake rapid welt construction",
+      "Full leather lining with padded arch insert",
+      "Beveled leather sole with rubber traction island",
+      "Includes dust bags and aromatic cedar polish cloth",
+      "Handcrafted in Italy"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Cognac Brown",
+        "hex": "#6E3E1A",
+        "code": "cognac",
+        "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB95cw0dMbqsdOSIxSusY1j_FjMMDhZzdfkXPtFQCOjxapnwu7D1DL--AD8h8vZQVdWO_p_toK-OwafS29b370Do00E4GwocATaO_HI-AGVy0DcRWLXU9es4Hg-SWJmS90z2m6xxWQigRkB4ADqNtmbxUGGDFB3WDQQQEyA9F3OJ4hGeuSMRWwBleooeh3iTXbDpKC1hVSQ2YKdZ4ViHbJGeo0SSOCBnVXoSTcDPPJg"
+      },
+      {
+        "name": "Onyx Black",
+        "hex": "#111111",
+        "code": "black",
+        "image": "https://images.unsplash.com/photo-1614252369475-531eba835eb1?q=80&w=1000&auto=format&fit=crop"
+      }
+    ],
+    "sizes": [
+      "EU 40",
+      "EU 41",
+      "EU 42",
+      "EU 43",
+      "EU 44",
+      "EU 45"
+    ],
+    "images": [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuB95cw0dMbqsdOSIxSusY1j_FjMMDhZzdfkXPtFQCOjxapnwu7D1DL--AD8h8vZQVdWO_p_toK-OwafS29b370Do00E4GwocATaO_HI-AGVy0DcRWLXU9es4Hg-SWJmS90z2m6xxWQigRkB4ADqNtmbxUGGDFB3WDQQQEyA9F3OJ4hGeuSMRWwBleooeh3iTXbDpKC1hVSQ2YKdZ4ViHbJGeo0SSOCBnVXoSTcDPPJg",
+      "https://images.unsplash.com/photo-1614252369475-531eba835eb1?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-LOAF-COG-40",
+        "color": "Cognac Brown",
+        "size": "EU 40",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-LOAF-COG-41",
+        "color": "Cognac Brown",
+        "size": "EU 41",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-LOAF-COG-42",
+        "color": "Cognac Brown",
+        "size": "EU 42",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-LOAF-COG-43",
+        "color": "Cognac Brown",
+        "size": "EU 43",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-LOAF-COG-44",
+        "color": "Cognac Brown",
+        "size": "EU 44",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-LOAF-BLK-41",
+        "color": "Onyx Black",
+        "size": "EU 41",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-LOAF-BLK-42",
+        "color": "Onyx Black",
+        "size": "EU 42",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-LOAF-BLK-43",
+        "color": "Onyx Black",
+        "size": "EU 43",
+        "price": 420,
+        "originalPrice": 490,
+        "stock": 5
+      }
+    ],
+    "defaultSku": "VEL-LOAF-COG-42"
+  },
+  {
+    "id": "prod-07",
+    "slug": "heritage-gabardine-trench-coat",
+    "name": "Heritage Gabardine Trench Coat",
+    "category": "women",
+    "categoryName": "Women's Collection",
+    "subcategory": "coats-trench",
+    "gender": "women",
+    "price": 690,
+    "originalPrice": 850,
+    "discount": 18,
+    "rating": 4.9,
+    "reviewCount": 42,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": true,
+    "badge": "Signature",
+    "shortDescription": "Water-resistant woven cotton gabardine trench with storm flaps, belted cuffs, and horn buckle.",
+    "description": "Engineered from tightly woven weatherproof English cotton gabardine, the Heritage Trench Coat exemplifies utilitarian luxury. Its structured storm flaps, epaulettes, and leather-wrapped D-ring belt give it timeless architectural distinction.",
+    "details": [
+      "100% Water-repellent Egyptian long-staple cotton gabardine",
+      "Signature VELORA jacquard cupro lining",
+      "Hand-wrapped leather D-ring belt buckle",
+      "Raglan sleeves for fluid movement",
+      "Made in England"
+    ],
+    "variationType": "size_only",
+    "colors": [
+      {
+        "name": "Classic Honey",
+        "hex": "#CBB28B",
+        "code": "honey"
+      }
+    ],
+    "sizes": [
+      "UK 6 / XS",
+      "UK 8 / S",
+      "UK 10 / M",
+      "UK 12 / L",
+      "UK 14 / XL"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1544441893-675973e31985?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-TRN-HNY-6",
+        "color": "Classic Honey",
+        "size": "UK 6 / XS",
+        "price": 690,
+        "originalPrice": 850,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-TRN-HNY-8",
+        "color": "Classic Honey",
+        "size": "UK 8 / S",
+        "price": 690,
+        "originalPrice": 850,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-TRN-HNY-10",
+        "color": "Classic Honey",
+        "size": "UK 10 / M",
+        "price": 690,
+        "originalPrice": 850,
+        "stock": 9
+      },
+      {
+        "sku": "VEL-TRN-HNY-12",
+        "color": "Classic Honey",
+        "size": "UK 12 / L",
+        "price": 690,
+        "originalPrice": 850,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-TRN-HNY-14",
+        "color": "Classic Honey",
+        "size": "UK 14 / XL",
+        "price": 720,
+        "originalPrice": 880,
+        "stock": 2
+      }
+    ],
+    "defaultSku": "VEL-TRN-HNY-8"
+  },
+  {
+    "id": "prod-08",
+    "slug": "relaxed-tailored-taupe-blazer",
+    "name": "Relaxed Tailored Taupe Blazer",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "tailoring",
+    "gender": "men",
+    "price": 490,
+    "originalPrice": 590,
+    "discount": 16,
+    "rating": 4.8,
+    "reviewCount": 24,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "New Season",
+    "shortDescription": "Deconstructed relaxed blazer in lightweight wool-silk-linen blend with patch pockets and soft shoulder.",
+    "description": "Featured in the VELORA Autumn/Winter campaign, this unstructured jacket delivers Neapolitan ease with contemporary precision. Its three-roll-two button stance and open-weave fabric ensure supreme breathability and effortless posture.",
+    "details": [
+      "52% Virgin Wool, 30% Silk, 18% Linen (Loro Piana fabric)",
+      "Half-canvassed construction with unlined interior",
+      "Twin rear side vents and barchetta chest pocket",
+      "Genuine horn buttons",
+      "Crafted in Naples, Italy"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Desert Taupe",
+        "hex": "#9B8B7B",
+        "code": "taupe"
+      },
+      {
+        "name": "Navy Melange",
+        "hex": "#1E2A38",
+        "code": "navy"
+      }
+    ],
+    "sizes": [
+      "48 / S",
+      "50 / M",
+      "52 / L",
+      "54 / XL"
+    ],
+    "images": [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuCgO-eReE2rjiKvplLwHyYUlSmwgTWBiPo0DyKbLmXSP5v2FNp0xWtxrjzPYSWBC6rKxslNfEfaMAam0fammiBwkAI50rqB8Cd9lownDO_mV1vOa65sjHNryfdU2TzTA6u4cihIvF1ktiwkG8Cimq0EhKnafPO9Jaj-tgzoxViVklYPbYothUvrA75eUMWBldrbeKkWz0ewcDazv7HnREQhqKDIQAdmdvSIK8rUHwLr",
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-BLZ-TPE-48",
+        "color": "Desert Taupe",
+        "size": "48 / S",
+        "price": 490,
+        "originalPrice": 590,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-BLZ-TPE-50",
+        "color": "Desert Taupe",
+        "size": "50 / M",
+        "price": 490,
+        "originalPrice": 590,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-BLZ-TPE-52",
+        "color": "Desert Taupe",
+        "size": "52 / L",
+        "price": 490,
+        "originalPrice": 590,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-BLZ-TPE-54",
+        "color": "Desert Taupe",
+        "size": "54 / XL",
+        "price": 520,
+        "originalPrice": 620,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-BLZ-NVY-50",
+        "color": "Navy Melange",
+        "size": "50 / M",
+        "price": 490,
+        "originalPrice": 590,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-BLZ-NVY-52",
+        "color": "Navy Melange",
+        "size": "52 / L",
+        "price": 490,
+        "originalPrice": 590,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-BLZ-TPE-50"
+  },
+  {
+    "id": "prod-09",
+    "slug": "fluid-silk-crepe-slip-gown",
+    "name": "Fluid Silk Crepe Slip Gown",
+    "category": "women",
+    "categoryName": "Women's Collection",
+    "subcategory": "dresses",
+    "gender": "women",
+    "price": 540,
+    "originalPrice": 620,
+    "discount": 12,
+    "rating": 4.9,
+    "reviewCount": 33,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "Evening",
+    "shortDescription": "Bias-cut 100% heavyweight silk slip dress with delicate cowl neckline and discreet side slit.",
+    "description": "Tailored on the bias to skim the natural contours of the body with fluid grace. The lustrous sandwashed silk catches the light softly, making it equally suited to gala evenings or dressed down beneath an oversized knit.",
+    "details": [
+      "100% 25mm Sandwashed Mulberry Silk",
+      "Cut on the bias for natural, body-contouring stretch",
+      "Adjustable ultra-fine spaghetti straps",
+      "Subtle floor-skimming hemline with French seams",
+      "Dry clean only",
+      "Made in Italy"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Champagne Cream",
+        "hex": "#EEDCBA",
+        "code": "champagne"
+      },
+      {
+        "name": "Olive Vert",
+        "hex": "#555D50",
+        "code": "olive"
+      },
+      {
+        "name": "Midnight Noir",
+        "hex": "#111111",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-DRS-CHM-XS",
+        "color": "Champagne Cream",
+        "size": "XS",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-DRS-CHM-S",
+        "color": "Champagne Cream",
+        "size": "S",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-DRS-CHM-M",
+        "color": "Champagne Cream",
+        "size": "M",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-DRS-CHM-L",
+        "color": "Champagne Cream",
+        "size": "L",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-DRS-OLV-S",
+        "color": "Olive Vert",
+        "size": "S",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-DRS-OLV-M",
+        "color": "Olive Vert",
+        "size": "M",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-DRS-BLK-S",
+        "color": "Midnight Noir",
+        "size": "S",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-DRS-BLK-M",
+        "color": "Midnight Noir",
+        "size": "M",
+        "price": 540,
+        "originalPrice": 620,
+        "stock": 5
+      }
+    ],
+    "defaultSku": "VEL-DRS-CHM-S"
+  },
+  {
+    "id": "prod-10",
+    "slug": "minimalist-brushed-titanium-sunglasses",
+    "name": "Minimalist Brushed Titanium Sunglasses",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "eyewear",
+    "gender": "unisex",
+    "price": 280,
+    "originalPrice": 340,
+    "discount": 17,
+    "rating": 4.8,
+    "reviewCount": 19,
+    "isFeatured": false,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Japanese Titanium",
+    "shortDescription": "Featherweight Japanese beta-titanium frames with scratch-resistant Carl Zeiss polarized lenses.",
+    "description": "Weighing only 18 grams, these precision-engineered sunglasses offer all-day weightless comfort. Hand-crafted in Sabae, Japan from medical-grade beta-titanium with 100% UVA/UVB Carl Zeiss optics.",
+    "details": [
+      "Japanese Aerospace-grade Beta-Titanium",
+      "Carl Zeiss Category 3 polarized mineral lenses",
+      "Hypoallergenic titanium nose pads with laser knurling",
+      "Includes handcrafted full-grain leather magnetic travel case",
+      "Crafted in Sabae, Japan"
+    ],
+    "variationType": "color_only",
+    "colors": [
+      {
+        "name": "Brushed Silver / Graphite",
+        "hex": "#D3D3D3",
+        "code": "silver"
+      },
+      {
+        "name": "Matte Champagne Gold",
+        "hex": "#CFB53B",
+        "code": "gold"
+      },
+      {
+        "name": "Stealth Black",
+        "hex": "#1C1C1C",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1572635196237-14b3f281503f?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-EYE-SLV",
+        "color": "Brushed Silver / Graphite",
+        "size": "One Size",
+        "price": 280,
+        "originalPrice": 340,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-EYE-GLD",
+        "color": "Matte Champagne Gold",
+        "size": "One Size",
+        "price": 295,
+        "originalPrice": 360,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-EYE-BLK",
+        "color": "Stealth Black",
+        "size": "One Size",
+        "price": 280,
+        "originalPrice": 340,
+        "stock": 10
+      }
+    ],
+    "defaultSku": "VEL-EYE-SLV"
+  },
+  {
+    "id": "prod-11",
+    "slug": "tailored-wide-leg-pleated-trousers",
+    "name": "Tailored Wide-Leg Pleated Trousers",
+    "category": "women",
+    "categoryName": "Women's Collection",
+    "subcategory": "tailoring",
+    "gender": "women",
+    "price": 310,
+    "originalPrice": 360,
+    "discount": 13,
+    "rating": 4.7,
+    "reviewCount": 21,
+    "isFeatured": false,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "High Rise",
+    "shortDescription": "High-rise virgin wool fluid trousers with deep double front pleats and side tab adjusters.",
+    "description": "A study in effortless volume and tailoring. Designed to sit high on the waist with a flattering wide leg that pools softly over loafers or heels.",
+    "details": [
+      "100% Super 120s Italian Virgin Wool Flannel",
+      "Deep double inward-facing pleats",
+      "Concealed tab closure with interior horn anchor button",
+      "Belt-free clean waist with side tab adjusters",
+      "Dry clean only"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Warm Ecru",
+        "hex": "#EBE8DE",
+        "code": "ecru"
+      },
+      {
+        "name": "Heather Charcoal",
+        "hex": "#363636",
+        "code": "charcoal"
+      }
+    ],
+    "sizes": [
+      "EU 34",
+      "EU 36",
+      "EU 38",
+      "EU 40",
+      "EU 42"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-TRS-ECR-34",
+        "color": "Warm Ecru",
+        "size": "EU 34",
+        "price": 310,
+        "originalPrice": 360,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-TRS-ECR-36",
+        "color": "Warm Ecru",
+        "size": "EU 36",
+        "price": 310,
+        "originalPrice": 360,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-TRS-ECR-38",
+        "color": "Warm Ecru",
+        "size": "EU 38",
+        "price": 310,
+        "originalPrice": 360,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-TRS-ECR-40",
+        "color": "Warm Ecru",
+        "size": "EU 40",
+        "price": 310,
+        "originalPrice": 360,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-TRS-CHR-36",
+        "color": "Heather Charcoal",
+        "size": "EU 36",
+        "price": 310,
+        "originalPrice": 360,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-TRS-CHR-38",
+        "color": "Heather Charcoal",
+        "size": "EU 38",
+        "price": 310,
+        "originalPrice": 360,
+        "stock": 6
+      }
+    ],
+    "defaultSku": "VEL-TRS-ECR-36"
+  },
+  {
+    "id": "prod-12",
+    "slug": "chelsea-boot-in-burnished-calfskin",
+    "name": "Artisanal Chelsea Boot in Burnished Calfskin",
+    "category": "footwear",
+    "categoryName": "Footwear",
+    "subcategory": "boots",
+    "gender": "unisex",
+    "price": 460,
+    "originalPrice": 520,
+    "discount": 11,
+    "rating": 5,
+    "reviewCount": 35,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "Goodyear Welt",
+    "shortDescription": "Single-piece wholecut calf leather Chelsea boot with Goodyear welt and Dainite rubber lug sole.",
+    "description": "Constructed from an unbroken single piece of hand-burnished French calfskin, eliminating side seams for an exceptionally clean silhouette.",
+    "details": [
+      "Wholecut French box calf leather",
+      "Storm Goodyear welt with water-resistant cork bed",
+      "Durable British Dainite studded rubber sole",
+      "Heavy-duty woven elastic side gussets",
+      "Handmade in Northamptonshire, England"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Espresso Burnish",
+        "hex": "#301D17",
+        "code": "espresso"
+      },
+      {
+        "name": "Raven Black",
+        "hex": "#111111",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "EU 40",
+      "EU 41",
+      "EU 42",
+      "EU 43",
+      "EU 44",
+      "EU 45"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-CHL-ESP-41",
+        "color": "Espresso Burnish",
+        "size": "EU 41",
+        "price": 460,
+        "originalPrice": 520,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-CHL-ESP-42",
+        "color": "Espresso Burnish",
+        "size": "EU 42",
+        "price": 460,
+        "originalPrice": 520,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-CHL-ESP-43",
+        "color": "Espresso Burnish",
+        "size": "EU 43",
+        "price": 460,
+        "originalPrice": 520,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-CHL-BLK-41",
+        "color": "Raven Black",
+        "size": "EU 41",
+        "price": 460,
+        "originalPrice": 520,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-CHL-BLK-42",
+        "color": "Raven Black",
+        "size": "EU 42",
+        "price": 460,
+        "originalPrice": 520,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-CHL-BLK-43",
+        "color": "Raven Black",
+        "size": "EU 43",
+        "price": 460,
+        "originalPrice": 520,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-CHL-ESP-42"
+  },
+  {
+    "id": "prod-13",
+    "slug": "cable-knit-cashmere-rollneck-sweater",
+    "name": "Cable Knit Cashmere Roll-Neck Sweater",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "knitwear",
+    "gender": "men",
+    "price": 410,
+    "originalPrice": 480,
+    "discount": 14,
+    "rating": 4.9,
+    "reviewCount": 26,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "Heirloom",
+    "shortDescription": "Heavyweight 4-ply Scottish cashmere cable sweater with ribbed roll neck and raglan construction.",
+    "description": "Crafted from four-ply Scottish spun yarn, this substantial roll-neck combines heritage Aran cable patterns with a modern, relaxed fit.",
+    "details": [
+      "100% Todd & Duncan Scottish Cashmere",
+      "4-ply heavyweight yarn with dense gauge",
+      "Seamless whole-garment 3D knitting technology",
+      "Thick 2x2 ribbed collar, cuffs, and hemline",
+      "Hand wash cold with wool wash only"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Natural Cream",
+        "hex": "#F3EFE0",
+        "code": "cream"
+      },
+      {
+        "name": "Loden Forest",
+        "hex": "#3A4B3A",
+        "code": "green"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SWT-CRM-S",
+        "color": "Natural Cream",
+        "size": "S",
+        "price": 410,
+        "originalPrice": 480,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-SWT-CRM-M",
+        "color": "Natural Cream",
+        "size": "M",
+        "price": 410,
+        "originalPrice": 480,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-SWT-CRM-L",
+        "color": "Natural Cream",
+        "size": "L",
+        "price": 410,
+        "originalPrice": 480,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-SWT-CRM-XL",
+        "color": "Natural Cream",
+        "size": "XL",
+        "price": 410,
+        "originalPrice": 480,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-SWT-LDN-M",
+        "color": "Loden Forest",
+        "size": "M",
+        "price": 410,
+        "originalPrice": 480,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-SWT-LDN-L",
+        "color": "Loden Forest",
+        "size": "L",
+        "price": 410,
+        "originalPrice": 480,
+        "stock": 5
+      }
+    ],
+    "defaultSku": "VEL-SWT-CRM-M"
+  },
+  {
+    "id": "prod-14",
+    "slug": "artisan-reversible-leather-belt",
+    "name": "Artisan Reversible Leather Belt",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "belts",
+    "gender": "unisex",
+    "price": 160,
+    "originalPrice": 190,
+    "discount": 15,
+    "rating": 4.8,
+    "reviewCount": 15,
+    "isFeatured": false,
+    "isNewArrival": false,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Reversible",
+    "shortDescription": "French bridle leather belt that pivots from espresso to black with a brushed nickel buckle.",
+    "description": "Constructed from two layers of English bridle leather bonded with wax stitching, offering versatile styling between dark espresso and black.",
+    "details": [
+      "Vegetable-tanned French bridle leather (32mm width)",
+      "Patented rotating buckle mechanism",
+      "Brushed solid brass hardware with palladium plating",
+      "Beveled edge wax finish",
+      "Handmade in Spain"
+    ],
+    "variationType": "size_only",
+    "colors": [
+      {
+        "name": "Espresso / Noir Dual",
+        "hex": "#1B1817",
+        "code": "dual"
+      }
+    ],
+    "sizes": [
+      "85 cm / 32 in",
+      "90 cm / 34 in",
+      "95 cm / 36 in",
+      "100 cm / 38 in"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1624222247344-550fb60583dc?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-BLT-85",
+        "color": "Espresso / Noir Dual",
+        "size": "85 cm / 32 in",
+        "price": 160,
+        "originalPrice": 190,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-BLT-90",
+        "color": "Espresso / Noir Dual",
+        "size": "90 cm / 34 in",
+        "price": 160,
+        "originalPrice": 190,
+        "stock": 9
+      },
+      {
+        "sku": "VEL-BLT-95",
+        "color": "Espresso / Noir Dual",
+        "size": "95 cm / 36 in",
+        "price": 160,
+        "originalPrice": 190,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-BLT-100",
+        "color": "Espresso / Noir Dual",
+        "size": "100 cm / 38 in",
+        "price": 160,
+        "originalPrice": 190,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-BLT-90"
+  },
+  {
+    "id": "prod-15",
+    "slug": "minimalist-bauhaus-automatic-timepiece",
+    "name": "Minimalist Bauhaus Automatic Timepiece",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "jewelry",
+    "gender": "unisex",
+    "price": 750,
+    "originalPrice": 890,
+    "discount": 15,
+    "rating": 5,
+    "reviewCount": 12,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "Swiss Movement",
+    "shortDescription": "38mm sandblasted 316L stainless steel case with Swiss Sellita SW200-1 automatic mechanical caliber.",
+    "description": "Exhibiting pure German Bauhaus restraint, this 38mm automatic watch features an uncluttered porcelain enamel dial, blued steel hands, and a sapphire crystal caseback.",
+    "details": [
+      "Swiss Sellita SW200-1 automatic mechanical movement (38hr power reserve)",
+      "38 mm diameter, 9.2 mm profile case in 316L stainless steel",
+      "Anti-reflective domed sapphire crystal front and exhibition back",
+      "Horween Shell Cordovan black leather strap with quick release",
+      "5 ATM water resistance (50 meters)",
+      "Assembled in Glashütte, Germany"
+    ],
+    "variationType": "none",
+    "colors": [
+      {
+        "name": "Steel & Enamel",
+        "hex": "#E0E0E0",
+        "code": "steel"
+      }
+    ],
+    "sizes": [
+      "One Size (38mm)"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1524805444758-089113d48a6d?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-WTC-AUTO-38",
+        "color": "Steel & Enamel",
+        "size": "One Size (38mm)",
+        "price": 750,
+        "originalPrice": 890,
+        "stock": 5
+      }
+    ],
+    "defaultSku": "VEL-WTC-AUTO-38"
+  },
+  {
+    "id": "prod-16",
+    "slug": "pure-normandy-linen-popover-shirt",
+    "name": "Pure Normandy Linen Popover Shirt",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "shirts",
+    "gender": "men",
+    "price": 195,
+    "originalPrice": 240,
+    "discount": 18,
+    "rating": 4.7,
+    "reviewCount": 22,
+    "isFeatured": false,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Pure Linen",
+    "shortDescription": "Garment-washed Normandy flax linen popover with stand collar and mother-of-pearl buttons.",
+    "description": "Woven from certified European Flax cultivated in Normandy, this airy popover shirt offers unrivaled coolness and a soft, broken-in drape.",
+    "details": [
+      "100% Normandy certified European Flax linen",
+      "Three-button placket with mother-of-pearl buttons",
+      "Grandad stand collar with curved hem",
+      "Single chest patch pocket",
+      "Machine wash gentle and air dry"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Chalk White",
+        "hex": "#F7F5F0",
+        "code": "white"
+      },
+      {
+        "name": "Sky Chambray",
+        "hex": "#8BA8C4",
+        "code": "chambray"
+      },
+      {
+        "name": "Sage Moss",
+        "hex": "#8B9582",
+        "code": "sage"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SHT-WHT-S",
+        "color": "Chalk White",
+        "size": "S",
+        "price": 195,
+        "originalPrice": 240,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-SHT-WHT-M",
+        "color": "Chalk White",
+        "size": "M",
+        "price": 195,
+        "originalPrice": 240,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-SHT-WHT-L",
+        "color": "Chalk White",
+        "size": "L",
+        "price": 195,
+        "originalPrice": 240,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-SHT-CHM-M",
+        "color": "Sky Chambray",
+        "size": "M",
+        "price": 195,
+        "originalPrice": 240,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-SHT-SAG-L",
+        "color": "Sage Moss",
+        "size": "L",
+        "price": 195,
+        "originalPrice": 240,
+        "stock": 3
+      }
+    ],
+    "defaultSku": "VEL-SHT-WHT-M"
+  },
+  {
+    "id": "prod-17",
+    "slug": "fine-gauge-merino-crewneck",
+    "name": "Fine Gauge Extra-Fine Merino Crewneck",
+    "category": "women",
+    "categoryName": "Women's Collection",
+    "subcategory": "knitwear",
+    "gender": "women",
+    "price": 240,
+    "originalPrice": 290,
+    "discount": 17,
+    "rating": 4.8,
+    "reviewCount": 30,
+    "isFeatured": false,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "Everyday Luxury",
+    "shortDescription": "19.5 micron Australian extra-fine merino wool sweater in a versatile semi-fitted silhouette.",
+    "description": "An essential foundation for layered styling, spun from silky Australian merino with thermal regulating properties.",
+    "details": [
+      "100% Extra-fine 19.5 micron Australian Merino Wool",
+      "16-gauge light knit density",
+      "Ribbed micro-crewneck with reinforced tubular stitching",
+      "Machine washable on wool cycle",
+      "Spun in Biella, Italy"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Camel Melange",
+        "hex": "#B59473",
+        "code": "camel"
+      },
+      {
+        "name": "Oatmeal Heather",
+        "hex": "#E3D5C5",
+        "code": "oatmeal"
+      },
+      {
+        "name": "Midnight Black",
+        "hex": "#111111",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-KNT-CAM-XS",
+        "color": "Camel Melange",
+        "size": "XS",
+        "price": 240,
+        "originalPrice": 290,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-KNT-CAM-S",
+        "color": "Camel Melange",
+        "size": "S",
+        "price": 240,
+        "originalPrice": 290,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-KNT-CAM-M",
+        "color": "Camel Melange",
+        "size": "M",
+        "price": 240,
+        "originalPrice": 290,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-KNT-OAT-S",
+        "color": "Oatmeal Heather",
+        "size": "S",
+        "price": 240,
+        "originalPrice": 290,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-KNT-BLK-M",
+        "color": "Midnight Black",
+        "size": "M",
+        "price": 240,
+        "originalPrice": 290,
+        "stock": 7
+      }
+    ],
+    "defaultSku": "VEL-KNT-CAM-S"
+  },
+  {
+    "id": "prod-18",
+    "slug": "minimalist-strappy-nappa-sandal",
+    "name": "Minimalist Strappy Nappa Sandal",
+    "category": "footwear",
+    "categoryName": "Footwear",
+    "subcategory": "sandals",
+    "gender": "women",
+    "price": 280,
+    "originalPrice": 320,
+    "discount": 12,
+    "rating": 4.8,
+    "reviewCount": 16,
+    "isFeatured": false,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "Summer Editorial",
+    "shortDescription": "Delicate tubular calfskin leather sandals with square toe and slim 45mm block heel.",
+    "description": "Balancing architectural lines with minimalist grace, these square-toe sandals feature hand-rolled nappa straps and an ergonomic memory-cushioned insole.",
+    "details": [
+      "Hand-rolled Italian lambskin nappa straps",
+      "45 mm self-covered block heel",
+      "Chiseled modern square toe silhouette",
+      "Genuine leather sole with anti-slip heel cap",
+      "Handcrafted in Alicante, Spain"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Nude Bisque",
+        "hex": "#E3C9B6",
+        "code": "bisque"
+      },
+      {
+        "name": "Pitch Black",
+        "hex": "#111111",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "EU 36",
+      "EU 37",
+      "EU 38",
+      "EU 39",
+      "EU 40",
+      "EU 41"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1560769629-975ec94e6a86?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SND-BSQ-37",
+        "color": "Nude Bisque",
+        "size": "EU 37",
+        "price": 280,
+        "originalPrice": 320,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-SND-BSQ-38",
+        "color": "Nude Bisque",
+        "size": "EU 38",
+        "price": 280,
+        "originalPrice": 320,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-SND-BSQ-39",
+        "color": "Nude Bisque",
+        "size": "EU 39",
+        "price": 280,
+        "originalPrice": 320,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-SND-BLK-38",
+        "color": "Pitch Black",
+        "size": "EU 38",
+        "price": 280,
+        "originalPrice": 320,
+        "stock": 6
+      }
+    ],
+    "defaultSku": "VEL-SND-BSQ-38"
+  },
+  {
+    "id": "prod-19",
+    "slug": "silk-twill-architectural-pocket-square",
+    "name": "Silk Twill Architectural Pocket Square",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "jewelry",
+    "gender": "men",
+    "price": 85,
+    "originalPrice": 110,
+    "discount": 22,
+    "rating": 4.9,
+    "reviewCount": 11,
+    "isFeatured": false,
+    "isNewArrival": false,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Hand-Rolled",
+    "shortDescription": "14mm Como silk twill square featuring subtle geometric architectural linework with hand-rolled edges.",
+    "description": "Printed in Lake Como on heavyweight silk twill, each corner features a unique tonal gradient designed to fold into multiple distinct pocket displays.",
+    "details": [
+      "100% Como Silk Twill (42 cm x 42 cm)",
+      "Artisanal hand-rolled and hand-stitched borders",
+      "Made in Como, Italy"
+    ],
+    "variationType": "color_only",
+    "colors": [
+      {
+        "name": "Terracotta & Taupe",
+        "hex": "#C26D51",
+        "code": "terracotta"
+      },
+      {
+        "name": "Slate & Indigo",
+        "hex": "#4A6178",
+        "code": "slate"
+      }
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1597045566677-8cf032ed6634?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SQ-TER",
+        "color": "Terracotta & Taupe",
+        "size": "One Size",
+        "price": 85,
+        "originalPrice": 110,
+        "stock": 15
+      },
+      {
+        "sku": "VEL-SQ-SLT",
+        "color": "Slate & Indigo",
+        "size": "One Size",
+        "price": 85,
+        "originalPrice": 110,
+        "stock": 12
+      }
+    ],
+    "defaultSku": "VEL-SQ-TER"
+  },
+  {
+    "id": "prod-20",
+    "slug": "sculptural-gold-vermeil-hoop-earrings",
+    "name": "Sculptural Gold Vermeil Ribbon Hoops",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "jewelry",
+    "gender": "women",
+    "price": 210,
+    "originalPrice": 250,
+    "discount": 16,
+    "rating": 5,
+    "reviewCount": 28,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "18k Vermeil",
+    "shortDescription": "18k gold vermeil twist hoop earrings cast in recycled 925 sterling silver with a radiant mirror polish.",
+    "description": "Inspired by the organic curves of modern bronze sculptures, these lightweight ribbon hoops twist gracefully to reflect ambient light.",
+    "details": [
+      "2.5 micron 18k yellow gold over recycled 925 sterling silver",
+      "Hypoallergenic surgical steel posts with secure butterfly backs",
+      "Weight: 4.8 grams per earring (featherweight comfort)",
+      "Anti-tarnish protective microscopic e-coating",
+      "Ethically cast in Arezzo, Italy"
+    ],
+    "variationType": "none",
+    "colors": [
+      {
+        "name": "18k Gold Vermeil",
+        "hex": "#E5C158",
+        "code": "gold"
+      }
+    ],
+    "sizes": [
+      "One Size (24mm)"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1630019852942-f89202989a59?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-JWL-HPS-01",
+        "color": "18k Gold Vermeil",
+        "size": "One Size (24mm)",
+        "price": 210,
+        "originalPrice": 250,
+        "stock": 11
+      }
+    ],
+    "defaultSku": "VEL-JWL-HPS-01"
+  },
+  {
+    "id": "prod-21",
+    "slug": "oversized-heavyweight-loopback-hoodie",
+    "name": "Oversized Heavyweight Loopback Hoodie",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "knitwear",
+    "gender": "men",
+    "price": 210,
+    "originalPrice": 260,
+    "discount": 19,
+    "rating": 4.8,
+    "reviewCount": 39,
+    "isFeatured": false,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": true,
+    "badge": "500 GSM",
+    "shortDescription": "500gsm organic Japanese loopback cotton hoodie with double-layer hood and blind stitch seams.",
+    "description": "Constructed from heavyweight 500gsm brushed cotton fleece, this minimalist hoodie eliminates drawstrings for a pure, sculpted drape.",
+    "details": [
+      "100% GOTS certified organic loopback cotton",
+      "Thick 2x2 ribbing at hem and cuffs",
+      "Hidden kangaroo pocket with phone divider",
+      "Pre-shrunk to retain structure after washing"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Washed Taupe",
+        "hex": "#8A8077",
+        "code": "taupe"
+      },
+      {
+        "name": "Bone",
+        "hex": "#EDE8DE",
+        "code": "bone"
+      },
+      {
+        "name": "Pitch Black",
+        "hex": "#111111",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1544441893-675973e31985?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-HOD-TPE-S",
+        "color": "Washed Taupe",
+        "size": "S",
+        "price": 210,
+        "originalPrice": 260,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-HOD-TPE-M",
+        "color": "Washed Taupe",
+        "size": "M",
+        "price": 210,
+        "originalPrice": 260,
+        "stock": 9
+      },
+      {
+        "sku": "VEL-HOD-TPE-L",
+        "color": "Washed Taupe",
+        "size": "L",
+        "price": 210,
+        "originalPrice": 260,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-HOD-BON-M",
+        "color": "Bone",
+        "size": "M",
+        "price": 210,
+        "originalPrice": 260,
+        "stock": 8
+      },
+      {
+        "sku": "VEL-HOD-BLK-L",
+        "color": "Pitch Black",
+        "size": "L",
+        "price": 210,
+        "originalPrice": 260,
+        "stock": 10
+      }
+    ],
+    "defaultSku": "VEL-HOD-TPE-M"
+  },
+  {
+    "id": "prod-22",
+    "slug": "sunray-pleated-silk-midi-skirt",
+    "name": "Sunray Pleated Silk Midi Skirt",
+    "category": "women",
+    "categoryName": "Women's Collection",
+    "subcategory": "dresses",
+    "gender": "women",
+    "price": 380,
+    "originalPrice": 450,
+    "discount": 15,
+    "rating": 4.9,
+    "reviewCount": 20,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "Permanent Pleat",
+    "shortDescription": "Permanent sunray pleated silk georgette skirt with grosgrain waistband and fluid movement.",
+    "description": "Graduated sunburst pleats expand from a flat waistline to a billowing hem, creating dramatic, kinetic beauty with every stride.",
+    "details": [
+      "100% Silk Georgette with tonal habotai silk lining",
+      "Hand-pleated using archival wooden moulds",
+      "Hidden invisible zip closure at left hip",
+      "Hits at lower calf (82 cm length)",
+      "Crafted in Paris, France"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Sandstone Gold",
+        "hex": "#D3B78C",
+        "code": "sandstone"
+      },
+      {
+        "name": "Midnight Ink",
+        "hex": "#141724",
+        "code": "ink"
+      }
+    ],
+    "sizes": [
+      "XS",
+      "S",
+      "M",
+      "L"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SKT-SND-XS",
+        "color": "Sandstone Gold",
+        "size": "XS",
+        "price": 380,
+        "originalPrice": 450,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-SKT-SND-S",
+        "color": "Sandstone Gold",
+        "size": "S",
+        "price": 380,
+        "originalPrice": 450,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-SKT-SND-M",
+        "color": "Sandstone Gold",
+        "size": "M",
+        "price": 380,
+        "originalPrice": 450,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-SKT-INK-S",
+        "color": "Midnight Ink",
+        "size": "S",
+        "price": 380,
+        "originalPrice": 450,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-SKT-SND-S"
+  },
+  {
+    "id": "prod-23",
+    "slug": "voyager-fullgrain-leather-duffle",
+    "name": "Voyager Full-Grain Leather Duffle",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "bags",
+    "gender": "unisex",
+    "price": 950,
+    "originalPrice": 1150,
+    "discount": 17,
+    "rating": 5,
+    "reviewCount": 14,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Cabin Approved",
+    "shortDescription": "Tuscan bridle leather 45L travel duffle with Swiss Raccagni zips and detachable webbing shoulder strap.",
+    "description": "Engineered for discerning travel, meeting international airline carry-on regulations while packing up to five days of attire.",
+    "details": [
+      "Full-grain Tuscan vegetable-tanned bridle leather",
+      "Heavy-gauge Swiss Raccagni two-way brass zippers",
+      "Waterproof waxed cotton canvas interior lining",
+      "Dedicated shoe compartment with ventilation eyelets",
+      "Capacity: 45 Liters (52 cm x 28 cm x 28 cm)",
+      "Handcrafted in Florence, Italy"
+    ],
+    "variationType": "none",
+    "colors": [
+      {
+        "name": "Antiqued Chestnut",
+        "hex": "#4A2B18",
+        "code": "chestnut"
+      }
+    ],
+    "sizes": [
+      "One Size (45L)"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-BAG-DUF-45",
+        "color": "Antiqued Chestnut",
+        "size": "One Size (45L)",
+        "price": 950,
+        "originalPrice": 1150,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-BAG-DUF-45"
+  },
+  {
+    "id": "prod-24",
+    "slug": "suede-belgian-walking-loafers",
+    "name": "Suede Belgian Walking Loafers",
+    "category": "footwear",
+    "categoryName": "Footwear",
+    "subcategory": "loafers",
+    "gender": "men",
+    "price": 360,
+    "originalPrice": 420,
+    "discount": 14,
+    "rating": 4.8,
+    "reviewCount": 23,
+    "isFeatured": false,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "Unlined Suede",
+    "shortDescription": "Water-repellent unlined suede slip-on loafers with signature subtle apron bow and soft leather sole.",
+    "description": "Feather-light and supple enough to roll up in a suitcase. Constructed from CF Stead reverse suede with glove-soft comfort from the first wear.",
+    "details": [
+      "Charles F. Stead water-resistant British calf suede",
+      "Unlined construction for barefoot breathability",
+      "Flexible leather sole with injected rubber heel pad",
+      "Made in Portugal"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Snuff Suede",
+        "hex": "#8A6642",
+        "code": "snuff"
+      },
+      {
+        "name": "Sage Suede",
+        "hex": "#697463",
+        "code": "sage"
+      }
+    ],
+    "sizes": [
+      "EU 40",
+      "EU 41",
+      "EU 42",
+      "EU 43",
+      "EU 44"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1533867617858-e7b97e060509?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-BLG-SNF-41",
+        "color": "Snuff Suede",
+        "size": "EU 41",
+        "price": 360,
+        "originalPrice": 420,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-BLG-SNF-42",
+        "color": "Snuff Suede",
+        "size": "EU 42",
+        "price": 360,
+        "originalPrice": 420,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-BLG-SNF-43",
+        "color": "Snuff Suede",
+        "size": "EU 43",
+        "price": 360,
+        "originalPrice": 420,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-BLG-SAG-42",
+        "color": "Sage Suede",
+        "size": "EU 42",
+        "price": 360,
+        "originalPrice": 420,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-BLG-SNF-42"
+  },
+  {
+    "id": "prod-25",
+    "slug": "egyptian-cotton-spread-collar-shirt",
+    "name": "120s Egyptian Cotton Spread Collar Shirt",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "shirts",
+    "gender": "men",
+    "price": 185,
+    "originalPrice": 220,
+    "discount": 15,
+    "rating": 4.9,
+    "reviewCount": 44,
+    "isFeatured": false,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "Signature Formal",
+    "shortDescription": "Crisp two-ply 120s Giza 45 Egyptian cotton dress shirt with semi-spread collar and mother-of-pearl buttons.",
+    "description": "The quintessential business shirt, woven by Thomas Mason mills. Features single-needle tailoring with 22 stitches per inch.",
+    "details": [
+      "100% Two-ply 120s Giza Egyptian Cotton",
+      "Removable brass collar stays included",
+      "Australian mother-of-pearl shanked buttons",
+      "Single-needle 22-stitches-per-inch precision stitching"
+    ],
+    "variationType": "size_only",
+    "colors": [
+      {
+        "name": "Crisp White",
+        "hex": "#FFFFFF",
+        "code": "white"
+      }
+    ],
+    "sizes": [
+      "15 / 38",
+      "15.5 / 39",
+      "16 / 41",
+      "16.5 / 42",
+      "17 / 43"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-POP-15",
+        "color": "Crisp White",
+        "size": "15 / 38",
+        "price": 185,
+        "originalPrice": 220,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-POP-155",
+        "color": "Crisp White",
+        "size": "15.5 / 39",
+        "price": 185,
+        "originalPrice": 220,
+        "stock": 10
+      },
+      {
+        "sku": "VEL-POP-16",
+        "color": "Crisp White",
+        "size": "16 / 41",
+        "price": 185,
+        "originalPrice": 220,
+        "stock": 12
+      },
+      {
+        "sku": "VEL-POP-165",
+        "color": "Crisp White",
+        "size": "16.5 / 42",
+        "price": 185,
+        "originalPrice": 220,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-POP-17",
+        "color": "Crisp White",
+        "size": "17 / 43",
+        "price": 185,
+        "originalPrice": 220,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-POP-155"
+  },
+  {
+    "id": "prod-26",
+    "slug": "wool-silk-peak-lapel-tuxedo",
+    "name": "Wool & Silk Peak Lapel Evening Tuxedo",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "tailoring",
+    "gender": "men",
+    "price": 1250,
+    "originalPrice": 1450,
+    "discount": 13,
+    "rating": 5,
+    "reviewCount": 9,
+    "isFeatured": true,
+    "isNewArrival": false,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "Black Tie",
+    "shortDescription": "Barathea wool tuxedo jacket and trousers with grosgrain silk peak lapels and satin braid stripe.",
+    "description": "Bespoke elegance for black tie galas. Hand-shaped canvas construction ensures the peak lapels roll gracefully over the chest.",
+    "details": [
+      "90% Super 150s Wool, 10% Mulberry Silk Barathea",
+      "Pure silk grosgrain facing on lapels, buttons, and trouser side stripe",
+      "Full floating horsehair canvas interior",
+      "Jacket and flat-front trousers included with unfinished hem",
+      "Handmade in Milan, Italy"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Midnight Blue",
+        "hex": "#0D1B2A",
+        "code": "midnight"
+      },
+      {
+        "name": "Classic Jet Black",
+        "hex": "#080808",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "38R / 48",
+      "40R / 50",
+      "42R / 52",
+      "44R / 54"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1544923246-77307dd654cb?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-TUX-MID-38",
+        "color": "Midnight Blue",
+        "size": "38R / 48",
+        "price": 1250,
+        "originalPrice": 1450,
+        "stock": 2
+      },
+      {
+        "sku": "VEL-TUX-MID-40",
+        "color": "Midnight Blue",
+        "size": "40R / 50",
+        "price": 1250,
+        "originalPrice": 1450,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-TUX-MID-42",
+        "color": "Midnight Blue",
+        "size": "42R / 52",
+        "price": 1250,
+        "originalPrice": 1450,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-TUX-BLK-40",
+        "color": "Classic Jet Black",
+        "size": "40R / 50",
+        "price": 1250,
+        "originalPrice": 1450,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-TUX-BLK-42",
+        "color": "Classic Jet Black",
+        "size": "42R / 52",
+        "price": 1250,
+        "originalPrice": 1450,
+        "stock": 2
+      }
+    ],
+    "defaultSku": "VEL-TUX-MID-40"
+  },
+  {
+    "id": "prod-27",
+    "slug": "cashmere-beanie-and-touchscreen-glove-set",
+    "name": "Cashmere Beanie & Touchscreen Glove Set",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "scarves",
+    "gender": "unisex",
+    "price": 175,
+    "originalPrice": 210,
+    "discount": 16,
+    "rating": 4.8,
+    "reviewCount": 17,
+    "isFeatured": false,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Gift Set",
+    "shortDescription": "100% ribbed cashmere watch cap and matching gloves with conductive thread fingertips.",
+    "description": "A refined winter duo knit from 2-ply Mongolian cashmere. The gloves incorporate subtle conductive silver thread on the thumb and index finger for smartphone use.",
+    "details": [
+      "100% Pure Mongolian Cashmere",
+      "Conductive silver nanofiber touchscreen fingertips",
+      "Seamless tubular rib knit beanie",
+      "Comes in rigid embossed VELORA gift box"
+    ],
+    "variationType": "color_only",
+    "colors": [
+      {
+        "name": "Warm Heather Oatmeal",
+        "hex": "#D8CAB8",
+        "code": "oatmeal"
+      },
+      {
+        "name": "Charcoal Black",
+        "hex": "#232323",
+        "code": "charcoal"
+      }
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-SET-OAT",
+        "color": "Warm Heather Oatmeal",
+        "size": "One Size",
+        "price": 175,
+        "originalPrice": 210,
+        "stock": 14
+      },
+      {
+        "sku": "VEL-SET-CHR",
+        "color": "Charcoal Black",
+        "size": "One Size",
+        "price": 175,
+        "originalPrice": 210,
+        "stock": 9
+      }
+    ],
+    "defaultSku": "VEL-SET-OAT"
+  },
+  {
+    "id": "prod-28",
+    "slug": "minimalist-leather-cardholder-money-clip",
+    "name": "Minimalist Leather Cardholder with Money Clip",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "bags",
+    "gender": "unisex",
+    "price": 120,
+    "originalPrice": 140,
+    "discount": 14,
+    "rating": 4.9,
+    "reviewCount": 33,
+    "isFeatured": false,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "RFID Shielded",
+    "shortDescription": "French Chèvre goatskin card sleeve with sprung titanium money clip and RFID-blocking liner.",
+    "description": "Ultra-slim 6mm silhouette accommodating up to six cards and folded cash without bulging jacket lines.",
+    "details": [
+      "Grain French Chèvre goatskin leather",
+      "Spring-loaded PVD-coated titanium money clip",
+      "Integrated German aerospace RFID protective foil",
+      "Six exterior card slots and central receipt cavity"
+    ],
+    "variationType": "none",
+    "colors": [
+      {
+        "name": "Caviar Noir",
+        "hex": "#1C1C1E",
+        "code": "black"
+      }
+    ],
+    "sizes": [
+      "One Size"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1627123424574-724758594e93?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-CRD-BLK",
+        "color": "Caviar Noir",
+        "size": "One Size",
+        "price": 120,
+        "originalPrice": 140,
+        "stock": 20
+      }
+    ],
+    "defaultSku": "VEL-CRD-BLK"
+  },
+  {
+    "id": "prod-29",
+    "slug": "wrap-silhouette-alpaca-wool-coat",
+    "name": "Wrap Silhouette Alpaca & Wool Coat",
+    "category": "women",
+    "categoryName": "Women's Collection",
+    "subcategory": "coats-trench",
+    "gender": "women",
+    "price": 720,
+    "originalPrice": 880,
+    "discount": 18,
+    "rating": 4.9,
+    "reviewCount": 18,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Baby Alpaca",
+    "shortDescription": "Sumptuous baby alpaca and wool blend wrap coat with oversized shawl collar and tie belt.",
+    "description": "A cocoon of cloud-like softness, woven from Peruvian baby alpaca and virgin wool. The exaggerated shawl lapel drapes gracefully around the shoulders.",
+    "details": [
+      "60% Peruvian Baby Alpaca, 40% Virgin Wool",
+      "Self-fabric belt with invisible belt loops",
+      "Deep in-seam side hand pockets",
+      "Full satin cupro lining",
+      "Made in Peru"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Alabaster Cream",
+        "hex": "#F4F0E8",
+        "code": "cream"
+      },
+      {
+        "name": "Mocha",
+        "hex": "#6D5344",
+        "code": "mocha"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-WRP-CRM-S",
+        "color": "Alabaster Cream",
+        "size": "S",
+        "price": 720,
+        "originalPrice": 880,
+        "stock": 3
+      },
+      {
+        "sku": "VEL-WRP-CRM-M",
+        "color": "Alabaster Cream",
+        "size": "M",
+        "price": 720,
+        "originalPrice": 880,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-WRP-MCH-M",
+        "color": "Mocha",
+        "size": "M",
+        "price": 720,
+        "originalPrice": 880,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-WRP-CRM-M"
+  },
+  {
+    "id": "prod-30",
+    "slug": "combat-ankle-boot-in-waxed-suede",
+    "name": "Combat Ankle Boot in Waxed Suede",
+    "category": "footwear",
+    "categoryName": "Footwear",
+    "subcategory": "boots",
+    "gender": "women",
+    "price": 390,
+    "originalPrice": 460,
+    "discount": 15,
+    "rating": 4.8,
+    "reviewCount": 25,
+    "isFeatured": false,
+    "isNewArrival": false,
+    "isBestSeller": true,
+    "isSale": false,
+    "badge": "Vibram Sole",
+    "shortDescription": "Heavy-duty waxed reverse suede lace-up combat boots with interior zip and Vibram Commando sole.",
+    "description": "Fusing utilitarian edge with luxury materials. The weatherproof waxed suede resists snow and rain while aging gracefully.",
+    "details": [
+      "Heavy waxed roughout Italian calf suede",
+      "Italian Vibram Commando lug rubber sole",
+      "YKK Excella inner zipper for effortless on/off",
+      "Burnished gunmetal speed hooks and eyelets"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Espresso Waxed",
+        "hex": "#3D2B1F",
+        "code": "espresso"
+      },
+      {
+        "name": "Matte Charcoal",
+        "hex": "#2B2B2B",
+        "code": "charcoal"
+      }
+    ],
+    "sizes": [
+      "EU 36",
+      "EU 37",
+      "EU 38",
+      "EU 39",
+      "EU 40"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1560769629-975ec94e6a86?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-CMB-ESP-37",
+        "color": "Espresso Waxed",
+        "size": "EU 37",
+        "price": 390,
+        "originalPrice": 460,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-CMB-ESP-38",
+        "color": "Espresso Waxed",
+        "size": "EU 38",
+        "price": 390,
+        "originalPrice": 460,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-CMB-ESP-39",
+        "color": "Espresso Waxed",
+        "size": "EU 39",
+        "price": 390,
+        "originalPrice": 460,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-CMB-CHR-38",
+        "color": "Matte Charcoal",
+        "size": "EU 38",
+        "price": 390,
+        "originalPrice": 460,
+        "stock": 4
+      }
+    ],
+    "defaultSku": "VEL-CMB-ESP-38"
+  },
+  {
+    "id": "prod-31",
+    "slug": "pleated-linen-summer-trousers",
+    "name": "Pleated Normandy Linen Summer Trousers",
+    "category": "men",
+    "categoryName": "Men's Collection",
+    "subcategory": "trousers",
+    "gender": "men",
+    "price": 260,
+    "originalPrice": 310,
+    "discount": 16,
+    "rating": 4.7,
+    "reviewCount": 19,
+    "isFeatured": false,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": true,
+    "badge": "Resort",
+    "shortDescription": "Relaxed-tapered French linen trousers with single forward pleat and extended waistband tab.",
+    "description": "Tailored for balmy Mediterranean evenings, woven from airy 260gsm European flax that resists creasing through specialized garment washing.",
+    "details": [
+      "100% Normandy Flax Linen",
+      "Extended waistband with dual horn button tab",
+      "Half-lined to the knee in breathable cotton voile",
+      "Split rear waistband for tailor adjustment"
+    ],
+    "variationType": "color_size",
+    "colors": [
+      {
+        "name": "Sandstone",
+        "hex": "#D8CAB8",
+        "code": "sandstone"
+      },
+      {
+        "name": "Navy",
+        "hex": "#1B2A4A",
+        "code": "navy"
+      }
+    ],
+    "sizes": [
+      "30 / 46",
+      "32 / 48",
+      "34 / 50",
+      "36 / 52"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1479064555552-3ef4979f8908?q=80&w=1000&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-LNT-SND-30",
+        "color": "Sandstone",
+        "size": "30 / 46",
+        "price": 260,
+        "originalPrice": 310,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-LNT-SND-32",
+        "color": "Sandstone",
+        "size": "32 / 48",
+        "price": 260,
+        "originalPrice": 310,
+        "stock": 7
+      },
+      {
+        "sku": "VEL-LNT-SND-34",
+        "color": "Sandstone",
+        "size": "34 / 50",
+        "price": 260,
+        "originalPrice": 310,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-LNT-NVY-32",
+        "color": "Navy",
+        "size": "32 / 48",
+        "price": 260,
+        "originalPrice": 310,
+        "stock": 6
+      }
+    ],
+    "defaultSku": "VEL-LNT-SND-32"
+  },
+  {
+    "id": "prod-32",
+    "slug": "minimalist-ceramic-and-18k-gold-signet-ring",
+    "name": "Ceramic & 18k Gold Signet Ring",
+    "category": "accessories",
+    "categoryName": "Accessories",
+    "subcategory": "jewelry",
+    "gender": "unisex",
+    "price": 320,
+    "originalPrice": 390,
+    "discount": 17,
+    "rating": 4.9,
+    "reviewCount": 14,
+    "isFeatured": true,
+    "isNewArrival": true,
+    "isBestSeller": false,
+    "isSale": false,
+    "badge": "Hand Cut",
+    "shortDescription": "Satin-finished high-tech white zirconia ceramic ring inlaid with an 18k yellow gold inset bar.",
+    "description": "Fusing ultra-hard aerospace ceramic with solid 18k gold for a scratch-proof heirloom ring designed for daily wear.",
+    "details": [
+      "High-tech white zirconia ceramic (scratch-proof 1500 Vickers hardness)",
+      "Solid 18k yellow gold bar inset with laser engraving",
+      "Comfort-fit beveled interior profile",
+      "Presented in velvet travel pouch and lacquered wood box"
+    ],
+    "variationType": "none",
+    "colors": [
+      {
+        "name": "White Ceramic & Gold",
+        "hex": "#F5F5F0",
+        "code": "white_gold"
+      }
+    ],
+    "sizes": [
+      "Size 7",
+      "Size 8",
+      "Size 9",
+      "Size 10"
+    ],
+    "images": [
+      "https://images.unsplash.com/photo-1605100804763-247f67b3557e?q=80&w=1000&auto=format&fit=crop"
+    ],
+    "variants": [
+      {
+        "sku": "VEL-RNG-7",
+        "color": "White Ceramic & Gold",
+        "size": "Size 7",
+        "price": 320,
+        "originalPrice": 390,
+        "stock": 4
+      },
+      {
+        "sku": "VEL-RNG-8",
+        "color": "White Ceramic & Gold",
+        "size": "Size 8",
+        "price": 320,
+        "originalPrice": 390,
+        "stock": 6
+      },
+      {
+        "sku": "VEL-RNG-9",
+        "color": "White Ceramic & Gold",
+        "size": "Size 9",
+        "price": 320,
+        "originalPrice": 390,
+        "stock": 5
+      },
+      {
+        "sku": "VEL-RNG-10",
+        "color": "White Ceramic & Gold",
+        "size": "Size 10",
+        "price": 320,
+        "originalPrice": 390,
+        "stock": 3
+      }
+    ],
+    "defaultSku": "VEL-RNG-8"
+  }
+]

@@ -1,0 +1,259 @@
+{
+  "id": 1,
+  "jsonrpc": "2.0",
+  "result": {
+    "content": [
+      {
+        "text": "{\"name\":\"projects/11055667767656672329\",\"title\":\"VELORA Fashion Storefront Homepage\",\"visibility\":\"PRIVATE\",\"createTime\":\"2026-11-13T23:19:28.025162Z\",\"updateTime\":\"2026-11-14T00:52:27.789948Z\",\"projectType\":\"TEXT_TO_UI_PRO\",\"thumbnailScreenshot\":{\"name\":\"projects/11055667767656672329/screens/de21e284338344f39fdc15d0d0eb02bb/fileEntries/screenshot\",\"downloadUrl\":\"https://lh3.googleusercontent.com/aida/ALJJyrB6mpzsPyUug2ererA9dh8UOxrQns-nilTjkhLDNK5s8MGOx9MutXfprIvQPiHFKgUjBDpQxSKX3IWBvBXsCvIMby--Jih1aje7XNcfx3y9gEWgvhAclueCQLqfWbDBrfWgLV-ztjz9r3umMD-vTVj5cfzLDBWz-1ncU3oobLOon6Ak5_x9Rwy-gQ-p2DPUU7mdAfBjFKnZmL5392EAVJHG4pP2OrdFb71CYO_IsBaM8Q\"},\"origin\":\"WEB\",\"deviceType\":\"DESKTOP\",\"designTheme\":{\"colorMode\":\"LIGHT\",\"font\":\"PLAYFAIR_DISPLAY\",\"customColor\":\"#121212\",\"headlineFont\":\"PLAYFAIR_DISPLAY\",\"bodyFont\":\"PLUS_JAKARTA_SANS\",\"labelFont\":\"PLUS_JAKARTA_SANS\",\"namedColors\":{\"on_tertiary\":\"#ffffff\",\"background\":\"#fbf9f6\",\"primary_container\":\"#1c1b1b\",\"error_container\":\"#ffdad6\",\"surface_variant\":\"#e4e2df\",\"secondary_container\":\"#e9decf\",\"surface_container\":\"#efeeeb\",\"on_error_container\":\"#93000a\",\"inverse_surface\":\"#30312f\",\"surface_container_lowest\":\"#ffffff\",\"tertiary_container\":\"#1c1b1a\",\"on_primary\":\"#ffffff\",\"on_tertiary_container\":\"#868381\",\"secondary_fixed_dim\":\"#cfc5b6\",\"on_surface\":\"#1b1c1a\",\"on_surface_variant\":\"#444748\",\"inverse_primary\":\"#c8c6c5\",\"secondary_fixed\":\"#ece1d2\",\"outline\":\"#747878\",\"on_tertiary_fixed_variant\":\"#484645\",\"surface_tint\":\"#5f5e5e\",\"surface_container_high\":\"#eae8e5\",\"primary_fixed\":\"#e5e2e1\",\"on_primary_fixed\":\"#1c1b1b\",\"surface\":\"#fbf9f6\",\"tertiary_fixed_dim\":\"#cac6c3\",\"on_tertiary_fixed\":\"#1c1b1a\",\"tertiary_fixed\":\"#e6e1df\",\"on_primary_container\":\"#858383\",\"surface_container_highest\":\"#e4e2df\",\"secondary\":\"#655d51\",\"on_secondary_fixed\":\"#201b12\",\"surface_dim\":\"#dbdad7\",\"primary\":\"#000000\",\"outline_variant\":\"#c4c7c7\",\"on_error\":\"#ffffff\",\"primary_fixed_dim\":\"#c8c6c5\",\"on_secondary_container\":\"#696255\",\"on_secondary_fixed_variant\":\"#4c463b\",\"on_secondary\":\"#ffffff\",\"inverse_on_surface\":\"#f2f0ed\",\"on_primary_fixed_variant\":\"#474646\",\"on_background\":\"#1b1c1a\",\"error\":\"#ba1a1a\",\"surface_bright\":\"#fbf9f6\",\"surface_container_low\":\"#f5f3f0\",\"tertiary\":\"#000000\"},\"designMd\":\"---\\nname: Velora Atelier\\ncolors:\\n  surface: '#fbf9f6'\\n  surface-dim: '#dbdad7'\\n  surface-bright: '#fbf9f6'\\n  surface-container-lowest: '#ffffff'\\n  surface-container-low: '#f5f3f0'\\n  surface-container: '#efeeeb'\\n  surface-container-high: '#eae8e5'\\n  surface-container-highest: '#e4e2df'\\n  on-surface: '#1b1c1a'\\n  on-surface-variant: '#444748'\\n  inverse-surface: '#30312f'\\n  inverse-on-surface: '#f2f0ed'\\n  outline: '#747878'\\n  outline-variant: '#c4c7c7'\\n  surface-tint: '#5f5e5e'\\n  primary: '#000000'\\n  on-primary: '#ffffff'\\n  primary-container: '#1c1b1b'\\n  on-primary-container: '#858383'\\n  inverse-primary: '#c8c6c5'\\n  secondary: '#655d51'\\n  on-secondary: '#ffffff'\\n  secondary-container: '#e9decf'\\n  on-secondary-container: '#696255'\\n  tertiary: '#000000'\\n  on-tertiary: '#ffffff'\\n  tertiary-container: '#1c1b1a'\\n  on-tertiary-container: '#868381'\\n  error: '#ba1a1a'\\n  on-error: '#ffffff'\\n  error-container: '#ffdad6'\\n  on-error-container: '#93000a'\\n  primary-fixed: '#e5e2e1'\\n  primary-fixed-dim: '#c8c6c5'\\n  on-primary-fixed: '#1c1b1b'\\n  on-primary-fixed-variant: '#474646'\\n  secondary-fixed: '#ece1d2'\\n  secondary-fixed-dim: '#cfc5b6'\\n  on-secondary-fixed: '#201b12'\\n  on-secondary-fixed-variant: '#4c463b'\\n  tertiary-fixed: '#e6e1df'\\n  tertiary-fixed-dim: '#cac6c3'\\n  on-tertiary-fixed: '#1c1b1a'\\n  on-tertiary-fixed-variant: '#484645'\\n  background: '#fbf9f6'\\n  on-background: '#1b1c1a'\\n  surface-variant: '#e4e2df'\\ntypography:\\n  display-lg:\\n    fontFamily: Playfair Display\\n    fontSize: 64px\\n    fontWeight: '400'\\n    lineHeight: 72px\\n    letterSpacing: -0.02em\\n  display-lg-mobile:\\n    fontFamily: Playfair Display\\n    fontSize: 38px\\n    fontWeight: '400'\\n    lineHeight: 46px\\n    letterSpacing: -0.01em\\n  display-md:\\n    fontFamily: Playfair Display\\n    fontSize: 48px\\n    fontWeight: '400'\\n    lineHeight: 56px\\n    letterSpacing: -0.02em\\n  display-md-mobile:\\n    fontFamily: Playfair Display\\n    fontSize: 32px\\n    fontWeight: '400'\\n    lineHeight: 40px\\n    letterSpacing: -0.01em\\n  headline-lg:\\n    fontFamily: Playfair Display\\n    fontSize: 32px\\n    fontWeight: '400'\\n    lineHeight: 40px\\n    letterSpacing: -0.01em\\n  headline-md:\\n    fontFamily: Playfair Display\\n    fontSize: 24px\\n    fontWeight: '400'\\n    lineHeight: 32px\\n    letterSpacing: 0em\\n  headline-sm:\\n    fontFamily: Playfair Display\\n    fontSize: 20px\\n    fontWeight: '500'\\n    lineHeight: 28px\\n    letterSpacing: 0em\\n  body-lg:\\n    fontFamily: Plus Jakarta Sans\\n    fontSize: 16px\\n    fontWeight: '400'\\n    lineHeight: 26px\\n    letterSpacing: 0.01em\\n  body-md:\\n    fontFamily: Plus Jakarta Sans\\n    fontSize: 14px\\n    fontWeight: '400'\\n    lineHeight: 22px\\n    letterSpacing: 0.01em\\n  body-sm:\\n    fontFamily: Plus Jakarta Sans\\n    fontSize: 12px\\n    fontWeight: '400'\\n    lineHeight: 18px\\n    letterSpacing: 0.02em\\n  label-lg:\\n    fontFamily: Plus Jakarta Sans\\n    fontSize: 13px\\n    fontWeight: '600'\\n    lineHeight: 18px\\n    letterSpacing: 0.08em\\n  label-md:\\n    fontFamily: Plus Jakarta Sans\\n    fontSize: 11px\\n    fontWeight: '600'\\n    lineHeight: 16px\\n    letterSpacing: 0.1em\\n  label-sm:\\n    fontFamily: Plus Jakarta Sans\\n    fontSize: 10px\\n    fontWeight: '600'\\n    lineHeight: 14px\\n    letterSpacing: 0.12em\\nspacing:\\n  gutter: 1.5rem\\n  gutter-desktop: 2.5rem\\n  margin: 1.25rem\\n  margin-tablet: 2.5rem\\n  margin-desktop: 4rem\\n  space-xs: 0.25rem\\n  space-sm: 0.5rem\\n  space-md: 1rem\\n  space-lg: 1.5rem\\n  space-xl: 3rem\\n---\\n\\n## Brand & Style\\n\\nThis design system embodies the tension between traditional haute couture atelier standards and contemporary digital commerce. It addresses discerning, design-literate consumers seeking curated, gender-neutral luxury apparel. The UI functions as a high-end physical gallery: quiet, self-assured, and structurally disciplined, ensuring the garment photography commands the primary emotional resonance.\\n\\nThe aesthetic philosophy draws on contemporary editorial minimalism merged with structural discipline:\\n- **Editorial Composition:** Generous whitespace, asymmetric grid tension, and deliberate pacing that evokes luxury print monographs.\\n- **Architectural Precision:** Strict geometric alignments, ultra-fine boundary lines, and structural restraint. Zero decorative ornament; every line serves layout hierarchy.\\n- **Micro-Interactions:** Subtle, high-frame-rate transitions (smooth cross-fades, crisp 1px underline reveals, precise image pan zooms) reinforcing craft and premium quality.\\n\\n## Colors\\n\\nThe palette relies on tactile neutrals and deliberate contrast to replicate fine paper, natural textiles, and stark tailoring:\\n\\n- **Primary (`#121212`):** Rich Black. Used for primary typography, dominant callouts, and high-impact action surfaces (primary buttons, core CTAs).\\n- **Secondary (`#A89F91`):** Warm Taupe. Applied to secondary metadata, seasonal collection badges, active category indicators, and understated accent moments.\\n- **Neutral Canvas (`#FAF8F5`):** Warm Ivory. The default root viewport background, evoking premium heavy cardstock rather than sterile digital white.\\n- **Surface Elevation (`#F5F2EB`):** Soft Cream. Container surfaces, product image backing cards, and flyout navigation drawers.\\n- **Structural Borders (`#E8E4DC`):** Subtle Sand. Used across hairline dividers, grid lines, and crisp product card delineations.\\n- **Deep Tone (`#2C2C2C`):** Tailored Charcoal. Applied to secondary body text, icon glyphs, and supportive metadata.\\n\\nAlways maintain high contrast between text and background while keeping structural borders whisper-quiet at `#E8E4DC`. Avoid pure saturated accents or artificial alert colors; error and validation states must use muted terracotta and olive tones consistent with the editorial palette.\\n\\n## Typography\\n\\nThe typographic tension pairs the classical, high-contrast serif **Playfair Display** with the architectural, geometric clarity of **Plus Jakarta Sans**.\\n\\n- **Display & Headlines:** Set in Playfair Display. Use tight leading and slight negative tracking (`-0.01em` to `-0.02em`) on large scales to emulate printed high-fashion covers.\\n- **Editorial Sub-headings:** Set in italicized Playfair Display variants where narrative tone is paramount (e.g., curator statements, atelier provenance notes).\\n- **Body:** Rendered in Plus Jakarta Sans Regular (`fontWeight: 400`) with loose line heights (`1.6x`\u2013`1.65x`) to preserve effortless legibility across extensive garment descriptions and editorial journal pieces.\\n- **Labels & Micro-copy:** Rendered in uppercase Plus Jakarta Sans (`label-lg`, `label-md`, `label-sm`) with deliberate tracking (`+0.08em` to `+0.12em`) for pricing, category navigators, fit selectors, and garment specification tags.\\n\\n## Layout & Spacing\\n\\nThe layout philosophy mirrors print publication design using a strict 12-column fluid grid system across desktop, transitioning to 8 columns on tablet and 4 columns on mobile viewports.\\n\\n- **Desktop (1024px+):** Outer canvas margins expand to `4rem` (`64px`), with `2.5rem` (`40px`) gutters. Lookbook spreads utilize asymmetric column allocations (e.g., 7 columns for hero vertical imagery, 5 columns for typography and purchase orchestrators).\\n- **Tablet (768px \u2013 1023px):** Margin adjusts to `2.5rem`, gutters compress to `1.5rem`. Dual product columns dominate PLP (Product Listing Pages).\\n- **Mobile (\\u003c 768px):** Margins drop to `1.25rem` (`20px`), gutters set to `1rem` (`16px`). Single or staggered full-bleed editorial imagery drives mobile browsing.\\n\\nElements are organized around vertical rhythm intervals based on strict multiples of `8px`. White space is treated as an active framing element rather than empty void; generous vertical gaps (`space-xl` and above) are used intentionally to signal changes in collection narrative.\\n\\n## Elevation & Depth\\n\\nThis system avoids synthetic drop shadows, floating halos, and fuzzy depth layers. Visual hierarchy is established strictly through **tonal transitions, razor-sharp boundary lines, and layered plane overlaps**:\\n\\n- **Hairline Delimitation:** Structure is established via 1px crisp borders (`#E8E4DC`). Panels, grid cells, and navigation headers intersect cleanly without offset shadows.\\n- **Surface Layering:** Depth is conveyed by contrasting base `#FAF8F5` (Warm Ivory) with `#F5F2EB` (Soft Cream) cards and full-bleed photography. Overlay elements (quick-view panels, bag flyouts) sit directly above the canvas with zero blur, framed by a 1px `#121212` or `#E8E4DC` trailing perimeter.\\n- **Modals & Drawers:** High-contrast, clean scrims using `#121212` at 40% opacity without Gaussian blur, maintaining sharp focal contrast beneath flyouts.\\n\\n## Shapes\\n\\nThe shape system strictly uses architectural geometry (`roundedness: 0`). Elements have 0px border radius across all scales:\\n- Buttons, input fields, badges, dialogs, imagery frames, and dropdown menus possess absolute right angles.\\n- This razor-sharp structural language reflects couture tailoring, crisp fabric edges, and structured luxury packaging.\\n- Subtle `rounded-sm` (2px) may be applied exclusively to tiny internal functional icons (e.g., toggle check indicators) where visual pixel rendering requires geometric optical smoothing. All surface silhouettes remain uncompromisingly sharp.\\n\\n## Components\\n\\n### Buttons\\n- **Primary:** Background `#121212`, text `#FAF8F5`, 0px radius, uppercase `label-md`, minimum 52px height for high touch precision. Hover transitions to `#2C2C2C` with an internal 1px inset border.\\n- **Secondary (Editorial Outline):** Transparent background, 1px solid `#121212`, text `#121212`, uppercase `label-md`. Hover transitions to solid `#121212` fill with `#FAF8F5` text via a 200ms ease-out duration.\\n- **Tertiary / Text Link:** Understated uppercase `label-sm` with a continuous 1px `#121212` underline spaced 4px beneath text baseline. Hover triggers a right-to-left line wipe.\\n\\n### Input Fields & Selectors\\n- **Text Inputs:** Flat `#FAF8F5` fill with a bottom-only 1px solid border in `#121212` or full 1px box in `#E8E4DC`. Focused state intensifies border to `#121212`. Placeholder text in `#A89F91`.\\n- **Size & Fit Swatches:** Sharp rectangular tiles (44px x 44px). Default state uses `#FAF8F5` background with 1px `#E8E4DC` border. Active selection transitions to solid `#121212` background with `#FAF8F5` typography. Disabled/out-of-stock items feature a delicate 45-degree diagonal strike line.\\n\\n### Product & Editorial Cards\\n- **Product Card:** Container uses `#F5F2EB` backing or clean transparent bounds. Garment imagery maintains a consistent 3:4 or 4:5 portrait ratio. Zero shadow.\\n- **Product Info:** Positioned below imagery with ample breathing room (`space-sm` gap). Title in Playfair Display (`headline-sm`), price in Plus Jakarta Sans (`label-md`). Hover triggers a secondary lifestyle angle cross-fade with 400ms duration.\\n- **Editorial Badges:** Small sharp labels (e.g., \\\"LIMITED EDITION\\\", \\\"ATELIER ARCHIVE\\\") with `#121212` text, 1px `#E8E4DC` border, and transparent background.\\n\\n### Lists & Navigation\\n- **Header & Megamenu:** Fixed or sticky with `#FAF8F5` background and 1px `#E8E4DC` bottom divider. High-level categories use uppercase `label-md`. Active links display a 1px solid `#121212` indicator.\\n- **Filter Drawers:** Full-height slide-over drawer anchored to the right, bordered on the left by 1px `#121212`. Accordion triggers use `headline-sm` with custom plus/minus (`+`/`\u2212`) hairline glyphs.\\n\\n### Checkboxes & Radio Buttons\\n- Custom square glyphs (16px x 16px) with 0px radius.\\n- **Unchecked:** 1px solid `#A89F91` border with `#FAF8F5` interior.\\n- **Checked:** Solid `#121212` fill with a sharp, centered `#FAF8F5` check or solid square core.\\n\\n### Lookbook Spreads & Curated Sets\\n- Dedicated asymmetrical layout modules featuring full-bleed high-resolution imagery, floating serif pull-quotes (`display-md`), and integrated interactive pin tags linking directly to product quick-views.\",\"colorVariant\":\"FIDELITY\",\"overridePrimaryColor\":\"#121212\",\"overrideSecondaryColor\":\"#a89f91\",\"overrideNeutralColor\":\"#faf8f5\",\"spacingScale\":2,\"typography\":{\"display-md\":{\"fontFamily\":\"Playfair Display\",\"fontSize\":\"48px\",\"fontWeight\":\"400\",\"lineHeight\":\"56px\",\"letterSpacing\":\"-0.02em\"},\"body-md\":{\"fontFamily\":\"Plus Jakarta Sans\",\"fontSize\":\"14px\",\"fontWeight\":\"400\",\"lineHeight\":\"22px\",\"letterSpacing\":\"0.01em\"},\"display-md-mobile\":{\"fontFamily\":\"Playfair Display\",\"fontSize\":\"32px\",\"fontWeight\":\"400\",\"lineHeight\":\"40px\",\"letterSpacing\":\"-0.01em\"},\"headline-lg\":{\"fontFamily\":\"Playfair Display\",\"fontSize\":\"32px\",\"fontWeight\":\"400\",\"lineHeight\":\"40px\",\"letterSpacing\":\"-0.01em\"},\"label-lg\":{\"fontFamily\":\"Plus Jakarta Sans\",\"fontSize\":\"13px\",\"fontWeight\":\"600\",\"lineHeight\":\"18px\",\"letterSpacing\":\"0.08em\"},\"label-sm\":{\"fontFamily\":\"Plus Jakarta Sans\",\"fontSize\":\"10px\",\"fontWeight\":\"600\",\"lineHeight\":\"14px\",\"letterSpacing\":\"0.12em\"},\"headline-sm\":{\"fontFamily\":\"Playfair Display\",\"fontSize\":\"20px\",\"fontWeight\":\"500\",\"lineHeight\":\"28px\",\"letterSpacing\":\"0em\"},\"display-lg\":{\"fontFamily\":\"Playfair Display\",\"fontSize\":\"64px\",\"fontWeight\":\"400\",\"lineHeight\":\"72px\",\"letterSpacing\":\"-0.02em\"},\"body-sm\":{\"fontFamily\":\"Plus Jakarta Sans\",\"fontSize\":\"12px\",\"fontWeight\":\"400\",\"lineHeight\":\"18px\",\"letterSpacing\":\"0.02em\"},\"body-lg\":{\"fontFamily\":\"Plus Jakarta Sans\",\"fontSize\":\"16px\",\"fontWeight\":\"400\",\"lineHeight\":\"26px\",\"letterSpacing\":\"0.01em\"},\"display-lg-mobile\":{\"fontFamily\":\"Playfair Display\",\"fontSize\":\"38px\",\"fontWeight\":\"400\",\"lineHeight\":\"46px\",\"letterSpacing\":\"-0.01em\"},\"label-md\":{\"fontFamily\":\"Plus Jakarta Sans\",\"fontSize\":\"11px\",\"fontWeight\":\"600\",\"lineHeight\":\"16px\",\"letterSpacing\":\"0.1em\"},\"headline-md\":{\"fontFamily\":\"Playfair Display\",\"fontSize\":\"24px\",\"fontWeight\":\"400\",\"lineHeight\":\"32px\",\"letterSpacing\":\"0em\"}},\"spacing\":{\"space-xs\":\"0.25rem\",\"margin-tablet\":\"2.5rem\",\"gutter\":\"1.5rem\",\"space-sm\":\"0.5rem\",\"margin-desktop\":\"4rem\",\"space-lg\":\"1.5rem\",\"margin\":\"1.25rem\",\"gutter-desktop\":\"2.5rem\",\"space-md\":\"1rem\",\"space-xl\":\"3rem\"},\"headlineFontFamily\":\"Playfair Display\",\"bodyFontFamily\":\"Plus Jakarta Sans\",\"labelFontFamily\":\"Plus Jakarta Sans\"},\"screenInstances\":[{\"id\":\"0db9a9c69f8d4166b7bc27110f3287f5\",\"sourceScreen\":\"projects/11055667767656672329/screens/0db9a9c69f8d4166b7bc27110f3287f5\",\"x\":2944,\"width\":512,\"height\":286,\"label\":\"High-end luxury womenswear fashion editorial for VELORA. A graceful, elegant female model wearing a contemporary flowing silk tailored trench and cream drape dress, minimalist gallery setting with warm ivory walls and sculpted olive tree, soft golden hour sunlight, Vogue and Zara editorial aesthetic, luxurious and modern.\"},{\"id\":\"81628185c9a440f99d0652d198e69b08\",\"sourceScreen\":\"projects/11055667767656672329/screens/81628185c9a440f99d0652d198e69b08\",\"x\":2368,\"width\":512,\"height\":286,\"label\":\"High-end luxury menswear fashion editorial for VELORA. A handsome, stylish male model in minimalist bespoke menswear, tailored relaxed blazer in soft taupe and structured trousers, modern architectural minimalist setting with warm concrete and beige stone textures, editorial fashion campaign lighting, sophisticated and timeless.\"},{\"id\":\"assets_06ca519866c14989aa9835fb53530ac0\",\"width\":960,\"height\":540,\"sourceAsset\":\"assets/06ca519866c14989aa9835fb53530ac0\",\"type\":\"DESIGN_SYSTEM_INSTANCE\"},{\"id\":\"bc03f660ab12433f979d8dda4fd4c72f\",\"sourceScreen\":\"projects/11055667767656672329/screens/bc03f660ab12433f979d8dda4fd4c72f\",\"x\":3520,\"width\":512,\"height\":286,\"label\":\"Editorial luxury fashion campaign photo for VELORA hero slide. A stylish male model and a female model together wearing neutral beige and cream tailored fashion outfits, posing in a warm minimalist architectural space, warm natural sunlight, Zara editorial look.\"},{\"id\":\"d9373258585340599b7a6c97c0f73751\",\"sourceScreen\":\"projects/11055667767656672329/screens/d9373258585340599b7a6c97c0f73751\",\"x\":4096,\"width\":1280,\"height\":6527,\"label\":\"VELORA \u2014 Premium Fashion Storefront with Interactive Hero\"},{\"id\":\"de21e284338344f39fdc15d0d0eb02bb\",\"sourceScreen\":\"projects/11055667767656672329/screens/de21e284338344f39fdc15d0d0eb02bb\",\"x\":1024,\"width\":1280,\"height\":6588,\"label\":\"VELORA \u2014 Premium Fashion Storefront\"}],\"metadata\":{\"userRole\":\"OWNER\"},\"sharingSettings\":{\"permissions\":[{\"id\":\"801370450664\",\"role\":\"OWNER\",\"email\":\"rohaibchouhan@gmail.com\"}],\"accessType\":\"RESTRICTED\"}}",
+        "type": "text"
+      }
+    ],
+    "structuredContent": {
+      "createTime": "2026-11-13T23:19:28.025162Z",
+      "designTheme": {
+        "bodyFont": "PLUS_JAKARTA_SANS",
+        "bodyFontFamily": "Plus Jakarta Sans",
+        "colorMode": "LIGHT",
+        "colorVariant": "FIDELITY",
+        "customColor": "#121212",
+        "designMd": "---\nname: Velora Atelier\ncolors:\n  surface: '#fbf9f6'\n  surface-dim: '#dbdad7'\n  surface-bright: '#fbf9f6'\n  surface-container-lowest: '#ffffff'\n  surface-container-low: '#f5f3f0'\n  surface-container: '#efeeeb'\n  surface-container-high: '#eae8e5'\n  surface-container-highest: '#e4e2df'\n  on-surface: '#1b1c1a'\n  on-surface-variant: '#444748'\n  inverse-surface: '#30312f'\n  inverse-on-surface: '#f2f0ed'\n  outline: '#747878'\n  outline-variant: '#c4c7c7'\n  surface-tint: '#5f5e5e'\n  primary: '#000000'\n  on-primary: '#ffffff'\n  primary-container: '#1c1b1b'\n  on-primary-container: '#858383'\n  inverse-primary: '#c8c6c5'\n  secondary: '#655d51'\n  on-secondary: '#ffffff'\n  secondary-container: '#e9decf'\n  on-secondary-container: '#696255'\n  tertiary: '#000000'\n  on-tertiary: '#ffffff'\n  tertiary-container: '#1c1b1a'\n  on-tertiary-container: '#868381'\n  error: '#ba1a1a'\n  on-error: '#ffffff'\n  error-container: '#ffdad6'\n  on-error-container: '#93000a'\n  primary-fixed: '#e5e2e1'\n  primary-fixed-dim: '#c8c6c5'\n  on-primary-fixed: '#1c1b1b'\n  on-primary-fixed-variant: '#474646'\n  secondary-fixed: '#ece1d2'\n  secondary-fixed-dim: '#cfc5b6'\n  on-secondary-fixed: '#201b12'\n  on-secondary-fixed-variant: '#4c463b'\n  tertiary-fixed: '#e6e1df'\n  tertiary-fixed-dim: '#cac6c3'\n  on-tertiary-fixed: '#1c1b1a'\n  on-tertiary-fixed-variant: '#484645'\n  background: '#fbf9f6'\n  on-background: '#1b1c1a'\n  surface-variant: '#e4e2df'\ntypography:\n  display-lg:\n    fontFamily: Playfair Display\n    fontSize: 64px\n    fontWeight: '400'\n    lineHeight: 72px\n    letterSpacing: -0.02em\n  display-lg-mobile:\n    fontFamily: Playfair Display\n    fontSize: 38px\n    fontWeight: '400'\n    lineHeight: 46px\n    letterSpacing: -0.01em\n  display-md:\n    fontFamily: Playfair Display\n    fontSize: 48px\n    fontWeight: '400'\n    lineHeight: 56px\n    letterSpacing: -0.02em\n  display-md-mobile:\n    fontFamily: Playfair Display\n    fontSize: 32px\n    fontWeight: '400'\n    lineHeight: 40px\n    letterSpacing: -0.01em\n  headline-lg:\n    fontFamily: Playfair Display\n    fontSize: 32px\n    fontWeight: '400'\n    lineHeight: 40px\n    letterSpacing: -0.01em\n  headline-md:\n    fontFamily: Playfair Display\n    fontSize: 24px\n    fontWeight: '400'\n    lineHeight: 32px\n    letterSpacing: 0em\n  headline-sm:\n    fontFamily: Playfair Display\n    fontSize: 20px\n    fontWeight: '500'\n    lineHeight: 28px\n    letterSpacing: 0em\n  body-lg:\n    fontFamily: Plus Jakarta Sans\n    fontSize: 16px\n    fontWeight: '400'\n    lineHeight: 26px\n    letterSpacing: 0.01em\n  body-md:\n    fontFamily: Plus Jakarta Sans\n    fontSize: 14px\n    fontWeight: '400'\n    lineHeight: 22px\n    letterSpacing: 0.01em\n  body-sm:\n    fontFamily: Plus Jakarta Sans\n    fontSize: 12px\n    fontWeight: '400'\n    lineHeight: 18px\n    letterSpacing: 0.02em\n  label-lg:\n    fontFamily: Plus Jakarta Sans\n    fontSize: 13px\n    fontWeight: '600'\n    lineHeight: 18px\n    letterSpacing: 0.08em\n  label-md:\n    fontFamily: Plus Jakarta Sans\n    fontSize: 11px\n    fontWeight: '600'\n    lineHeight: 16px\n    letterSpacing: 0.1em\n  label-sm:\n    fontFamily: Plus Jakarta Sans\n    fontSize: 10px\n    fontWeight: '600'\n    lineHeight: 14px\n    letterSpacing: 0.12em\nspacing:\n  gutter: 1.5rem\n  gutter-desktop: 2.5rem\n  margin: 1.25rem\n  margin-tablet: 2.5rem\n  margin-desktop: 4rem\n  space-xs: 0.25rem\n  space-sm: 0.5rem\n  space-md: 1rem\n  space-lg: 1.5rem\n  space-xl: 3rem\n---\n\n## Brand & Style\n\nThis design system embodies the tension between traditional haute couture atelier standards and contemporary digital commerce. It addresses discerning, design-literate consumers seeking curated, gender-neutral luxury apparel. The UI functions as a high-end physical gallery: quiet, self-assured, and structurally disciplined, ensuring the garment photography commands the primary emotional resonance.\n\nThe aesthetic philosophy draws on contemporary editorial minimalism merged with structural discipline:\n- **Editorial Composition:** Generous whitespace, asymmetric grid tension, and deliberate pacing that evokes luxury print monographs.\n- **Architectural Precision:** Strict geometric alignments, ultra-fine boundary lines, and structural restraint. Zero decorative ornament; every line serves layout hierarchy.\n- **Micro-Interactions:** Subtle, high-frame-rate transitions (smooth cross-fades, crisp 1px underline reveals, precise image pan zooms) reinforcing craft and premium quality.\n\n## Colors\n\nThe palette relies on tactile neutrals and deliberate contrast to replicate fine paper, natural textiles, and stark tailoring:\n\n- **Primary (`#121212`):** Rich Black. Used for primary typography, dominant callouts, and high-impact action surfaces (primary buttons, core CTAs).\n- **Secondary (`#A89F91`):** Warm Taupe. Applied to secondary metadata, seasonal collection badges, active category indicators, and understated accent moments.\n- **Neutral Canvas (`#FAF8F5`):** Warm Ivory. The default root viewport background, evoking premium heavy cardstock rather than sterile digital white.\n- **Surface Elevation (`#F5F2EB`):** Soft Cream. Container surfaces, product image backing cards, and flyout navigation drawers.\n- **Structural Borders (`#E8E4DC`):** Subtle Sand. Used across hairline dividers, grid lines, and crisp product card delineations.\n- **Deep Tone (`#2C2C2C`):** Tailored Charcoal. Applied to secondary body text, icon glyphs, and supportive metadata.\n\nAlways maintain high contrast between text and background while keeping structural borders whisper-quiet at `#E8E4DC`. Avoid pure saturated accents or artificial alert colors; error and validation states must use muted terracotta and olive tones consistent with the editorial palette.\n\n## Typography\n\nThe typographic tension pairs the classical, high-contrast serif **Playfair Display** with the architectural, geometric clarity of **Plus Jakarta Sans**.\n\n- **Display & Headlines:** Set in Playfair Display. Use tight leading and slight negative tracking (`-0.01em` to `-0.02em`) on large scales to emulate printed high-fashion covers.\n- **Editorial Sub-headings:** Set in italicized Playfair Display variants where narrative tone is paramount (e.g., curator statements, atelier provenance notes).\n- **Body:** Rendered in Plus Jakarta Sans Regular (`fontWeight: 400`) with loose line heights (`1.6x`\u2013`1.65x`) to preserve effortless legibility across extensive garment descriptions and editorial journal pieces.\n- **Labels & Micro-copy:** Rendered in uppercase Plus Jakarta Sans (`label-lg`, `label-md`, `label-sm`) with deliberate tracking (`+0.08em` to `+0.12em`) for pricing, category navigators, fit selectors, and garment specification tags.\n\n## Layout & Spacing\n\nThe layout philosophy mirrors print publication design using a strict 12-column fluid grid system across desktop, transitioning to 8 columns on tablet and 4 columns on mobile viewports.\n\n- **Desktop (1024px+):** Outer canvas margins expand to `4rem` (`64px`), with `2.5rem` (`40px`) gutters. Lookbook spreads utilize asymmetric column allocations (e.g., 7 columns for hero vertical imagery, 5 columns for typography and purchase orchestrators).\n- **Tablet (768px \u2013 1023px):** Margin adjusts to `2.5rem`, gutters compress to `1.5rem`. Dual product columns dominate PLP (Product Listing Pages).\n- **Mobile (< 768px):** Margins drop to `1.25rem` (`20px`), gutters set to `1rem` (`16px`). Single or staggered full-bleed editorial imagery drives mobile browsing.\n\nElements are organized around vertical rhythm intervals based on strict multiples of `8px`. White space is treated as an active framing element rather than empty void; generous vertical gaps (`space-xl` and above) are used intentionally to signal changes in collection narrative.\n\n## Elevation & Depth\n\nThis system avoids synthetic drop shadows, floating halos, and fuzzy depth layers. Visual hierarchy is established strictly through **tonal transitions, razor-sharp boundary lines, and layered plane overlaps**:\n\n- **Hairline Delimitation:** Structure is established via 1px crisp borders (`#E8E4DC`). Panels, grid cells, and navigation headers intersect cleanly without offset shadows.\n- **Surface Layering:** Depth is conveyed by contrasting base `#FAF8F5` (Warm Ivory) with `#F5F2EB` (Soft Cream) cards and full-bleed photography. Overlay elements (quick-view panels, bag flyouts) sit directly above the canvas with zero blur, framed by a 1px `#121212` or `#E8E4DC` trailing perimeter.\n- **Modals & Drawers:** High-contrast, clean scrims using `#121212` at 40% opacity without Gaussian blur, maintaining sharp focal contrast beneath flyouts.\n\n## Shapes\n\nThe shape system strictly uses architectural geometry (`roundedness: 0`). Elements have 0px border radius across all scales:\n- Buttons, input fields, badges, dialogs, imagery frames, and dropdown menus possess absolute right angles.\n- This razor-sharp structural language reflects couture tailoring, crisp fabric edges, and structured luxury packaging.\n- Subtle `rounded-sm` (2px) may be applied exclusively to tiny internal functional icons (e.g., toggle check indicators) where visual pixel rendering requires geometric optical smoothing. All surface silhouettes remain uncompromisingly sharp.\n\n## Components\n\n### Buttons\n- **Primary:** Background `#121212`, text `#FAF8F5`, 0px radius, uppercase `label-md`, minimum 52px height for high touch precision. Hover transitions to `#2C2C2C` with an internal 1px inset border.\n- **Secondary (Editorial Outline):** Transparent background, 1px solid `#121212`, text `#121212`, uppercase `label-md`. Hover transitions to solid `#121212` fill with `#FAF8F5` text via a 200ms ease-out duration.\n- **Tertiary / Text Link:** Understated uppercase `label-sm` with a continuous 1px `#121212` underline spaced 4px beneath text baseline. Hover triggers a right-to-left line wipe.\n\n### Input Fields & Selectors\n- **Text Inputs:** Flat `#FAF8F5` fill with a bottom-only 1px solid border in `#121212` or full 1px box in `#E8E4DC`. Focused state intensifies border to `#121212`. Placeholder text in `#A89F91`.\n- **Size & Fit Swatches:** Sharp rectangular tiles (44px x 44px). Default state uses `#FAF8F5` background with 1px `#E8E4DC` border. Active selection transitions to solid `#121212` background with `#FAF8F5` typography. Disabled/out-of-stock items feature a delicate 45-degree diagonal strike line.\n\n### Product & Editorial Cards\n- **Product Card:** Container uses `#F5F2EB` backing or clean transparent bounds. Garment imagery maintains a consistent 3:4 or 4:5 portrait ratio. Zero shadow.\n- **Product Info:** Positioned below imagery with ample breathing room (`space-sm` gap). Title in Playfair Display (`headline-sm`), price in Plus Jakarta Sans (`label-md`). Hover triggers a secondary lifestyle angle cross-fade with 400ms duration.\n- **Editorial Badges:** Small sharp labels (e.g., \"LIMITED EDITION\", \"ATELIER ARCHIVE\") with `#121212` text, 1px `#E8E4DC` border, and transparent background.\n\n### Lists & Navigation\n- **Header & Megamenu:** Fixed or sticky with `#FAF8F5` background and 1px `#E8E4DC` bottom divider. High-level categories use uppercase `label-md`. Active links display a 1px solid `#121212` indicator.\n- **Filter Drawers:** Full-height slide-over drawer anchored to the right, bordered on the left by 1px `#121212`. Accordion triggers use `headline-sm` with custom plus/minus (`+`/`\u2212`) hairline glyphs.\n\n### Checkboxes & Radio Buttons\n- Custom square glyphs (16px x 16px) with 0px radius.\n- **Unchecked:** 1px solid `#A89F91` border with `#FAF8F5` interior.\n- **Checked:** Solid `#121212` fill with a sharp, centered `#FAF8F5` check or solid square core.\n\n### Lookbook Spreads & Curated Sets\n- Dedicated asymmetrical layout modules featuring full-bleed high-resolution imagery, floating serif pull-quotes (`display-md`), and integrated interactive pin tags linking directly to product quick-views.",
+        "font": "PLAYFAIR_DISPLAY",
+        "headlineFont": "PLAYFAIR_DISPLAY",
+        "headlineFontFamily": "Playfair Display",
+        "labelFont": "PLUS_JAKARTA_SANS",
+        "labelFontFamily": "Plus Jakarta Sans",
+        "namedColors": {
+          "background": "#fbf9f6",
+          "error": "#ba1a1a",
+          "error_container": "#ffdad6",
+          "inverse_on_surface": "#f2f0ed",
+          "inverse_primary": "#c8c6c5",
+          "inverse_surface": "#30312f",
+          "on_background": "#1b1c1a",
+          "on_error": "#ffffff",
+          "on_error_container": "#93000a",
+          "on_primary": "#ffffff",
+          "on_primary_container": "#858383",
+          "on_primary_fixed": "#1c1b1b",
+          "on_primary_fixed_variant": "#474646",
+          "on_secondary": "#ffffff",
+          "on_secondary_container": "#696255",
+          "on_secondary_fixed": "#201b12",
+          "on_secondary_fixed_variant": "#4c463b",
+          "on_surface": "#1b1c1a",
+          "on_surface_variant": "#444748",
+          "on_tertiary": "#ffffff",
+          "on_tertiary_container": "#868381",
+          "on_tertiary_fixed": "#1c1b1a",
+          "on_tertiary_fixed_variant": "#484645",
+          "outline": "#747878",
+          "outline_variant": "#c4c7c7",
+          "primary": "#000000",
+          "primary_container": "#1c1b1b",
+          "primary_fixed": "#e5e2e1",
+          "primary_fixed_dim": "#c8c6c5",
+          "secondary": "#655d51",
+          "secondary_container": "#e9decf",
+          "secondary_fixed": "#ece1d2",
+          "secondary_fixed_dim": "#cfc5b6",
+          "surface": "#fbf9f6",
+          "surface_bright": "#fbf9f6",
+          "surface_container": "#efeeeb",
+          "surface_container_high": "#eae8e5",
+          "surface_container_highest": "#e4e2df",
+          "surface_container_low": "#f5f3f0",
+          "surface_container_lowest": "#ffffff",
+          "surface_dim": "#dbdad7",
+          "surface_tint": "#5f5e5e",
+          "surface_variant": "#e4e2df",
+          "tertiary": "#000000",
+          "tertiary_container": "#1c1b1a",
+          "tertiary_fixed": "#e6e1df",
+          "tertiary_fixed_dim": "#cac6c3"
+        },
+        "overrideNeutralColor": "#faf8f5",
+        "overridePrimaryColor": "#121212",
+        "overrideSecondaryColor": "#a89f91",
+        "spacing": {
+          "gutter": "1.5rem",
+          "gutter-desktop": "2.5rem",
+          "margin": "1.25rem",
+          "margin-desktop": "4rem",
+          "margin-tablet": "2.5rem",
+          "space-lg": "1.5rem",
+          "space-md": "1rem",
+          "space-sm": "0.5rem",
+          "space-xl": "3rem",
+          "space-xs": "0.25rem"
+        },
+        "spacingScale": 2,
+        "typography": {
+          "body-lg": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": "16px",
+            "fontWeight": "400",
+            "letterSpacing": "0.01em",
+            "lineHeight": "26px"
+          },
+          "body-md": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": "14px",
+            "fontWeight": "400",
+            "letterSpacing": "0.01em",
+            "lineHeight": "22px"
+          },
+          "body-sm": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": "12px",
+            "fontWeight": "400",
+            "letterSpacing": "0.02em",
+            "lineHeight": "18px"
+          },
+          "display-lg": {
+            "fontFamily": "Playfair Display",
+            "fontSize": "64px",
+            "fontWeight": "400",
+            "letterSpacing": "-0.02em",
+            "lineHeight": "72px"
+          },
+          "display-lg-mobile": {
+            "fontFamily": "Playfair Display",
+            "fontSize": "38px",
+            "fontWeight": "400",
+            "letterSpacing": "-0.01em",
+            "lineHeight": "46px"
+          },
+          "display-md": {
+            "fontFamily": "Playfair Display",
+            "fontSize": "48px",
+            "fontWeight": "400",
+            "letterSpacing": "-0.02em",
+            "lineHeight": "56px"
+          },
+          "display-md-mobile": {
+            "fontFamily": "Playfair Display",
+            "fontSize": "32px",
+            "fontWeight": "400",
+            "letterSpacing": "-0.01em",
+            "lineHeight": "40px"
+          },
+          "headline-lg": {
+            "fontFamily": "Playfair Display",
+            "fontSize": "32px",
+            "fontWeight": "400",
+            "letterSpacing": "-0.01em",
+            "lineHeight": "40px"
+          },
+          "headline-md": {
+            "fontFamily": "Playfair Display",
+            "fontSize": "24px",
+            "fontWeight": "400",
+            "letterSpacing": "0em",
+            "lineHeight": "32px"
+          },
+          "headline-sm": {
+            "fontFamily": "Playfair Display",
+            "fontSize": "20px",
+            "fontWeight": "500",
+            "letterSpacing": "0em",
+            "lineHeight": "28px"
+          },
+          "label-lg": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": "13px",
+            "fontWeight": "600",
+            "letterSpacing": "0.08em",
+            "lineHeight": "18px"
+          },
+          "label-md": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": "11px",
+            "fontWeight": "600",
+            "letterSpacing": "0.1em",
+            "lineHeight": "16px"
+          },
+          "label-sm": {
+            "fontFamily": "Plus Jakarta Sans",
+            "fontSize": "10px",
+            "fontWeight": "600",
+            "letterSpacing": "0.12em",
+            "lineHeight": "14px"
+          }
+        }
+      },
+      "deviceType": "DESKTOP",
+      "metadata": {
+        "userRole": "OWNER"
+      },
+      "name": "projects/11055667767656672329",
+      "origin": "WEB",
+      "projectType": "TEXT_TO_UI_PRO",
+      "screenInstances": [
+        {
+          "height": 286,
+          "id": "0db9a9c69f8d4166b7bc27110f3287f5",
+          "label": "High-end luxury womenswear fashion editorial for VELORA. A graceful, elegant female model wearing a contemporary flowing silk tailored trench and cream drape dress, minimalist gallery setting with warm ivory walls and sculpted olive tree, soft golden hour sunlight, Vogue and Zara editorial aesthetic, luxurious and modern.",
+          "sourceScreen": "projects/11055667767656672329/screens/0db9a9c69f8d4166b7bc27110f3287f5",
+          "width": 512,
+          "x": 2944
+        },
+        {
+          "height": 286,
+          "id": "81628185c9a440f99d0652d198e69b08",
+          "label": "High-end luxury menswear fashion editorial for VELORA. A handsome, stylish male model in minimalist bespoke menswear, tailored relaxed blazer in soft taupe and structured trousers, modern architectural minimalist setting with warm concrete and beige stone textures, editorial fashion campaign lighting, sophisticated and timeless.",
+          "sourceScreen": "projects/11055667767656672329/screens/81628185c9a440f99d0652d198e69b08",
+          "width": 512,
+          "x": 2368
+        },
+        {
+          "height": 540,
+          "id": "assets_06ca519866c14989aa9835fb53530ac0",
+          "sourceAsset": "assets/06ca519866c14989aa9835fb53530ac0",
+          "type": "DESIGN_SYSTEM_INSTANCE",
+          "width": 960
+        },
+        {
+          "height": 286,
+          "id": "bc03f660ab12433f979d8dda4fd4c72f",
+          "label": "Editorial luxury fashion campaign photo for VELORA hero slide. A stylish male model and a female model together wearing neutral beige and cream tailored fashion outfits, posing in a warm minimalist architectural space, warm natural sunlight, Zara editorial look.",
+          "sourceScreen": "projects/11055667767656672329/screens/bc03f660ab12433f979d8dda4fd4c72f",
+          "width": 512,
+          "x": 3520
+        },
+        {
+          "height": 6527,
+          "id": "d9373258585340599b7a6c97c0f73751",
+          "label": "VELORA \u2014 Premium Fashion Storefront with Interactive Hero",
+          "sourceScreen": "projects/11055667767656672329/screens/d9373258585340599b7a6c97c0f73751",
+          "width": 1280,
+          "x": 4096
+        },
+        {
+          "height": 6588,
+          "id": "de21e284338344f39fdc15d0d0eb02bb",
+          "label": "VELORA \u2014 Premium Fashion Storefront",
+          "sourceScreen": "projects/11055667767656672329/screens/de21e284338344f39fdc15d0d0eb02bb",
+          "width": 1280,
+          "x": 1024
+        }
+      ],
+      "sharingSettings": {
+        "accessType": "RESTRICTED",
+        "permissions": [
+          {
+            "email": "rohaibchouhan@gmail.com",
+            "id": "801370450664",
+            "role": "OWNER"
+          }
+        ]
+      },
+      "thumbnailScreenshot": {
+        "downloadUrl": "https://lh3.googleusercontent.com/aida/ALJJyrB6mpzsPyUug2ererA9dh8UOxrQns-nilTjkhLDNK5s8MGOx9MutXfprIvQPiHFKgUjBDpQxSKX3IWBvBXsCvIMby--Jih1aje7XNcfx3y9gEWgvhAclueCQLqfWbDBrfWgLV-ztjz9r3umMD-vTVj5cfzLDBWz-1ncU3oobLOon6Ak5_x9Rwy-gQ-p2DPUU7mdAfBjFKnZmL5392EAVJHG4pP2OrdFb71CYO_IsBaM8Q",
+        "name": "projects/11055667767656672329/screens/de21e284338344f39fdc15d0d0eb02bb/fileEntries/screenshot"
+      },
+      "title": "VELORA Fashion Storefront Homepage",
+      "updateTime": "2026-11-14T00:52:27.789948Z",
+      "visibility": "PRIVATE"
+    }
+  }
+}

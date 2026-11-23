@@ -1,0 +1,30 @@
+[
+  {
+    "code": "VELORA15",
+    "discountType": "percentage",
+    "value": 15,
+    "minOrder": 0,
+    "description": "15% off your inaugural order"
+  },
+  {
+    "code": "ELEGANCE20",
+    "discountType": "percentage",
+    "value": 20,
+    "minOrder": 200,
+    "description": "20% off orders over $200"
+  },
+  {
+    "code": "FREESHIP",
+    "discountType": "shipping",
+    "value": 15,
+    "minOrder": 50,
+    "description": "Complimentary standard express shipping"
+  },
+  {
+    "code": "SUMMER10",
+    "discountType": "percentage",
+    "value": 10,
+    "minOrder": 100,
+    "description": "10% off seasonal collection"
+  }
+]

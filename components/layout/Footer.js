@@ -1,0 +1,179 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Check } from 'lucide-react';
+import { useToastStore } from '@/store/toast-store';
+
+export default function Footer() {
+  const [email, setEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+  const { addToast } = useToastStore();
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!email || !email.includes('@')) {
+      addToast('Please enter a valid email address.', 'error');
+      return;
+    }
+    setSubscribed(true);
+    addToast('Welcome to the VELORA Circle. Check your inbox for your 15% code.', 'success');
+  };
+
+  return (
+    <footer className="w-full bg-surface-container-low border-t border-surface-variant text-on-surface">
+      <div className="w-full px-5 md:px-10 lg:px-16 py-16 lg:py-24">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
+          {/* Brand & Newsletter Column */}
+          <div className="lg:col-span-2 space-y-6">
+            <Link href="/" className="inline-block">
+              <span className="font-serif text-2xl font-normal tracking-[0.2em] text-primary uppercase">
+                VELORA
+              </span>
+            </Link>
+            <p className="text-xs text-on-surface-variant leading-relaxed max-w-sm font-light">
+              High couture sensibility meeting modern digital commerce. Architectural tailoring, deliberate silhouettes, and uncompromising artisanal standards for discerning wardrobes.
+            </p>
+
+            <div className="pt-2">
+              <p className="text-xs uppercase tracking-widest font-semibold text-primary mb-3">
+                Atelier Newsletter
+              </p>
+              {subscribed ? (
+                <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 p-3 rounded max-w-md">
+                  <Check className="w-4 h-4 text-emerald-600" />
+                  <span>You are subscribed to the VELORA Circle.</span>
+                </div>
+              ) : (
+                <form onSubmit={handleSubscribe} className="flex max-w-md">
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="ENTER YOUR EMAIL"
+                    className="w-full bg-white border border-surface-variant px-4 py-3 text-xs placeholder:text-secondary focus:border-primary focus:outline-none tracking-wider rounded-l"
+                  />
+                  <button
+                    type="submit"
+                    className="bg-primary text-white px-6 py-3 text-xs uppercase tracking-widest hover:bg-[#2c2c2c] transition-colors duration-200 rounded-r font-medium shrink-0"
+                  >
+                    Join
+                  </button>
+                </form>
+              )}
+              <p className="text-[10px] text-secondary mt-2">
+                Receive 15% off your inaugural purchase and private lookbook access.
+              </p>
+            </div>
+          </div>
+
+          {/* Collections Column */}
+          <div className="space-y-4">
+            <h4 className="text-xs uppercase tracking-widest font-semibold text-primary">
+              Collections
+            </h4>
+            <ul className="space-y-2.5 text-xs text-on-surface-variant font-light">
+              <li>
+                <Link href="/shop" className="hover:text-primary transition-colors">
+                  All Collections
+                </Link>
+              </li>
+              <li>
+                <Link href="/categories/men" className="hover:text-primary transition-colors">
+                  Men&apos;s Tailoring
+                </Link>
+              </li>
+              <li>
+                <Link href="/categories/women" className="hover:text-primary transition-colors">
+                  Women&apos;s Silhouettes
+                </Link>
+              </li>
+              <li>
+                <Link href="/categories/footwear" className="hover:text-primary transition-colors">
+                  Artisanal Footwear
+                </Link>
+              </li>
+              <li>
+                <Link href="/categories/accessories" className="hover:text-primary transition-colors">
+                  Leather & Accessories
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Client Concierge Column */}
+          <div className="space-y-4">
+            <h4 className="text-xs uppercase tracking-widest font-semibold text-primary">
+              Client Concierge
+            </h4>
+            <ul className="space-y-2.5 text-xs text-on-surface-variant font-light">
+              <li>
+                <Link href="/account" className="hover:text-primary transition-colors">
+                  Customer Account
+                </Link>
+              </li>
+              <li>
+                <Link href="/track-order" className="hover:text-primary transition-colors">
+                  Track Consignment
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-primary transition-colors">
+                  Private Styling Consultation
+                </Link>
+              </li>
+              <li>
+                <Link href="/faq" className="hover:text-primary transition-colors">
+                  FAQ & Care Instructions
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-primary transition-colors">
+                  Maison Story & Craftsmanship
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Legal & Standards Column */}
+          <div className="space-y-4">
+            <h4 className="text-xs uppercase tracking-widest font-semibold text-primary">
+              Standards & Legal
+            </h4>
+            <ul className="space-y-2.5 text-xs text-on-surface-variant font-light">
+              <li>
+                <Link href="/shipping-policy" className="hover:text-primary transition-colors">
+                  Complimentary Shipping
+                </Link>
+              </li>
+              <li>
+                <Link href="/returns" className="hover:text-primary transition-colors">
+                  30-Day Returns & Exchanges
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy" className="hover:text-primary transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-primary transition-colors">
+                  Terms & Conditions
+                </Link>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="mt-16 pt-8 border-t border-surface-variant/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-secondary font-light">
+          <p>© 2026 VELORA Inc. All rights reserved. Architectural Fashion for Everyone.</p>
+          <div className="flex items-center space-x-6">
+            <span>Global Flagship: Milan • Paris • New York</span>
+            <span>Carbon Neutral Delivery</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

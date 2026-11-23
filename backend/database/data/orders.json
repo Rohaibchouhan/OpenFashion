@@ -1,0 +1,468 @@
+[
+  {
+    "id": "VEL-8942",
+    "date": "2026-11-16 14:22",
+    "customer": {
+      "name": "Elena Rostova",
+      "email": "elena.rostova@example.com",
+      "phone": "+44 20 7946 0912",
+      "tier": "VIP",
+      "tierLabel": "VIP Gold Member",
+      "initials": "ER",
+      "address": {
+        "street": "18 Grosvenor Square, Apt 4B",
+        "city": "London",
+        "postcode": "W1K 6LD",
+        "country": "United Kingdom"
+      }
+    },
+    "status": "Processing",
+    "paymentStatus": "Paid - Credit Card",
+    "paymentMethod": "Visa •••• 4242",
+    "amount": 1240,
+    "currency": "USD",
+    "tax": 124,
+    "shippingFee": 0,
+    "total": 1364,
+    "shippingMethod": "Express DHL Courier (Next Day)",
+    "trackingNumber": "DHL-89234120",
+    "items": [
+      {
+        "id": "item-1",
+        "title": "Structured Double-Faced Wool Coat",
+        "sku": "VEL-COAT-091",
+        "color": "Warm Ivory",
+        "size": "M / 38 (EUR)",
+        "quantity": 1,
+        "price": 1240,
+        "image": "https://images.unsplash.com/photo-1539533018447-63fcce667883?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "Please include luxury gift packaging. Ring doorbell upon arrival.",
+    "timeline": [
+      {
+        "timestamp": "Nov 16, 14:22",
+        "event": "Order placed on velorafashion.com"
+      },
+      {
+        "timestamp": "Nov 16, 14:23",
+        "event": "Payment confirmed ($1,364.00 via Visa •••• 4242)"
+      },
+      {
+        "timestamp": "Nov 16, 15:30",
+        "event": "Order transmitted to London Fulfillment Hub"
+      },
+      {
+        "timestamp": "Nov 17, 09:10",
+        "event": "Items picked and sent to Quality Inspection"
+      }
+    ]
+  },
+  {
+    "id": "VEL-8941",
+    "date": "2026-11-16 11:05",
+    "customer": {
+      "name": "Julian Sterling",
+      "email": "j.sterling@example.ch",
+      "phone": "+41 22 819 3300",
+      "tier": "VIP",
+      "tierLabel": "VIP Platinum",
+      "initials": "JS",
+      "address": {
+        "street": "740 Park Avenue, Apt 12",
+        "city": "New York",
+        "postcode": "NY 10021",
+        "country": "United States"
+      }
+    },
+    "status": "Processing",
+    "paymentStatus": "Paid - Apple Pay",
+    "paymentMethod": "Apple Pay (Mastercard •••• 8821)",
+    "amount": 2480,
+    "currency": "USD",
+    "tax": 220,
+    "shippingFee": 0,
+    "total": 2700,
+    "shippingMethod": "FedEx Priority Overnight",
+    "trackingNumber": "FDX-77402910",
+    "items": [
+      {
+        "id": "item-2",
+        "title": "Tailored Silk-Wool Tuxedo Blazer",
+        "sku": "VEL-SUIT-402",
+        "color": "Obsidian Black",
+        "size": "42R (US)",
+        "quantity": 1,
+        "price": 2480,
+        "image": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "Signature required upon delivery.",
+    "timeline": [
+      {
+        "timestamp": "Nov 16, 11:05",
+        "event": "Order placed on velorafashion.com"
+      },
+      {
+        "timestamp": "Nov 16, 11:06",
+        "event": "Payment authorized and settled via Apple Pay"
+      },
+      {
+        "timestamp": "Nov 16, 13:45",
+        "event": "Allocated from New York Fulfillment Center"
+      }
+    ]
+  },
+  {
+    "id": "VEL-8940",
+    "date": "2026-11-16 09:30",
+    "customer": {
+      "name": "Claire de la Tour",
+      "email": "claire.delatour@example.fr",
+      "phone": "+33 1 42 68 55 00",
+      "tier": "VIP",
+      "tierLabel": "VIP Gold Member",
+      "initials": "CD",
+      "address": {
+        "street": "14 Rue Saint-Honoré",
+        "city": "Paris",
+        "postcode": "75001",
+        "country": "France"
+      }
+    },
+    "status": "Shipped",
+    "paymentStatus": "Paid - Credit Card",
+    "paymentMethod": "Visa •••• 9918",
+    "amount": 1890,
+    "currency": "USD",
+    "tax": 189,
+    "shippingFee": 0,
+    "total": 2079,
+    "shippingMethod": "DHL Express Worldwide",
+    "trackingNumber": "DHL-44019283",
+    "items": [
+      {
+        "id": "item-3",
+        "title": "Plissé Silk Chiffon Evening Gown",
+        "sku": "VEL-DRS-108",
+        "color": "Champagne Gold",
+        "size": "36 (FR)",
+        "quantity": 1,
+        "price": 1890,
+        "image": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "",
+    "timeline": [
+      {
+        "timestamp": "Nov 16, 09:30",
+        "event": "Order placed on velorafashion.com"
+      },
+      {
+        "timestamp": "Nov 16, 09:31",
+        "event": "Payment confirmed ($2,079.00 via Visa)"
+      },
+      {
+        "timestamp": "Nov 16, 12:15",
+        "event": "Packed with garment dust bag & branded hanger"
+      },
+      {
+        "timestamp": "Nov 16, 16:40",
+        "event": "Picked up by DHL courier — Tracking #DHL-44019283"
+      }
+    ]
+  },
+  {
+    "id": "VEL-8939",
+    "date": "2026-11-15 18:45",
+    "customer": {
+      "name": "Marcus Vance",
+      "email": "marcus.vance@example.com",
+      "phone": "+1 415 555 0192",
+      "tier": "Regular",
+      "tierLabel": "Registered Customer",
+      "initials": "MV",
+      "address": {
+        "street": "550 Montgomery Street, Suite 900",
+        "city": "San Francisco",
+        "postcode": "CA 94111",
+        "country": "United States"
+      }
+    },
+    "status": "Pending",
+    "paymentStatus": "Pending Verification",
+    "paymentMethod": "PayPal",
+    "amount": 820,
+    "currency": "USD",
+    "tax": 73.8,
+    "shippingFee": 25,
+    "total": 918.8,
+    "shippingMethod": "UPS Ground (3-5 Days)",
+    "trackingNumber": "",
+    "items": [
+      {
+        "id": "item-4",
+        "title": "Calfskin Leather Chelsea Boot",
+        "sku": "VEL-BOOT-042",
+        "color": "Deep Espresso",
+        "size": "42 EU / 9 US",
+        "quantity": 1,
+        "price": 820,
+        "image": "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "Leave at front desk with building concierge.",
+    "timeline": [
+      {
+        "timestamp": "Nov 15, 18:45",
+        "event": "Checkout completed via PayPal"
+      },
+      {
+        "timestamp": "Nov 15, 18:46",
+        "event": "Fraud detection and address verification pending"
+      }
+    ]
+  },
+  {
+    "id": "VEL-8938",
+    "date": "2026-11-15 16:10",
+    "customer": {
+      "name": "Sophia Chen",
+      "email": "sophia.chen@example.hk",
+      "phone": "+852 9123 4567",
+      "tier": "VIP",
+      "tierLabel": "VIP Platinum",
+      "initials": "SC",
+      "address": {
+        "street": "88 Queensway, Admiralty",
+        "city": "Hong Kong",
+        "postcode": "HK",
+        "country": "Hong Kong SAR"
+      }
+    },
+    "status": "Delivered",
+    "paymentStatus": "Paid - Credit Card",
+    "paymentMethod": "Amex •••• 1004",
+    "amount": 960,
+    "currency": "USD",
+    "tax": 0,
+    "shippingFee": 0,
+    "total": 960,
+    "shippingMethod": "DHL International Express",
+    "trackingNumber": "DHL-99238411",
+    "items": [
+      {
+        "id": "item-5",
+        "title": "Pure Mongolian Cashmere Turtleneck",
+        "sku": "VEL-KNIT-704",
+        "color": "Oatmeal Melange",
+        "size": "S",
+        "quantity": 1,
+        "price": 960,
+        "image": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "",
+    "timeline": [
+      {
+        "timestamp": "Nov 13, 10:20",
+        "event": "Order placed on velorafashion.com"
+      },
+      {
+        "timestamp": "Nov 13, 10:22",
+        "event": "Payment confirmed via Amex"
+      },
+      {
+        "timestamp": "Nov 14, 08:30",
+        "event": "Dispatched from Hong Kong Distribution Center"
+      },
+      {
+        "timestamp": "Nov 15, 16:10",
+        "event": "Delivered and signed by recipient"
+      }
+    ]
+  },
+  {
+    "id": "VEL-8937",
+    "date": "2026-11-15 14:02",
+    "customer": {
+      "name": "David Reynolds",
+      "email": "david.r@example.com",
+      "phone": "+1 312 555 7712",
+      "tier": "Regular",
+      "tierLabel": "Registered Customer",
+      "initials": "DR",
+      "address": {
+        "street": "220 N Michigan Ave, Apt 1802",
+        "city": "Chicago",
+        "postcode": "IL 60601",
+        "country": "United States"
+      }
+    },
+    "status": "Shipped",
+    "paymentStatus": "Paid - Credit Card",
+    "paymentMethod": "Mastercard •••• 5519",
+    "amount": 1450,
+    "currency": "USD",
+    "tax": 130.5,
+    "shippingFee": 0,
+    "total": 1580.5,
+    "shippingMethod": "FedEx Express (2-Day)",
+    "trackingNumber": "FDX-88129034",
+    "items": [
+      {
+        "id": "item-6",
+        "title": "Italian Wool Pleated Trousers",
+        "sku": "VEL-TRS-029",
+        "color": "Charcoal Grey",
+        "size": "32 (US)",
+        "quantity": 2,
+        "price": 490,
+        "image": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?q=80&w=600&auto=format&fit=crop"
+      },
+      {
+        "id": "item-7",
+        "title": "Minimalist Silk Slip Dress",
+        "sku": "VEL-SLK-102",
+        "color": "Midnight Noir",
+        "size": "S / 36",
+        "quantity": 1,
+        "price": 470,
+        "image": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "Please omit physical invoice from package (gift).",
+    "timeline": [
+      {
+        "timestamp": "Nov 15, 14:02",
+        "event": "Order placed on velorafashion.com"
+      },
+      {
+        "timestamp": "Nov 15, 14:03",
+        "event": "Payment confirmed via Mastercard"
+      },
+      {
+        "timestamp": "Nov 15, 17:20",
+        "event": "Items packed in gift box"
+      },
+      {
+        "timestamp": "Nov 16, 08:45",
+        "event": "In transit with FedEx — Tracking #FDX-88129034"
+      }
+    ]
+  },
+  {
+    "id": "VEL-8936",
+    "date": "2026-11-14 21:15",
+    "customer": {
+      "name": "Amara Okafor",
+      "email": "amara.okafor@example.ng",
+      "phone": "+234 803 123 4567",
+      "tier": "Regular",
+      "tierLabel": "Registered Customer",
+      "initials": "AO",
+      "address": {
+        "street": "12 Marina Promenade, Ikoyi",
+        "city": "Lagos",
+        "postcode": "101233",
+        "country": "Nigeria"
+      }
+    },
+    "status": "Delivered",
+    "paymentStatus": "Paid - Credit Card",
+    "paymentMethod": "Visa •••• 3341",
+    "amount": 890,
+    "currency": "USD",
+    "tax": 0,
+    "shippingFee": 45,
+    "total": 935,
+    "shippingMethod": "DHL International Express",
+    "trackingNumber": "DHL-33910284",
+    "items": [
+      {
+        "id": "item-8",
+        "title": "Structured Saffiano Leather Tote",
+        "sku": "VEL-BAG-105",
+        "color": "Cognac Brown",
+        "size": "Medium",
+        "quantity": 1,
+        "price": 890,
+        "image": "https://images.unsplash.com/photo-1584917865442-de89df76afd3?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "",
+    "timeline": [
+      {
+        "timestamp": "Nov 12, 11:30",
+        "event": "Order placed on velorafashion.com"
+      },
+      {
+        "timestamp": "Nov 12, 11:32",
+        "event": "Payment processed"
+      },
+      {
+        "timestamp": "Nov 13, 09:00",
+        "event": "Dispatched via DHL International"
+      },
+      {
+        "timestamp": "Nov 14, 21:15",
+        "event": "Delivered to recipient address"
+      }
+    ]
+  },
+  {
+    "id": "VEL-8935",
+    "date": "2026-11-14 15:40",
+    "customer": {
+      "name": "Sebastian Cruz",
+      "email": "sebastian.c@example.es",
+      "phone": "+34 91 555 8899",
+      "tier": "Regular",
+      "tierLabel": "Registered Customer",
+      "initials": "SC",
+      "address": {
+        "street": "Calle de Serrano 45",
+        "city": "Madrid",
+        "postcode": "28001",
+        "country": "Spain"
+      }
+    },
+    "status": "Cancelled",
+    "paymentStatus": "Refunded - Original Method",
+    "paymentMethod": "Visa •••• 1092",
+    "amount": 1240,
+    "currency": "USD",
+    "tax": 124,
+    "shippingFee": 0,
+    "total": 1364,
+    "shippingMethod": "Standard EU Delivery",
+    "trackingNumber": "",
+    "items": [
+      {
+        "id": "item-9",
+        "title": "Structured Double-Faced Wool Coat",
+        "sku": "VEL-COAT-091",
+        "color": "Warm Ivory",
+        "size": "L / 40 (EUR)",
+        "quantity": 1,
+        "price": 1240,
+        "image": "https://images.unsplash.com/photo-1539533018447-63fcce667883?q=80&w=600&auto=format&fit=crop"
+      }
+    ],
+    "customerNotes": "Customer requested cancellation prior to warehouse dispatch.",
+    "timeline": [
+      {
+        "timestamp": "Nov 14, 15:40",
+        "event": "Order placed"
+      },
+      {
+        "timestamp": "Nov 14, 16:15",
+        "event": "Cancellation requested by customer (wrong size chosen)"
+      },
+      {
+        "timestamp": "Nov 14, 16:30",
+        "event": "Order cancelled and full refund of $1,364.00 processed"
+      }
+    ]
+  }
+]

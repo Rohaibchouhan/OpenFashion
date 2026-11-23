@@ -1,0 +1,145 @@
+[
+  {
+    "id": "men",
+    "slug": "men",
+    "name": "Men's Collection",
+    "shortName": "Men",
+    "description": "Bespoke tailoring, architectural outerwear, and refined everyday luxury for the modern gentleman.",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuATKxHPuXsdrN_73kAYZys7qHyH3cnfIGV48Zt6z6PONooByBi34gD1n8BUserW6-FL0oU-nC4lVBa2ThRZl2l2PwtvwK-CPRHMMKIWlBis63W3RPlo-BrIkcK04G37xb_oVHSkee6ZOCRBRTQzwgwXpG4iEEsg86pi3rA6axKZhllpfGDMuo6pdJCKwyCfkE4LB7l939LTIezijsIuhQEW3P0oeTZOCkkGG5tP2csm",
+    "badge": "New Season",
+    "itemCount": 42,
+    "subcategories": [
+      {
+        "id": "coats-jackets",
+        "name": "Coats & Jackets",
+        "slug": "coats-jackets"
+      },
+      {
+        "id": "knitwear",
+        "name": "Cashmere & Knitwear",
+        "slug": "knitwear"
+      },
+      {
+        "id": "shirts",
+        "name": "Tailored Shirts",
+        "slug": "shirts"
+      },
+      {
+        "id": "trousers",
+        "name": "Trousers & Chinos",
+        "slug": "trousers"
+      },
+      {
+        "id": "tailoring",
+        "name": "Suits & Blazers",
+        "slug": "tailoring"
+      }
+    ]
+  },
+  {
+    "id": "women",
+    "slug": "women",
+    "name": "Women's Collection",
+    "shortName": "Women",
+    "description": "Sculptural silhouettes, fluid silks, and timeless pieces designed for graceful modern elegance.",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAQuI_VBZfxX0A3ORdtWVtiGaLGne9IicoNNVXLEzLDbc5YmAhTbHtx7opMCTMPgE4nW_ck1JEct31uRSLNeqKdm8cb_XPWjkmiJxfHF4IHcLNeSxOru3ZmVxDYrrYbCjz95ZlmVwrLQ_nM7mXccqPSAMGAl8JkLbzuCsVMZr4tph5tY8th5-0GsMPZ6D5Ez8xu6crJTOkAYbbDWlsdaLuc7tLnlql8hW1VtECESppT",
+    "badge": "Curated",
+    "itemCount": 56,
+    "subcategories": [
+      {
+        "id": "dresses",
+        "name": "Dresses & Gowns",
+        "slug": "dresses"
+      },
+      {
+        "id": "blouses-tops",
+        "name": "Blouses & Silk Tops",
+        "slug": "blouses-tops"
+      },
+      {
+        "id": "coats-trench",
+        "name": "Coats & Trench",
+        "slug": "coats-trench"
+      },
+      {
+        "id": "knitwear",
+        "name": "Knitwear & Sweaters",
+        "slug": "knitwear"
+      },
+      {
+        "id": "tailoring",
+        "name": "Tailored Separates",
+        "slug": "tailoring"
+      }
+    ]
+  },
+  {
+    "id": "footwear",
+    "slug": "footwear",
+    "name": "Footwear",
+    "shortName": "Footwear",
+    "description": "Handcrafted Italian leather shoes, minimalist sneakers, and artisanal boots built to endure.",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB95cw0dMbqsdOSIxSusY1j_FjMMDhZzdfkXPtFQCOjxapnwu7D1DL--AD8h8vZQVdWO_p_toK-OwafS29b370Do00E4GwocATaO_HI-AGVy0DcRWLXU9es4Hg-SWJmS90z2m6xxWQigRkB4ADqNtmbxUGGDFB3WDQQQEyA9F3OJ4hGeuSMRWwBleooeh3iTXbDpKC1hVSQ2YKdZ4ViHbJGeo0SSOCBnVXoSTcDPPJg",
+    "badge": "Artisanal",
+    "itemCount": 28,
+    "subcategories": [
+      {
+        "id": "sneakers",
+        "name": "Luxury Sneakers",
+        "slug": "sneakers"
+      },
+      {
+        "id": "loafers",
+        "name": "Leather Loafers",
+        "slug": "loafers"
+      },
+      {
+        "id": "boots",
+        "name": "Chelsea & Ankle Boots",
+        "slug": "boots"
+      },
+      {
+        "id": "sandals",
+        "name": "Minimalist Sandals",
+        "slug": "sandals"
+      }
+    ]
+  },
+  {
+    "id": "accessories",
+    "slug": "accessories",
+    "name": "Accessories",
+    "shortName": "Accessories",
+    "description": "Supple calfskin bags, Mongolian cashmere scarves, and finely finished understated accents.",
+    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCLko-gopWymuV2Q9l2VRbbpTqO7rTBUBIIn6dJpt1-QmK8cUP7-IDawDnSBaRkMOQprzYAJHTyf9uo6a8aNYAy8xTGuLh3DUvVtBc82gmpl0sg4yW0I4vbwa79vlsUtVbkyRZRR4_whfbU1XO9_pa6FUSN5rlddaVj_9VBQxzV9z9CCnXvQIv-ECL7XgQJqpKqsBU61uHULNHJ3CHzXEgKcAjNnQh51-oRqHeybd3Y",
+    "badge": "Essential",
+    "itemCount": 34,
+    "subcategories": [
+      {
+        "id": "bags",
+        "name": "Leather Bags & Totes",
+        "slug": "bags"
+      },
+      {
+        "id": "scarves",
+        "name": "Cashmere Scarves",
+        "slug": "scarves"
+      },
+      {
+        "id": "eyewear",
+        "name": "Optical & Sunglasses",
+        "slug": "eyewear"
+      },
+      {
+        "id": "jewelry",
+        "name": "Minimalist Jewelry",
+        "slug": "jewelry"
+      },
+      {
+        "id": "belts",
+        "name": "Artisan Leather Belts",
+        "slug": "belts"
+      }
+    ]
+  }
+]

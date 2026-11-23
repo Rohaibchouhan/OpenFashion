@@ -1,0 +1,1168 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>VELORA Atelier — Merchant &amp; Admin Operations Platform</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="9a7036de-cb2b-4d98-9d65-e4f90a657982" src="chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/executors/200.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "surface-lowest": "#FFFFFF",
+            "surface-low": "#FAF8F5",
+            "surface": "#F6F3EE",
+            "surface-high": "#EFECE6",
+            "surface-highest": "#E6E2DC",
+            "border-subtle": "#E8E4DE",
+            "border-medium": "#D8D3CC",
+            "primary": "#121212",
+            "primary-soft": "#2A2A2A",
+            "secondary": "#635F59",
+            "secondary-dark": "#3D3934",
+            "tertiary": "#8A847C",
+            "gold": "#967540",
+            "gold-light": "#F8F3EA",
+            "gold-border": "#E5D7BE",
+            "accent-green": "#2B6343",
+            "accent-green-bg": "#EBF4EE",
+            "accent-crimson": "#A62B2B",
+            "accent-crimson-bg": "#FCECEC"
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @layer base {
+      html, body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: #FAF8F5;
+        color: #121212;
+      }
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F6F3EE;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D3CC;
+      border-radius: 4px;
+    }
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+<style></style></head><body class="bg-surface-low text-primary antialiased min-h-screen flex flex-col selection:bg-primary selection:text-white" data-new-gr-c-s-check-loaded="14.1347.0" data-gr-ext-installed="" bis_status="ok" data-new-gr-c-s-loaded="14.1347.0"><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"></grammarly-desktop-integration>
+
+
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-20 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Command Palette Modal (⌘K) -->
+  <div id="cmd-palette-backdrop" class="fixed inset-0 bg-primary/40 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="cmd-palette-card" class="bg-white rounded-xl shadow-2xl border border-border-subtle w-full max-w-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center px-4 py-3.5 border-b border-border-subtle bg-surface-low">
+        <span class="material-symbols-outlined text-secondary text-[22px] mr-3">search</span>
+        <input id="cmd-input" type="text" placeholder="Search orders, clients, SKUs, or run action..." class="w-full bg-transparent border-0 text-[15px] focus:ring-0 focus:outline-none text-primary placeholder-tertiary">
+        <kbd class="text-[11px] font-medium bg-surface-highest text-secondary px-2 py-1 rounded border border-border-medium">ESC</kbd>
+      </div>
+      <div class="p-2 max-h-80 overflow-y-auto space-y-1">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-tertiary px-3 pt-2 pb-1">Quick Actions</div>
+        <button onclick="switchTab('orders'); closeCmdPalette(); openOrderDrawer('VEL-8942');" class="w-full flex items-center justify-between px-3 py-2 text-left rounded-lg hover:bg-surface-low text-[14px] text-primary group">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-secondary group-hover:text-primary text-[18px]">receipt_long</span>
+            <span>View Bespoke Order #VEL-8942 (Elena Rostova)</span>
+          </div>
+          <span class="text-[12px] text-tertiary">Order</span>
+        </button>
+        <button onclick="switchTab('inventory'); closeCmdPalette(); triggerToast('Viewing Material Inventory');" class="w-full flex items-center justify-between px-3 py-2 text-left rounded-lg hover:bg-surface-low text-[14px] text-primary group">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-secondary group-hover:text-primary text-[18px]">inventory_2</span>
+            <span>Inspect Fabric Reserves &amp; Low Stock</span>
+          </div>
+          <span class="text-[12px] text-tertiary">Inventory</span>
+        </button>
+        <button onclick="switchTab('vip'); closeCmdPalette();" class="w-full flex items-center justify-between px-3 py-2 text-left rounded-lg hover:bg-surface-low text-[14px] text-primary group">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-secondary group-hover:text-primary text-[18px]">diamond</span>
+            <span>VIP Salon Appointments &amp; Private Fittings</span>
+          </div>
+          <span class="text-[12px] text-tertiary">Patrons</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Dropdown Popover (Floating) -->
+  <div id="notifications-popover" class="fixed top-16 right-20 w-96 bg-white rounded-xl shadow-2xl border border-border-subtle z-50 hidden overflow-hidden animate-in fade-in duration-150">
+    <div class="p-4 border-b border-border-subtle flex items-center justify-between bg-surface-low">
+      <div class="flex items-center gap-2">
+        <span class="font-semibold text-[15px] text-primary">Atelier Operational Alerts</span>
+        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-accent-crimson text-white">3 new</span>
+      </div>
+      <button onclick="triggerToast('All notifications marked as read'); toggleNotifications();" class="text-[12px] text-tertiary hover:text-primary underline">Mark all read</button>
+    </div>
+    <div class="divide-y divide-border-subtle max-h-96 overflow-y-auto">
+      <div class="p-3.5 hover:bg-surface-low transition-colors cursor-pointer flex gap-3" onclick="switchTab('inventory'); toggleNotifications();">
+        <div class="w-8 h-8 rounded-full bg-accent-crimson-bg text-accent-crimson flex items-center justify-center shrink-0 mt-0.5">
+          <span class="material-symbols-outlined text-[17px]">warning</span>
+        </div>
+        <div>
+          <div class="text-[13px] font-semibold text-primary">Critical Material Stock Shortage</div>
+          <p class="text-[12px] text-secondary mt-0.5">Cashmere double-faced bolt reserves fell below 4 units. Restock triggered for Biella Mills.</p>
+          <span class="text-[11px] text-tertiary mt-1 block">8 minutes ago • Milan Inventory</span>
+        </div>
+      </div>
+      <div class="p-3.5 hover:bg-surface-low transition-colors cursor-pointer flex gap-3" onclick="openOrderDrawer('VEL-8942'); toggleNotifications();">
+        <div class="w-8 h-8 rounded-full bg-gold-light text-gold flex items-center justify-center shrink-0 mt-0.5 border border-gold-border">
+          <span class="material-symbols-outlined text-[17px]">diamond</span>
+        </div>
+        <div>
+          <div class="text-[13px] font-semibold text-primary">High-Value Bespoke Order Confirmed</div>
+          <p class="text-[12px] text-secondary mt-0.5">Lady Elena Rostova confirmed bespoke fittings for $1,240 Ivory Coat in Mayfair.</p>
+          <span class="text-[11px] text-tertiary mt-1 block">24 minutes ago • Bespoke Atelier</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex h-screen overflow-hidden">
+    
+    <!-- SIDEBAR -->
+    <aside id="main-sidebar" class="w-72 bg-white border-r border-border-subtle flex flex-col justify-between shrink-0 transition-all duration-300 z-30 select-none shadow-[2px_0_12px_rgba(0,0,0,0.02)]">
+      
+      <!-- Brand & Collapser -->
+      <div class="p-5 border-b border-border-subtle flex items-center justify-between">
+        <div id="brand-expanded" class="flex items-center gap-3">
+          <div class="w-9 h-9 bg-primary text-white rounded-lg flex items-center justify-center font-serif text-lg font-bold tracking-tight shadow-sm">
+            V
+          </div>
+          <div>
+            <div class="font-serif text-[19px] tracking-wide font-medium leading-none text-primary">VELORA</div>
+            <div class="text-[10px] tracking-[0.2em] font-semibold text-tertiary uppercase mt-1">Haute Horlogerie</div>
+          </div>
+        </div>
+        <button id="sidebar-toggle-btn" onclick="toggleSidebarCollapse()" class="p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-low transition-colors" title="Toggle sidebar">
+          <span class="material-symbols-outlined text-[20px]">first_page</span>
+        </button>
+      </div>
+
+      <!-- Navigation Links Container -->
+      <div class="flex-1 overflow-y-auto py-4 px-3 space-y-6"><div><div class="sidebar-section-title text-[11px] font-bold text-tertiary tracking-wider uppercase px-3 mb-1.5">Core Operations</div><nav class="space-y-1"><button onclick="switchTab('overview')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium transition-all group text-secondary" data-nav="overview"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px]">dashboard</span><span class="sidebar-label">Overview</span></div><span class="w-1.5 h-1.5 rounded-full bg-gold sidebar-label"></span></button><button onclick="switchTab('orders')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary" data-nav="orders"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">receipt_long</span><span class="sidebar-label">Orders</span></div><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface-highest text-primary sidebar-label">14</span></button><button onclick="triggerToast('Accessing Garment &amp; Product Catalog');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">checkroom</span><span class="sidebar-label">Products</span></div><span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-surface-highest text-secondary sidebar-label">486</span></button><button onclick="triggerToast('Accessing Product Collections &amp; Categories');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">category</span><span class="sidebar-label">Categories</span></div></button></nav></div><div><div class="sidebar-section-title text-[11px] font-bold text-tertiary tracking-wider uppercase px-3 mb-1.5">Inventory &amp; Logistics</div><nav class="space-y-1"><button onclick="switchTab('inventory')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary" data-nav="inventory"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">inventory_2</span><span class="sidebar-label">Inventory Management</span></div><span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-accent-crimson-bg text-accent-crimson sidebar-label">3</span></button><button onclick="triggerToast('Stock Transfers &amp; Flagship Rebalancing');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">swap_horiz</span><span class="sidebar-label">Stock Transfers</span></div></button><button onclick="triggerToast('Accessing Luxury Mills &amp; Leather Tanneries');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">factory</span><span class="sidebar-label">Suppliers</span></div></button><button onclick="triggerToast('Global Courier Dispatch &amp; Armored Transport');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">local_shipping</span><span class="sidebar-label">Shipping &amp; Delivery</span></div></button><button onclick="triggerToast('Returns &amp; Bespoke Exchange Ledger');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">assignment_return</span><span class="sidebar-label">Returns &amp; Refunds</span></div></button></nav></div><div><div class="sidebar-section-title text-[11px] font-bold text-tertiary tracking-wider uppercase px-3 mb-1.5">Clientele &amp; Marketing</div><nav class="space-y-1"><button onclick="switchTab('vip')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">group</span><span class="sidebar-label">Customers</span></div><span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-surface-highest text-secondary sidebar-label">4.8k</span></button><button onclick="switchTab('vip')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary" data-nav="vip"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-gold">diamond</span><span class="sidebar-label">VIP Customers</span></div><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-gold-light text-gold border border-gold-border sidebar-label">812</span></button><button onclick="triggerToast('Reviews &amp; Client Fitting Feedback');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">reviews</span><span class="sidebar-label">Reviews</span></div></button><button onclick="triggerToast('Marketing Campaigns &amp; Private Salon Invitations');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">campaign</span><span class="sidebar-label">Marketing</span></div></button><button onclick="triggerToast('Discounts &amp; Bespoke Privileges');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">percent</span><span class="sidebar-label">Discounts &amp; Promotions</span></div></button></nav></div><div><div class="sidebar-section-title text-[11px] font-bold text-tertiary tracking-wider uppercase px-3 mb-1.5">Intelligence &amp; Finance</div><nav class="space-y-1"><button onclick="switchTab('overview'); scrollIntoGraph();" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">monitoring</span><span class="sidebar-label">Sales &amp; Revenue</span></div></button><button onclick="exportDossier()" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">bar_chart</span><span class="sidebar-label">Analytics &amp; Reports</span></div></button></nav></div><div><div class="sidebar-section-title text-[11px] font-bold text-tertiary tracking-wider uppercase px-3 mb-1.5">Maison Administration</div><nav class="space-y-1"><button onclick="toggleNotifications()" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">notifications</span><span class="sidebar-label">Notifications</span></div><span class="text-[11px] font-bold px-1.5 py-0.5 rounded-full bg-accent-crimson text-white sidebar-label">3</span></button><button onclick="triggerToast('Master Tailor &amp; Staff Access Directory');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">badge</span><span class="sidebar-label">Staff Management</span></div></button><button onclick="triggerToast('Global Flagship Salons Management');" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group text-secondary"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">storefront</span><span class="sidebar-label">Store Management</span></div></button><button onclick="switchTab('settings')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13.5px] font-medium hover:text-primary hover:bg-surface-low transition-all group bg-primary text-white shadow-sm" data-nav="settings"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[19px] text-tertiary group-hover:text-primary">tune</span><span class="sidebar-label">Settings</span></div></button></nav></div></div>
+
+      <!-- Director Profile Footer -->
+      <div class="p-4 border-t border-border-subtle bg-surface-low/80">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-semibold text-[13px] shrink-0 ring-2 ring-gold/40">
+              EV
+            </div>
+            <div class="sidebar-label min-w-0">
+              <div class="text-[13px] font-semibold text-primary truncate leading-tight">Eleanor Vance</div>
+              <div class="text-[11px] text-tertiary truncate">Director Atelier</div>
+            </div>
+          </div>
+          <button onclick="triggerToast('Session secured • Velora Atelier Suite 4.2');" class="p-1 text-secondary hover:text-primary rounded transition-colors sidebar-label" title="Switch Store / Sign out">
+            <span class="material-symbols-outlined text-[19px]">more_vert</span>
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <div class="flex-1 flex flex-col h-screen overflow-hidden">
+      
+      <!-- GLOBAL HEADER -->
+      <header class="h-16 bg-white/95 backdrop-blur-md border-b border-border-subtle px-6 flex items-center justify-between shrink-0 z-20">
+        
+        <!-- Left: Atelier Selector & Global Search (⌘K) -->
+        <div class="flex items-center gap-4">
+          <div class="relative flex items-center bg-surface-low border border-border-subtle rounded-lg px-3 py-1.5 hover:border-border-medium transition-colors">
+            <span class="material-symbols-outlined text-[18px] text-gold mr-2">store</span>
+            <select id="atelier-location" onchange="triggerToast('Switched view to: ' + this.options[this.selectedIndex].text)" class="bg-transparent border-0 text-[13px] font-medium text-primary focus:ring-0 focus:outline-none cursor-pointer pr-4">
+              <option value="global">Global Atelier (Consolidated)</option>
+              <option value="paris">Paris Maison (1st Arr. Vendôme)</option>
+              <option value="nyc">New York Flagship (Madison Ave)</option>
+              <option value="milan">Milan Salon (Via Montenapoleone)</option>
+              <option value="tokyo">Tokyo Atelier (Ginza Tower)</option>
+            </select>
+          </div>
+
+          <div onclick="openCmdPalette()" class="hidden md:flex items-center bg-surface-low border border-border-subtle hover:border-border-medium rounded-lg px-3 py-1.5 w-72 lg:w-96 cursor-pointer transition-all">
+            <span class="material-symbols-outlined text-secondary text-[18px] mr-2">search</span>
+            <span class="text-[13px] text-tertiary flex-1">Search orders, SKUs, VIP patrons...</span>
+            <kbd class="text-[10px] font-bold bg-white text-secondary px-1.5 py-0.5 rounded border border-border-medium shadow-2xs">⌘K</kbd>
+          </div>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-3">
+          
+          <div class="hidden xl:flex items-center bg-surface-low border border-border-subtle rounded-lg px-2.5 py-1 text-[13px]">
+            <span class="material-symbols-outlined text-[16px] text-secondary mr-1.5">calendar_month</span>
+            <select id="date-range-selector" onchange="updateDateFilter(this.value)" class="bg-transparent border-0 text-[12.5px] font-medium text-primary focus:ring-0 focus:outline-none cursor-pointer">
+              <option value="today">Today (Real-time)</option>
+              <option value="7d">Last 7 Days</option>
+              <option value="30d" selected="">Last 30 Days</option>
+              <option value="quarter">This Quarter (Q1 2025)</option>
+              <option value="ytd">Year to Date (2025)</option>
+            </select>
+          </div>
+
+          <div class="relative inline-block text-left">
+            <button onclick="toggleQuickActionMenu()" class="flex items-center gap-2 bg-primary hover:bg-primary-soft text-white px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all shadow-sm">
+              <span class="material-symbols-outlined text-[17px]">add</span>
+              <span class="hidden sm:inline">New Transaction</span>
+              <span class="material-symbols-outlined text-[16px]">expand_more</span>
+            </button>
+            <div id="quick-action-dropdown" class="origin-top-right absolute right-0 mt-2 w-52 rounded-xl shadow-xl bg-white border border-border-subtle hidden z-50 py-1.5 animate-in fade-in">
+              <a href="#" onclick="openOrderDrawer('VEL-8942'); toggleQuickActionMenu(); return false;" class="flex items-center px-4 py-2 text-[13px] text-primary hover:bg-surface-low">
+                <span class="material-symbols-outlined text-[17px] mr-2 text-secondary">stylus_note</span> + Bespoke Commission
+              </a>
+              <a href="#" onclick="exportDossier(); toggleQuickActionMenu(); return false;" class="flex items-center px-4 py-2 text-[13px] text-primary hover:bg-surface-low">
+                <span class="material-symbols-outlined text-[17px] mr-2 text-secondary">file_download</span> Export Financial Dossier
+              </a>
+            </div>
+          </div>
+
+          <button onclick="toggleNotifications()" class="relative p-2 rounded-lg text-secondary hover:text-primary hover:bg-surface-low transition-colors">
+            <span class="material-symbols-outlined text-[21px]">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent-crimson ring-2 ring-white"></span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-low border border-border-subtle text-[11px] text-secondary">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent-green animate-pulse"></span>
+            <span class="font-medium text-secondary-dark">Live Atelier Sync</span>
+          </div>
+
+        </div>
+
+      </header>
+
+      <!-- WORKSPACE TABS -->
+      <div class="bg-white border-b border-border-subtle px-6 py-2 flex items-center justify-between shrink-0 overflow-x-auto">
+        <div class="flex items-center space-x-1 sm:space-x-2"><button onclick="switchTab('overview')" class="tab-btn px-3.5 py-1.5 rounded-md text-[13px] font-semibold transition-all text-secondary" data-tab="overview">Dashboard&nbsp;</button><button onclick="switchTab('orders')" class="tab-btn px-3.5 py-1.5 rounded-md text-[13px] font-medium transition-all hover:text-primary hover:bg-surface-low flex items-center gap-1.5 text-secondary" data-tab="orders"><span>Orders&nbsp;</span><span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-surface-highest text-primary">14</span></button><button onclick="triggerToast('Garments &amp; Catalog Matrix loaded');" class="tab-btn px-3.5 py-1.5 rounded-md text-[13px] font-medium transition-all hover:text-primary hover:bg-surface-low text-secondary flex items-center gap-1.5"><span>&nbsp;Catalog</span><span class="text-[10px] font-medium px-1.5 py-0.2 rounded-full bg-surface-highest text-secondary">486</span></button><button onclick="switchTab('inventory')" class="tab-btn px-3.5 py-1.5 rounded-md text-[13px] font-medium transition-all hover:text-primary hover:bg-surface-low flex items-center gap-1.5 text-secondary" data-tab="inventory"><span>Stock&nbsp;</span><span class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-accent-crimson-bg text-accent-crimson">3</span></button><button onclick="switchTab('vip')" class="tab-btn px-3.5 py-1.5 rounded-md text-[13px] font-medium transition-all hover:text-primary hover:bg-surface-low flex items-center gap-1.5 text-secondary" data-tab="vip"><span>VIP Clientele &amp; Salons</span><span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-gold-light text-gold">812</span></button><button onclick="switchTab('settings')" class="tab-btn px-3.5 py-1.5 rounded-md text-[13px] font-medium transition-all hover:text-primary hover:bg-surface-low border-b-2 border-primary text-primary" data-tab="settings">Governance</button></div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="exportDossier()" class="inline-flex items-center gap-1.5 text-[12px] font-semibold text-secondary hover:text-primary px-3 py-1 rounded-md bg-surface-low border border-border-subtle hover:border-border-medium transition-colors">
+            <span class="material-symbols-outlined text-[15px]">download</span>
+            <span>Export Dossier (CSV)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- MAIN VIEWPORT -->
+      <main class="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 max-w-[1680px] w-full mx-auto">
+        
+        <!-- VIEW 1: DASHBOARD OVERVIEW -->
+        <section id="view-overview" class="space-y-8 block hidden">
+          
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-border-subtle">
+            <div>
+              <div class="flex items-center gap-2 text-[12px] uppercase tracking-widest text-secondary font-semibold">
+                <span class="text-gold font-serif">VELORA MAISON</span>
+                <span>•</span>
+                <span>PARIS • NEW YORK • MILAN • TOKYO</span>
+              </div>
+              <h1 class="font-serif text-[28px] md:text-[32px] font-medium text-primary mt-1 tracking-tight">
+                Atelier Operations Overview
+              </h1>
+              <p class="text-[14px] text-secondary mt-0.5">
+                Real-time commerce telemetry, boutique inventory, and bespoke fulfillment orchestration.
+              </p>
+            </div>
+            
+            <div class="flex items-center bg-surface border border-border-subtle rounded-lg p-1 text-[12px]">
+              <button onclick="setActivePeriod(this, '30d')" class="period-btn px-3 py-1 rounded-md font-semibold bg-white text-primary shadow-xs">Last 30 Days</button>
+              <button onclick="setActivePeriod(this, 'quarter')" class="period-btn px-3 py-1 rounded-md font-medium text-secondary hover:text-primary">This Quarter</button>
+              <button onclick="setActivePeriod(this, 'ytd')" class="period-btn px-3 py-1 rounded-md font-medium text-secondary hover:text-primary">Year to Date</button>
+            </div>
+          </div>
+
+          <!-- KPI METRICS GRID -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Card 1 -->
+            <div class="bg-white p-5 rounded-xl border border-border-subtle shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:border-border-medium transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-secondary mb-1">
+                  <span class="text-[12px] font-semibold uppercase tracking-wider text-tertiary">Gross Merchandise Value</span>
+                  <span class="inline-flex items-center text-[12px] font-bold text-accent-green bg-accent-green-bg px-2 py-0.5 rounded-full">
+                    <span class="material-symbols-outlined text-[13px] mr-0.5">trending_up</span>+18.4%
+                  </span>
+                </div>
+                <div class="text-[26px] font-semibold text-primary tracking-tight mt-1" id="kpi-gmv">$428,950</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-border-subtle flex items-end justify-between">
+                <div>
+                  <div class="text-[12px] text-tertiary">AOV: <span class="font-semibold text-primary">$485</span></div>
+                  <div class="text-[11px] text-tertiary">Milan capsule launch driver</div>
+                </div>
+                <svg class="w-24 h-8 text-primary overflow-visible" fill="none" viewBox="0 0 100 32">
+                  <path d="M0,26 Q12,24 25,18 T50,15 T75,8 T100,2" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+                  <path d="M0,26 Q12,24 25,18 T50,15 T75,8 T100,2 L100,32 L0,32 Z" fill="currentColor" fill-opacity="0.05"></path>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white p-5 rounded-xl border border-border-subtle shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:border-border-medium transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-secondary mb-1">
+                  <span class="text-[12px] font-semibold uppercase tracking-wider text-tertiary">Net Revenue &amp; Margin</span>
+                  <span class="inline-flex items-center text-[12px] font-bold text-accent-green bg-accent-green-bg px-2 py-0.5 rounded-full">
+                    <span class="material-symbols-outlined text-[13px] mr-0.5">trending_up</span>+14.1%
+                  </span>
+                </div>
+                <div class="text-[26px] font-semibold text-primary tracking-tight mt-1" id="kpi-net">$342,160</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between text-[12px]">
+                <span class="text-tertiary">Gross Atelier Margin:</span>
+                <span class="font-bold text-primary px-2 py-0.5 rounded bg-surface-highest">64.2%</span>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white p-5 rounded-xl border border-border-subtle shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:border-border-medium transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-secondary mb-1">
+                  <span class="text-[12px] font-semibold uppercase tracking-wider text-tertiary">Fulfillment Pipeline</span>
+                  <span class="inline-flex items-center text-[12px] font-bold text-accent-green bg-accent-green-bg px-2 py-0.5 rounded-full">
+                    <span class="material-symbols-outlined text-[13px] mr-0.5">trending_up</span>+12.3%
+                  </span>
+                </div>
+                <div class="text-[26px] font-semibold text-primary tracking-tight mt-1" id="kpi-orders">1,248 Orders</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-border-subtle space-y-1.5">
+                <div class="flex justify-between text-[11px]">
+                  <span class="text-secondary font-medium">94 Bespoke Tailoring</span>
+                  <span class="text-primary font-bold">142 Dispatch Pending</span>
+                </div>
+                <div class="w-full h-1.5 bg-surface-highest rounded-full overflow-hidden flex">
+                  <div class="bg-primary h-full" style="width: 62%;"></div>
+                  <div class="bg-gold h-full" style="width: 24%;"></div>
+                  <div class="bg-border-medium h-full" style="width: 14%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="bg-white p-5 rounded-xl border border-border-subtle shadow-[0_2px_8px_rgba(0,0,0,0.02)] hover:border-border-medium transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between text-secondary mb-1">
+                  <span class="text-[12px] font-semibold uppercase tracking-wider text-tertiary">Sell-Through Rate</span>
+                  <span class="inline-flex items-center text-[12px] font-bold text-accent-green bg-accent-green-bg px-2 py-0.5 rounded-full">
+                    <span class="material-symbols-outlined text-[13px] mr-0.5">trending_up</span>+4.2%
+                  </span>
+                </div>
+                <div class="text-[26px] font-semibold text-primary tracking-tight mt-1">78.6%</div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-border-subtle flex items-center justify-between text-[12px]">
+                <span class="text-tertiary">Target Velocity: 75%</span>
+                <span class="font-medium text-accent-green">Exceeding Plan</span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ANALYTICS & REVENUE GRAPHS -->
+          <div id="analytics-section" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            
+            <div class="lg:col-span-8 bg-white p-6 rounded-xl border border-border-subtle shadow-sm flex flex-col justify-between gap-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <h2 class="text-[18px] font-semibold text-primary">Revenue &amp; Order Volume Trajectory</h2>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-surface-highest text-secondary uppercase tracking-wider">Weekly Run-Rate</span>
+                  </div>
+                  <p class="text-[13px] text-tertiary mt-0.5">Milan Fashion Week capsule launch caused peak surge on Week 03.</p>
+                </div>
+                
+                <div class="flex items-center bg-surface-low border border-border-subtle rounded-lg p-1 text-[12px]">
+                  <button class="px-3 py-1 rounded font-semibold bg-white text-primary shadow-xs">Revenue ($)</button>
+                  <button onclick="triggerToast('Switched to Order Volume Trajectory');" class="px-3 py-1 rounded font-medium text-secondary hover:text-primary">Order Volume</button>
+                  <button onclick="triggerToast('Switched to Gross Margin View');" class="px-3 py-1 rounded font-medium text-secondary hover:text-primary">Gross Margin</button>
+                </div>
+              </div>
+
+              <!-- Bar Chart -->
+              <div class="w-full flex flex-col gap-3 pt-2">
+                <div class="relative w-full h-64 flex items-end">
+                  <div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-30">
+                    <div class="w-full border-b border-border-subtle flex justify-between text-[10px] text-tertiary"><span>$160k</span></div>
+                    <div class="w-full border-b border-border-subtle flex justify-between text-[10px] text-tertiary"><span>$120k</span></div>
+                    <div class="w-full border-b border-border-subtle flex justify-between text-[10px] text-tertiary"><span>$80k</span></div>
+                    <div class="w-full border-b border-border-subtle flex justify-between text-[10px] text-tertiary"><span>$40k</span></div>
+                    <div class="w-full border-b border-border-subtle"></div>
+                  </div>
+
+                  <div class="relative w-full h-full flex items-end justify-between px-4 z-20 gap-3">
+                    
+                    <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer" onclick="triggerToast('Week 01 Jan: $72,400 (184 orders)')">
+                      <div class="w-full max-w-[44px] bg-surface-highest hover:bg-primary transition-all rounded-t flex flex-col justify-start p-1.5 text-center group-hover:scale-105" style="height: 45%;">
+                        <span class="text-[10px] font-bold text-secondary group-hover:text-white">$72k</span>
+                      </div>
+                      <span class="text-[11px] font-medium text-secondary">W01 Jan</span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer" onclick="triggerToast('Week 02 Jan: $94,100 (232 orders)')">
+                      <div class="w-full max-w-[44px] bg-surface-highest hover:bg-primary transition-all rounded-t flex flex-col justify-start p-1.5 text-center group-hover:scale-105" style="height: 58%;">
+                        <span class="text-[10px] font-bold text-secondary group-hover:text-white">$94k</span>
+                      </div>
+                      <span class="text-[11px] font-medium text-secondary">W02 Jan</span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer relative" onclick="triggerToast('Week 03 Jan (Milan Surge): $158,200 (410 orders)')">
+                      <div class="absolute -top-6 bg-primary text-white text-[9.5px] font-bold uppercase tracking-wider px-2 py-0.5 rounded shadow-md whitespace-nowrap">
+                        Milan Surge
+                      </div>
+                      <div class="w-full max-w-[44px] bg-primary rounded-t flex flex-col justify-start p-1.5 text-center transition-all group-hover:bg-primary-soft group-hover:scale-105" style="height: 94%;">
+                        <span class="text-[10px] font-bold text-white">$158k</span>
+                      </div>
+                      <span class="text-[11px] font-bold text-primary">W03 Jan</span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer" onclick="triggerToast('Week 04 Jan: $104,300 (265 orders)')">
+                      <div class="w-full max-w-[44px] bg-surface-highest hover:bg-primary transition-all rounded-t flex flex-col justify-start p-1.5 text-center group-hover:scale-105" style="height: 66%;">
+                        <span class="text-[10px] font-bold text-secondary group-hover:text-white">$104k</span>
+                      </div>
+                      <span class="text-[11px] font-medium text-secondary">W04 Jan</span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer" onclick="triggerToast('Week 05 Feb: $121,800 (310 orders)')">
+                      <div class="w-full max-w-[44px] bg-surface-highest hover:bg-primary transition-all rounded-t flex flex-col justify-start p-1.5 text-center group-hover:scale-105" style="height: 76%;">
+                        <span class="text-[10px] font-bold text-secondary group-hover:text-white">$121k</span>
+                      </div>
+                      <span class="text-[11px] font-medium text-secondary">W05 Feb</span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col items-center gap-2 h-full justify-end group cursor-pointer" onclick="triggerToast('Week 06 Est: $134,000 pacing ahead of forecast')">
+                      <div class="w-full max-w-[44px] bg-gold-border border-2 border-dashed border-gold hover:bg-gold-light transition-all rounded-t flex flex-col justify-start p-1.5 text-center" style="height: 82%;">
+                        <span class="text-[10px] font-bold text-gold">$134k</span>
+                      </div>
+                      <span class="text-[11px] font-medium text-secondary">W06 (Est.)</span>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between pt-3 border-t border-border-subtle text-[12px] text-secondary">
+                  <div class="flex items-center gap-5">
+                    <span class="inline-flex items-center gap-1.5 font-medium text-primary">
+                      <span class="w-2.5 h-2.5 bg-primary rounded-xs"></span> Realized GMV
+                    </span>
+                    <span class="inline-flex items-center gap-1.5 font-medium text-gold">
+                      <span class="w-2.5 h-2.5 border-b-2 border-gold border-dashed"></span> Projected Trend
+                    </span>
+                  </div>
+                  <div class="text-[12px] font-bold text-primary">
+                    Overall Growth: +24.8% QoQ
+                  </div>
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- Donut Category -->
+            <div class="lg:col-span-4 bg-white p-6 rounded-xl border border-border-subtle shadow-sm flex flex-col justify-between gap-5">
+              
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-[17px] font-semibold text-primary">Category Revenue</h3>
+                  <p class="text-[13px] text-tertiary">Distribution by Atelier Department</p>
+                </div>
+                <span class="material-symbols-outlined text-secondary text-[22px]">pie_chart</span>
+              </div>
+
+              <div class="flex items-center justify-center py-2">
+                <div class="relative w-40 h-40 flex items-center justify-center">
+                  <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" fill="none" r="38" stroke="#FAF8F5" stroke-width="12"></circle>
+                    <circle cx="50" cy="50" fill="none" r="38" stroke="#121212" stroke-dasharray="105 238" stroke-dashoffset="0" stroke-width="12"></circle>
+                    <circle cx="50" cy="50" fill="none" r="38" stroke="#635F59" stroke-dasharray="76 238" stroke-dashoffset="-105" stroke-width="12"></circle>
+                    <circle cx="50" cy="50" fill="none" r="38" stroke="#967540" stroke-dasharray="33 238" stroke-dashoffset="-181" stroke-width="12"></circle>
+                    <circle cx="50" cy="50" fill="none" r="38" stroke="#D8D3CC" stroke-dasharray="24 238" stroke-dashoffset="-214" stroke-width="12"></circle>
+                  </svg>
+                  <div class="absolute flex flex-col items-center justify-center text-center">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-tertiary">Total</span>
+                    <span class="font-serif text-[22px] font-medium text-primary leading-tight">$428.9k</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-[13px]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-xs bg-primary"></span>
+                    <span class="text-primary font-medium">Women's Atelier</span>
+                  </div>
+                  <span class="font-bold text-primary">44% ($188.7k)</span>
+                </div>
+                <div class="flex items-center justify-between text-[13px]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-xs bg-secondary"></span>
+                    <span class="text-primary font-medium">Men's Bespoke</span>
+                  </div>
+                  <span class="font-bold text-primary">32% ($137.2k)</span>
+                </div>
+                <div class="flex items-center justify-between text-[13px]">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-xs bg-gold"></span>
+                    <span class="text-primary font-medium">Footwear &amp; Leather</span>
+                  </div>
+                  <span class="font-bold text-primary">24% ($102.9k)</span>
+                </div>
+              </div>
+
+              <div class="p-3 bg-surface-low rounded-lg border border-border-subtle flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[17px] text-accent-crimson">notification_important</span>
+                  <span class="text-[12px] font-medium text-primary">3 SKUs requiring replenishment</span>
+                </div>
+                <button onclick="switchTab('inventory')" class="text-[12px] font-bold text-primary hover:underline">
+                  View SKUs →
+                </button>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- ORDERS TABLE PREVIEW -->
+          <div class="bg-white rounded-xl border border-border-subtle shadow-sm overflow-hidden flex flex-col">
+            
+            <div class="p-6 border-b border-border-subtle flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-3">
+                  <h2 class="text-[19px] font-semibold text-primary">Atelier Order Stream &amp; Bespoke Commissions</h2>
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-surface-highest text-primary">1,248 Records</span>
+                </div>
+                <p class="text-[13px] text-tertiary mt-0.5">Active commissions, bespoke appointments, and global flagship consignments.</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="switchTab('orders')" class="px-3 py-1.5 rounded-lg border border-border-subtle text-[12px] font-semibold text-primary hover:bg-surface-low transition-colors">
+                  Open Complete Matrix →
+                </button>
+              </div>
+            </div>
+
+            <!-- Table Component -->
+            <div class="w-full overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface-low text-tertiary text-[11px] font-bold uppercase tracking-wider border-b border-border-subtle">
+                    <th class="py-3.5 px-6">Order ID</th>
+                    <th class="py-3.5 px-6">Client &amp; Patron Tier</th>
+                    <th class="py-3.5 px-6">Pieces / Composition</th>
+                    <th class="py-3.5 px-6">Destination</th>
+                    <th class="py-3.5 px-6">Net Total</th>
+                    <th class="py-3.5 px-6">Status</th>
+                    <th class="py-3.5 px-6 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle text-[13.5px] text-primary">
+                  
+                  <tr class="hover:bg-surface-low/70 transition-colors group cursor-pointer" onclick="openOrderDrawer('VEL-8942')">
+                    <td class="py-4 px-6 whitespace-nowrap font-bold text-primary">#VEL-8942</td>
+                    <td class="py-4 px-6 whitespace-nowrap">
+                      <div class="font-medium text-primary">Elena Rostova</div>
+                      <span class="inline-flex items-center text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-gold-light text-gold border border-gold-border mt-0.5">Platinum Patron</span>
+                    </td>
+                    <td class="py-4 px-6">
+                      <div class="font-medium text-primary line-clamp-1">Structured Double-Faced Wool Coat</div>
+                      <div class="text-[12px] text-tertiary">Ivory • Tailored Size 38</div>
+                    </td>
+                    <td class="py-4 px-6 whitespace-nowrap text-secondary text-[13px]">London, Mayfair (UK)</td>
+                    <td class="py-4 px-6 whitespace-nowrap font-bold text-primary">$1,240.00</td>
+                    <td class="py-4 px-6 whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gold-light text-gold font-semibold text-[11px] uppercase tracking-wider border border-gold-border">
+                        <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>Bespoke Fitting
+                      </span>
+                    </td>
+                    <td class="py-4 px-6 whitespace-nowrap text-right" onclick="event.stopPropagation()">
+                      <button onclick="openOrderDrawer('VEL-8942')" class="px-2.5 py-1 rounded text-[12px] font-semibold text-primary hover:bg-surface-highest transition-colors">
+                        Dossier
+                      </button>
+                    </td>
+                  </tr>
+
+                  <tr class="hover:bg-surface-low/70 transition-colors group cursor-pointer" onclick="openOrderDrawer('VEL-8941')">
+                    <td class="py-4 px-6 whitespace-nowrap font-bold text-primary">#VEL-8941</td>
+                    <td class="py-4 px-6 whitespace-nowrap">
+                      <div class="font-medium text-primary">Marcus Sterling</div>
+                      <span class="inline-flex items-center text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-surface-highest text-secondary-dark mt-0.5">Bespoke Member</span>
+                    </td>
+                    <td class="py-4 px-6">
+                      <div class="font-medium text-primary line-clamp-1">Bespoke Charcoal Serge Blazer</div>
+                      <div class="text-[12px] text-tertiary">Charcoal • Customized Monogram</div>
+                    </td>
+                    <td class="py-4 px-6 whitespace-nowrap text-secondary text-[13px]">New York, Upper East (USA)</td>
+                    <td class="py-4 px-6 whitespace-nowrap font-bold text-primary">$2,180.00</td>
+                    <td class="py-4 px-6 whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-highest text-primary font-semibold text-[11px] uppercase tracking-wider">
+                        <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>In Production
+                      </span>
+                    </td>
+                    <td class="py-4 px-6 whitespace-nowrap text-right" onclick="event.stopPropagation()">
+                      <button onclick="openOrderDrawer('VEL-8941')" class="px-2.5 py-1 rounded text-[12px] font-semibold text-primary hover:bg-surface-highest transition-colors">
+                        Dossier
+                      </button>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+
+          <!-- INVENTORY & PRIVATE SALON NOTES -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            
+            <div class="bg-white p-6 rounded-xl border border-border-subtle shadow-sm flex flex-col justify-between gap-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-accent-crimson"></span>
+                    <h3 class="text-[17px] font-semibold text-primary">Low Stock &amp; Runway Velocity</h3>
+                  </div>
+                  <p class="text-[13px] text-tertiary mt-0.5">Critical SKU reorder recommendations based on atelier burn rate.</p>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-accent-crimson-bg text-accent-crimson border border-accent-crimson/20">Urgent (3)</span>
+              </div>
+
+              <div class="divide-y divide-border-subtle">
+                <div class="py-3 flex items-center justify-between gap-4">
+                  <div>
+                    <div class="text-[14px] font-semibold text-primary">Cashmere Double-Breasted Overcoat</div>
+                    <div class="text-[12px] font-medium text-accent-crimson">Only 4 units remaining • High velocity burn</div>
+                  </div>
+                  <button onclick="triggerToast('Stock transfer initiated from Milan to Paris flagship');" class="px-3 py-1.5 rounded-lg border border-border-subtle hover:bg-surface-low text-primary text-[12px] font-semibold transition-all">
+                    Transfer Stock
+                  </button>
+                </div>
+                <div class="py-3 flex items-center justify-between gap-4">
+                  <div>
+                    <div class="text-[14px] font-semibold text-primary">Artisanal Silk Evening Dress</div>
+                    <div class="text-[12px] text-secondary">2 units remaining • Fabric raw reserve depleted</div>
+                  </div>
+                  <button onclick="triggerToast('Reorder PO sent to Lyon Silk Mills');" class="px-3 py-1.5 rounded-lg border border-border-subtle hover:bg-surface-low text-primary text-[12px] font-semibold transition-all">
+                    Reorder Fabric
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-border-subtle flex items-center justify-between text-[12px]">
+                <span class="text-tertiary">Automated replenishment algorithm active</span>
+                <button onclick="switchTab('inventory')" class="font-bold text-primary hover:underline">
+                  Manage Suppliers &amp; Mills →
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl border border-border-subtle shadow-sm flex flex-col justify-between gap-6">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-[17px] font-semibold text-primary">Concierge &amp; Private Salon Notes</h3>
+                  <p class="text-[13px] text-tertiary mt-0.5">Special requests recorded by atelier directors and VIP client hosts.</p>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div class="p-3.5 rounded-lg bg-surface-low border border-border-subtle flex gap-3 items-start">
+                  <span class="material-symbols-outlined text-[19px] text-gold mt-0.5">diamond</span>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[13px] font-semibold text-primary">Salon Milan • Host Matteo</span>
+                      <span class="text-[11px] text-tertiary">25m ago</span>
+                    </div>
+                    <p class="text-[12.5px] text-secondary mt-1">
+                      VIP client Lady A. confirmed private fitting for Fall Gala collection in Milan Flagship suite next Thursday. Champagne Dom Pérignon requested.
+                    </p>
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-lg bg-surface-low border border-border-subtle flex gap-3 items-start">
+                  <span class="material-symbols-outlined text-[19px] text-primary mt-0.5">draw</span>
+                  <div class="flex-1">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[13px] font-semibold text-primary">Bespoke Workshop • Tailor Jean</span>
+                      <span class="text-[11px] text-tertiary">1h ago</span>
+                    </div>
+                    <p class="text-[12.5px] text-secondary mt-1">
+                      Custom monogramming confirmed for Order #VEL-8910. 18k Gold filament thread emboss requested on inner silk breast lining.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-border-subtle flex items-center justify-between text-[12px]">
+                <span class="text-tertiary">3 active concierge salon tickets</span>
+                <button onclick="switchTab('vip')" class="font-bold text-primary hover:underline">
+                  Open Salon Messenger →
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- VIEW 2: ORDERS MANAGEMENT TAB -->
+        <section id="view-orders" class="space-y-6 hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="font-serif text-[28px] font-medium text-primary">Orders &amp; Bespoke Management</h1>
+              <p class="text-[14px] text-secondary mt-0.5">Inspect client commissions, manage tailor assignments, and release waybills.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="exportDossier()" class="px-3.5 py-2 rounded-lg border border-border-subtle hover:bg-white text-[13px] font-semibold text-primary flex items-center gap-1.5 bg-surface-low">
+                <span class="material-symbols-outlined text-[17px]">download</span> Export Orders (.csv)
+              </button>
+              <button onclick="openOrderDrawer('VEL-8942')" class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm">
+                <span class="material-symbols-outlined text-[17px]">add</span> + New Order Intake
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-border-subtle shadow-sm overflow-hidden">
+            <div class="p-4 bg-surface-low border-b border-border-subtle flex items-center justify-between">
+              <div class="text-[13px] font-semibold text-primary">Active Atelier Queue (Showing 4 of 1,248)</div>
+              <button onclick="triggerToast('Filters reset to default');" class="text-[12px] text-secondary hover:underline">Reset filters</button>
+            </div>
+            <div class="w-full overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-surface text-tertiary text-[11px] font-bold uppercase tracking-wider border-b border-border-subtle">
+                    <th class="py-3 px-4">Order ID</th>
+                    <th class="py-3 px-4">Client</th>
+                    <th class="py-3 px-4">Piece / Specification</th>
+                    <th class="py-3 px-4">Location</th>
+                    <th class="py-3 px-4">Payment</th>
+                    <th class="py-3 px-4">Fulfillment</th>
+                    <th class="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle text-[13.5px]">
+                  <tr class="hover:bg-surface-low cursor-pointer" onclick="openOrderDrawer('VEL-8942')">
+                    <td class="py-3.5 px-4 font-bold text-primary">#VEL-8942</td>
+                    <td class="py-3.5 px-4 font-medium">Elena Rostova <span class="text-[11px] text-gold block font-normal">Platinum Patron</span></td>
+                    <td class="py-3.5 px-4 text-secondary">Structured Double-Faced Wool Coat (Ivory)</td>
+                    <td class="py-3.5 px-4 text-secondary">London (Mayfair)</td>
+                    <td class="py-3.5 px-4"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-accent-green-bg text-accent-green">Paid - Wire</span></td>
+                    <td class="py-3.5 px-4"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-gold-light text-gold border border-gold-border">Bespoke Fitting</span></td>
+                    <td class="py-3.5 px-4 text-right" onclick="event.stopPropagation()">
+                      <button onclick="openOrderDrawer('VEL-8942')" class="text-[12px] font-bold text-primary underline">Inspect</button>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-low cursor-pointer" onclick="openOrderDrawer('VEL-8941')">
+                    <td class="py-3.5 px-4 font-bold text-primary">#VEL-8941</td>
+                    <td class="py-3.5 px-4 font-medium">Marcus Sterling <span class="text-[11px] text-secondary-dark block font-normal">Bespoke Member</span></td>
+                    <td class="py-3.5 px-4 text-secondary">Bespoke Charcoal Serge Blazer</td>
+                    <td class="py-3.5 px-4 text-secondary">New York (UES)</td>
+                    <td class="py-3.5 px-4"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-accent-green-bg text-accent-green">Paid - Amex Centurion</span></td>
+                    <td class="py-3.5 px-4"><span class="text-[11px] font-bold px-2 py-0.5 rounded bg-surface-highest text-primary">In Tailoring</span></td>
+                    <td class="py-3.5 px-4 text-right" onclick="event.stopPropagation()">
+                      <button onclick="openOrderDrawer('VEL-8941')" class="text-[12px] font-bold text-primary underline">Inspect</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: INVENTORY TAB -->
+        <section id="view-inventory" class="space-y-6 hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="font-serif text-[28px] font-medium text-primary">Inventory &amp; Fabric Bolt Reserves</h1>
+              <p class="text-[14px] text-secondary mt-0.5">Monitor high-velocity luxury textiles, silk reserves, and flagship replenishment.</p>
+            </div>
+            <button onclick="triggerToast('Stock Reorder initiated for Biella Mills');" class="px-4 py-2 rounded-lg bg-primary text-white text-[13px] font-semibold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[17px]">add_shopping_cart</span> Reorder Mill Reserves
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-xl border border-border-subtle">
+              <div class="text-[12px] font-semibold uppercase text-tertiary">Total Atelier Garments</div>
+              <div class="text-[26px] font-semibold text-primary mt-1">4,892 Units</div>
+              <div class="text-[12px] text-accent-green mt-1">Across 4 Global Flagships</div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-border-subtle">
+              <div class="text-[12px] font-semibold uppercase text-tertiary">Raw Fabric Bolts</div>
+              <div class="text-[26px] font-semibold text-primary mt-1">148 Rolls</div>
+              <div class="text-[12px] text-tertiary mt-1">Cashmere, Silk Organza, Serge</div>
+            </div>
+            <div class="bg-white p-5 rounded-xl border border-accent-crimson/30">
+              <div class="text-[12px] font-semibold uppercase text-accent-crimson">Low Stock Threshold</div>
+              <div class="text-[26px] font-semibold text-accent-crimson mt-1">3 Critical Alerts</div>
+              <div class="text-[12px] text-secondary mt-1">Automated PO ready to dispatch</div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-border-subtle shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-border-subtle bg-surface-low flex justify-between items-center">
+              <span class="text-[14px] font-semibold text-primary">Raw Material &amp; Garment Reserves</span>
+              <button onclick="triggerToast('Exporting inventory XML dossier');" class="text-[12px] font-semibold text-secondary hover:underline">Download Stock Report</button>
+            </div>
+            <table class="w-full text-left border-collapse text-[13.5px]">
+              <thead class="bg-surface text-tertiary text-[11px] font-bold uppercase tracking-wider">
+                <tr>
+                  <th class="py-3 px-6">SKU Code</th>
+                  <th class="py-3 px-6">Item Name</th>
+                  <th class="py-3 px-6">Category</th>
+                  <th class="py-3 px-6">In Stock</th>
+                  <th class="py-3 px-6 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border-subtle">
+                <tr>
+                  <td class="py-3.5 px-6 font-mono text-[12px] font-bold">FAB-CSH-091</td>
+                  <td class="py-3.5 px-6 font-medium">Biella 100% Cashmere Bolt (Warm Ivory)</td>
+                  <td class="py-3.5 px-6 text-secondary">Raw Textiles</td>
+                  <td class="py-3.5 px-6 font-bold text-accent-crimson">4 units left</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <button onclick="triggerToast('Reorder PO sent for 20 Cashmere Bolts');" class="text-[12px] font-bold text-primary underline">Order Bolt</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-3.5 px-6 font-mono text-[12px] font-bold">SKU-W-COAT-01</td>
+                  <td class="py-3.5 px-6 font-medium">Double-Faced Wool Coat (Ivory)</td>
+                  <td class="py-3.5 px-6 text-secondary">Outerwear</td>
+                  <td class="py-3.5 px-6 font-bold text-primary">18 units</td>
+                  <td class="py-3.5 px-6 text-right">
+                    <button onclick="triggerToast('Stock transfer window loaded');" class="text-[12px] font-bold text-primary underline">Transfer</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 4: VIP CLIENTELE TAB -->
+        <section id="view-vip" class="space-y-6 hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="font-serif text-[28px] font-medium text-primary">VIP Clientele &amp; Private Salons</h1>
+              <p class="text-[14px] text-secondary mt-0.5">Curated client dossiers, private salon appointments, and high-value patron LTV.</p>
+            </div>
+            <button onclick="triggerToast('Private salon reservation created');" class="px-4 py-2 rounded-lg bg-primary text-white text-[13px] font-semibold flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-[17px]">calendar_today</span> Book Salon Appointment
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white p-5 rounded-xl border border-border-subtle">
+              <div class="flex items-center justify-between">
+                <span class="font-serif text-[18px] font-medium text-primary">Elena Rostova</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-gold-light text-gold border border-gold-border">PLATINUM</span>
+              </div>
+              <div class="text-[13px] text-secondary mt-2">Lifetime Spend: <span class="font-bold text-primary">$48,200</span></div>
+              <div class="text-[12px] text-tertiary mt-0.5">Primary Atelier: London Mayfair</div>
+              <div class="mt-4 pt-3 border-t border-border-subtle flex justify-between items-center text-[12px]">
+                <span class="text-tertiary">Next fitting: Thursday</span>
+                <button onclick="openOrderDrawer('VEL-8942')" class="font-bold text-primary underline">Open Dossier →</button>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl border border-border-subtle">
+              <div class="flex items-center justify-between">
+                <span class="font-serif text-[18px] font-medium text-primary">Marcus Sterling</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-surface-highest text-primary">BESPOKE</span>
+              </div>
+              <div class="text-[13px] text-secondary mt-2">Lifetime Spend: <span class="font-bold text-primary">$34,800</span></div>
+              <div class="text-[12px] text-tertiary mt-0.5">Primary Atelier: New York (Madison)</div>
+              <div class="mt-4 pt-3 border-t border-border-subtle flex justify-between items-center text-[12px]">
+                <span class="text-tertiary">Fittings in progress</span>
+                <button onclick="openOrderDrawer('VEL-8941')" class="font-bold text-primary underline">Open Dossier →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS TAB -->
+        <section id="view-settings" class="space-y-6">
+          <div>
+            <h1 class="font-serif text-[28px] font-medium text-primary">Atelier Governance &amp; Settings</h1>
+            <p class="text-[14px] text-secondary mt-0.5">Configure maison security, courier SLA thresholds, and tax compliance.</p>
+          </div>
+
+          <div class="bg-white p-6 rounded-xl border border-border-subtle shadow-sm max-w-3xl space-y-6">
+            <div>
+              <h3 class="text-[16px] font-semibold text-primary">Store Identification &amp; Flagships</h3>
+              <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="text-[12px] font-medium text-secondary">Maison Legal Entity</label>
+                  <input type="text" value="VELORA Haute Horlogerie &amp; Atelier SAS" class="mt-1 w-full text-[13px] border border-border-subtle rounded-lg px-3 py-2 bg-surface-low">
+                </div>
+                <div>
+                  <label class="text-[12px] font-medium text-secondary">Atelier Director</label>
+                  <input type="text" value="Eleanor Vance" class="mt-1 w-full text-[13px] border border-border-subtle rounded-lg px-3 py-2 bg-surface-low">
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-border-subtle flex justify-end gap-3">
+              <button onclick="triggerToast('Maison Governance Settings Saved');" class="px-5 py-2 rounded-lg bg-primary text-white text-[13px] font-semibold">Save Configuration</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- ORDER DRAWER -->
+  <div id="order-drawer-backdrop" class="fixed inset-0 bg-primary/40 backdrop-blur-xs z-50 hidden transition-opacity" onclick="closeOrderDrawer()"></div>
+  <aside id="order-drawer" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col justify-between overflow-hidden">
+    <div class="p-6 border-b border-border-subtle flex items-center justify-between bg-surface-low">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-serif text-[22px] font-medium text-primary" id="drawer-order-id">#VEL-8942</span>
+          <span id="drawer-status-pill" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold-light text-gold border border-gold-border uppercase tracking-wider">
+            Bespoke Fitting
+          </span>
+        </div>
+        <p class="text-[13px] text-tertiary mt-0.5">Commission created today at 14:22 CET • Via London Salon</p>
+      </div>
+      <button onclick="closeOrderDrawer()" class="p-2 text-secondary hover:text-primary rounded-lg hover:bg-surface-highest transition-colors">
+        <span class="material-symbols-outlined text-[22px]">close</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+      <div class="p-4 rounded-xl bg-surface-low border border-border-subtle flex items-start justify-between">
+        <div class="flex gap-3">
+          <div class="w-12 h-12 rounded-full bg-primary text-white font-serif text-[18px] flex items-center justify-center shrink-0 shadow-sm">
+            ER
+          </div>
+          <div>
+            <div class="font-semibold text-[15px] text-primary">Elena Rostova</div>
+            <div class="text-[12px] text-gold font-medium mt-0.5">Platinum Patron • Tier I VIP</div>
+            <div class="text-[12px] text-secondary mt-1">elena.rostova@mayfair-consortium.uk</div>
+          </div>
+        </div>
+        <button onclick="triggerToast('Calling Mayfair Host Concierge');" class="text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-border-subtle text-primary hover:bg-surface-highest">
+          Call Host
+        </button>
+      </div>
+
+      <div>
+        <h4 class="text-[12px] font-bold text-tertiary uppercase tracking-wider mb-2">Garment &amp; Textile Details</h4>
+        <div class="border border-border-subtle rounded-xl p-4 flex gap-4">
+          <div class="flex-1">
+            <div class="font-semibold text-[15px] text-primary">Structured Double-Faced Wool Coat</div>
+            <div class="text-[13px] text-secondary mt-0.5">Color: Warm Ivory • Cut: Tailored Size 38 (EUR)</div>
+            <div class="text-[12px] text-tertiary mt-2">Fabric Bolt: Biella 100% Cashmere-Wool Blend #CSH-091</div>
+            <div class="mt-2 text-[14px] font-bold text-primary">$1,240.00</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-border-subtle bg-surface-low flex items-center justify-between gap-3">
+      <button onclick="triggerToast('Invoice &amp; Dossier PDF downloaded');" class="flex-1 px-4 py-2.5 rounded-lg border border-border-subtle bg-white hover:bg-surface-highest text-[13px] font-semibold text-primary flex items-center justify-center gap-1.5 transition-colors">
+        <span class="material-symbols-outlined text-[17px]">receipt</span> Print Invoice
+      </button>
+      <button onclick="triggerToast('Status updated to In Production'); closeOrderDrawer();" class="flex-1 px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+        <span class="material-symbols-outlined text-[17px]">verified</span> Update Status
+      </button>
+    </div>
+  </aside>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    function switchTab(tabId) {
+      ['overview', 'orders', 'inventory', 'vip', 'settings'].forEach(id => {
+        const el = document.getElementById('view-' + id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const target = document.getElementById('view-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.getAttribute('data-tab') === tabId) {
+          btn.classList.add('border-b-2', 'border-primary', 'text-primary');
+          btn.classList.remove('text-secondary');
+        } else {
+          btn.classList.remove('border-b-2', 'border-primary', 'text-primary');
+          btn.classList.add('text-secondary');
+        }
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.getAttribute('data-nav') === tabId) {
+          btn.classList.add('bg-primary', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-secondary');
+        } else {
+          btn.classList.remove('bg-primary', 'text-white', 'shadow-sm');
+          btn.classList.add('text-secondary');
+        }
+      });
+    }
+
+    function scrollIntoGraph() {
+      const graph = document.getElementById('analytics-section');
+      if (graph) graph.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    let sidebarCollapsed = false;
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('main-sidebar');
+      const toggleBtn = document.getElementById('sidebar-toggle-btn');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const sectionTitles = document.querySelectorAll('.sidebar-section-title');
+      const brand = document.getElementById('brand-expanded');
+
+      sidebarCollapsed = !sidebarCollapsed;
+
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('w-72');
+        sidebar.classList.add('w-20');
+        labels.forEach(l => l.classList.add('hidden'));
+        sectionTitles.forEach(t => t.classList.add('hidden'));
+        brand.querySelector('div:last-child').classList.add('hidden');
+        toggleBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">last_page</span>';
+      } else {
+        sidebar.classList.remove('w-20');
+        sidebar.classList.add('w-72');
+        labels.forEach(l => l.classList.remove('hidden'));
+        sectionTitles.forEach(t => t.classList.remove('hidden'));
+        brand.querySelector('div:last-child').classList.remove('hidden');
+        toggleBtn.innerHTML = '<span class="material-symbols-outlined text-[20px]">first_page</span>';
+      }
+    }
+
+    function openCmdPalette() {
+      const modal = document.getElementById('cmd-palette-backdrop');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('cmd-input').focus(), 50);
+    }
+    function closeCmdPalette() {
+      const modal = document.getElementById('cmd-palette-backdrop');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        openCmdPalette();
+      }
+      if (e.key === 'Escape') {
+        closeCmdPalette();
+        closeOrderDrawer();
+        const popover = document.getElementById('notifications-popover');
+        if (popover) popover.classList.add('hidden');
+      }
+    });
+
+    function toggleQuickActionMenu() {
+      const dd = document.getElementById('quick-action-dropdown');
+      dd.classList.toggle('hidden');
+    }
+
+    function toggleNotifications() {
+      const pop = document.getElementById('notifications-popover');
+      pop.classList.toggle('hidden');
+    }
+
+    function setActivePeriod(btn, period) {
+      document.querySelectorAll('.period-btn').forEach(b => {
+        b.classList.remove('bg-white', 'text-primary', 'shadow-xs');
+        b.classList.add('text-secondary');
+      });
+      btn.classList.add('bg-white', 'text-primary', 'shadow-xs');
+      btn.classList.remove('text-secondary');
+
+      const gmv = document.getElementById('kpi-gmv');
+      const net = document.getElementById('kpi-net');
+      const orders = document.getElementById('kpi-orders');
+
+      if (period === '30d') {
+        gmv.textContent = '$428,950';
+        net.textContent = '$342,160';
+        orders.textContent = '1,248 Orders';
+      } else if (period === 'quarter') {
+        gmv.textContent = '$1,290,400';
+        net.textContent = '$1,025,800';
+        orders.textContent = '3,780 Orders';
+      } else if (period === 'ytd') {
+        gmv.textContent = '$2,140,500';
+        net.textContent = '$1,712,000';
+        orders.textContent = '6,410 Orders';
+      }
+      triggerToast('Analytics updated for period: ' + period);
+    }
+
+    function updateDateFilter(val) {
+      triggerToast('Date filter set to: ' + val);
+    }
+
+    function exportDossier() {
+      triggerToast('Exporting Dossier (.csv) — Downloading report...');
+    }
+
+    function openOrderDrawer(orderId) {
+      const drawer = document.getElementById('order-drawer');
+      const backdrop = document.getElementById('order-drawer-backdrop');
+      document.getElementById('drawer-order-id').textContent = '#' + orderId;
+      backdrop.classList.remove('hidden');
+      drawer.classList.remove('translate-x-full');
+    }
+
+    function closeOrderDrawer() {
+      const drawer = document.getElementById('order-drawer');
+      const backdrop = document.getElementById('order-drawer-backdrop');
+      drawer.classList.add('translate-x-full');
+      backdrop.classList.add('hidden');
+    }
+
+    function triggerToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'bg-primary text-white text-[13px] px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 border border-white/10 animate-in slide-in-from-top-2 duration-200 pointer-events-auto';
+      toast.innerHTML = '<span class="material-symbols-outlined text-[17px] text-gold">info</span><span>' + message + '</span>';
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'transition-opacity', 'duration-300');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+  </script>
+
+
+
+
+
+
+</body></html>

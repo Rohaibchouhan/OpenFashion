@@ -1,0 +1,320 @@
+openapi: 3.0.3
+info:
+  title: VELORA Fashion E-Commerce REST API
+  description: High-performance, secure backend API for VELORA luxury fashion e-commerce platform.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api
+    description: Local Development Server
+
+paths:
+  # ---------------- AUTHENTICATION ----------------
+  /auth/register:
+    post:
+      summary: Register a new customer
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password]
+              properties:
+                name: { type: string, example: "Elena Vance" }
+                email: { type: string, format: email, example: "elena.vance@example.com" }
+                password: { type: string, minLength: 8, example: "password123" }
+                phone: { type: string, example: "+1 (555) 234-5678" }
+                session_token: { type: string }
+      responses:
+        201:
+          description: Customer created successfully with token.
+
+  /auth/login:
+    post:
+      summary: Login customer or staff
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: "admin@velora.com" }
+                password: { type: string, example: "password123" }
+                session_token: { type: string }
+      responses:
+        200:
+          description: Login successful with Sanctum bearer token.
+
+  /auth/me:
+    get:
+      summary: Get authenticated profile, addresses, and membership
+      tags: [Authentication]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Profile details.
+
+  # ---------------- CATALOG & PRODUCTS ----------------
+  /categories:
+    get:
+      summary: List all categories and subcategories with product counts
+      tags: [Catalog]
+      responses:
+        200:
+          description: Category collection.
+
+  /products:
+    get:
+      summary: Filterable, searchable, and paginated product catalog
+      tags: [Catalog]
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: subcategory
+          in: query
+          schema: { type: string }
+        - name: gender
+          in: query
+          schema: { type: string, enum: [men, women, unisex] }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: sort
+          in: query
+          schema: { type: string, enum: [newest, price-asc, price-desc, rating, bestselling] }
+        - name: min_price
+          in: query
+          schema: { type: number }
+        - name: max_price
+          in: query
+          schema: { type: number }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: per_page
+          in: query
+          schema: { type: integer, default: 24 }
+      responses:
+        200:
+          description: Paginated product list.
+
+  /products/{idOrSlug}:
+    get:
+      summary: Retrieve product detail with all variants, images, and reviews
+      tags: [Catalog]
+      parameters:
+        - name: idOrSlug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Product detail with variant matrix.
+
+  # ---------------- SHOPPING CART ----------------
+  /cart:
+    get:
+      summary: Get cart with server-side recalculated totals
+      tags: [Shopping Cart]
+      parameters:
+        - name: X-Session-Token
+          in: header
+          schema: { type: string }
+        - name: shipping_method
+          in: query
+          schema: { type: string, enum: [standard, express] }
+      responses:
+        200:
+          description: Cart items and recalculated financial totals.
+
+  /cart/items:
+    post:
+      summary: Add product variant to cart
+      tags: [Shopping Cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: { type: string, example: "prod-01" }
+                color: { type: string, example: "Camel" }
+                size: { type: string, example: "48 / M" }
+                quantity: { type: integer, minimum: 1, default: 1 }
+      responses:
+        200:
+          description: Item added.
+
+  /cart/promo:
+    post:
+      summary: Apply promotional discount code
+      tags: [Shopping Cart]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, example: "VELORA15" }
+      responses:
+        200:
+          description: Promo code applied.
+
+  # ---------------- CHECKOUT & ORDERS ----------------
+  /checkout/shipping-methods:
+    get:
+      summary: List available shipping carriers and rates
+      tags: [Checkout]
+      responses:
+        200:
+          description: Shipping methods.
+
+  /checkout/process:
+    post:
+      summary: Process checkout order with atomic variant stock deduction
+      tags: [Checkout]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, street, city, postalCode, country, shippingMethod, paymentMethod]
+              properties:
+                fullName: { type: string, example: "Elena Vance" }
+                email: { type: string, format: email, example: "elena.vance@example.com" }
+                phone: { type: string }
+                street: { type: string, example: "742 Evergreen Terrace, Apt 4B" }
+                city: { type: string, example: "New York" }
+                state: { type: string, example: "NY" }
+                postalCode: { type: string, example: "10001" }
+                country: { type: string, example: "United States" }
+                shippingMethod: { type: string, enum: [standard, express] }
+                paymentMethod: { type: string, enum: [card, cod, apple_pay] }
+                customerNotes: { type: string }
+                promoCode: { type: string }
+      responses:
+        201:
+          description: Order placed successfully.
+
+  /orders/track:
+    post:
+      summary: Public order tracking lookup
+      tags: [Orders]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                orderId: { type: string, example: "VEL-8942" }
+                trackingNumber: { type: string }
+                email: { type: string }
+      responses:
+        200:
+          description: Tracking milestones and shipping status.
+
+  # ---------------- ADMIN PORTAL ----------------
+  /admin/overview:
+    get:
+      summary: Admin dashboard operational KPIs and recent orders
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      responses:
+        200:
+          description: Operational statistics.
+
+  /admin/products:
+    get:
+      summary: Admin product catalog with inventory totals
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+    post:
+      summary: Create new product with variants and images
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+
+  /admin/inventory:
+    get:
+      summary: Variant-level inventory stock and alerts
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+
+  /admin/inventory/{variantId}/adjust:
+    post:
+      summary: Adjust variant stock with audit reason
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: variantId
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stock]
+              properties:
+                stock: { type: integer, minimum: 0 }
+                notes: { type: string }
+
+  /admin/orders:
+    get:
+      summary: Admin orders list with status filtering
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+
+  /admin/orders/{id}/status:
+    put:
+      summary: Update order status and append timeline
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+
+  /admin/returns:
+    get:
+      summary: Returns and exchanges table
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+
+  /admin/returns/{id}/status:
+    put:
+      summary: Update return status and optionally restock garment
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+
+  /admin/users:
+    get:
+      summary: Staff and administrator user management
+      tags: [Admin]
+      security:
+        - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum

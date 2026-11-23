@@ -1,0 +1,558 @@
+[
+  {
+    "id": "RET-1092",
+    "orderId": "VEL-8924",
+    "customerName": "Countess Diane de Montesquiou",
+    "productName": "Structured Double-Faced Wool Coat",
+    "refundAmount": "$1,240.00",
+    "refundAmountRaw": 1240,
+    "status": "Pending Review",
+    "date": "2026-11-15",
+    "customer": {
+      "id": "CUST-089",
+      "name": "Countess Diane de Montesquiou",
+      "email": "diane@chateau-montesquiou.fr",
+      "phone": "+33 1 42 68 55 12",
+      "type": "VIP Patron (Tier I Platinum)",
+      "billingAddress": {
+        "street": "14 Boulevard Saint-Germain, Apt 5",
+        "city": "Paris",
+        "postalCode": "75005",
+        "country": "France"
+      },
+      "shippingAddress": {
+        "street": "Château de Montesquiou, Route des Vignes",
+        "city": "Bordeaux",
+        "postalCode": "33000",
+        "country": "France"
+      }
+    },
+    "product": {
+      "name": "Structured Double-Faced Wool Coat",
+      "sku": "VEL-COAT-091",
+      "category": "Outerwear & Tailored Coats",
+      "size": "38 (FR)",
+      "color": "Warm Ivory",
+      "quantity": 1,
+      "originalPrice": 1450,
+      "discount": 210,
+      "finalPrice": 1240,
+      "image": "https://images.unsplash.com/photo-1539533018447-63fcce667883?q=80&w=800&auto=format&fit=crop"
+    },
+    "returnInfo": {
+      "reason": "Size Exchange (Requested Size 36 instead of 38)",
+      "customerExplanation": "The coat is magnificent in craft, fabric drape, and finishing. However, it runs slightly generous across the shoulders for my evening gala wear. I would like to exchange for Size 36 (FR) in the identical Warm Ivory colorway.",
+      "requestedAction": "Exchange",
+      "requestedDate": "2026-11-15",
+      "returnMethod": "Maison White-Glove Chauffeur Pickup",
+      "shippingInfo": {
+        "carrier": "Maison White-Glove Courier",
+        "trackingNumber": "VEL-RET-PAR-8912",
+        "service": "Personal Diplomatic Chauffeur",
+        "status": "Delivered to Paris Atelier Workshop"
+      },
+      "customerNotes": "Please preserve the original monogrammed cedar storage case and silk dust ribbon upon handover.",
+      "evidenceImages": [
+        "https://images.unsplash.com/photo-1539533018447-63fcce667883?q=80&w=800&auto=format&fit=crop"
+      ]
+    },
+    "financial": {
+      "originalOrderAmount": 1426,
+      "returnedProductAmount": 1240,
+      "shippingCost": 0,
+      "applicableDeductions": 0,
+      "refundAmount": 1240,
+      "refundMethod": "Bespoke Size Exchange Credit (Fallback: Amex Centurion)",
+      "transactionReference": "TXN-DEMO-994821 (Demo Simulation)",
+      "processingStatus": "Awaiting Concierge Approval & Exchange Allocation"
+    },
+    "inspection": {
+      "status": "Pending Inspection",
+      "productCondition": "Pristine & Unworn",
+      "tagsAndPackaging": "Original atelier tamper-proof seal and tags intact",
+      "signsOfWear": "None observed",
+      "notes": "Item received at Paris Maison Salon. Verified by concierge assistant. Awaiting master tailor final inspection.",
+      "inspectorName": "Camille Dubois (Boutique Director - Paris)",
+      "inspectionDate": "2026-11-16"
+    },
+    "timeline": [
+      {
+        "id": "tl-1",
+        "title": "Return Requested",
+        "description": "Countess Diane submitted size exchange request via Paris Maison Concierge.",
+        "date": "Nov 15, 2026 14:30 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-2",
+        "title": "Chauffeur Courier Handover",
+        "description": "Garment collected via white-glove chauffeur at Boulevard Saint-Germain residence.",
+        "date": "Nov 15, 17:15 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-3",
+        "title": "Item Received at Atelier",
+        "description": "Delivered to Paris Place Vendôme atelier workshop for intake logging.",
+        "date": "Nov 16, 09:30 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-4",
+        "title": "Master Tailor Inspection",
+        "description": "Awaiting inspection sign-off before size 36 exchange release.",
+        "date": "Pending",
+        "completed": false
+      },
+      {
+        "id": "tl-5",
+        "title": "Exchange Authorized & Dispatched",
+        "description": "Replacement Size 36 coat dispatched to client.",
+        "date": "Pending",
+        "completed": false
+      }
+    ]
+  },
+  {
+    "id": "RET-1091",
+    "orderId": "VEL-8919",
+    "customerName": "Robert Langdon",
+    "productName": "Handcrafted Calfskin Chelsea Boot",
+    "refundAmount": "$820.00",
+    "refundAmountRaw": 820,
+    "status": "Inspection Passed",
+    "date": "2026-11-13",
+    "customer": {
+      "id": "CUST-142",
+      "name": "Robert Langdon",
+      "email": "langdon@harvard-inst.edu",
+      "phone": "+1 617 555 0192",
+      "type": "Bespoke Salon Patron",
+      "billingAddress": {
+        "street": "12 Garden Street, Suite 4",
+        "city": "Cambridge",
+        "postalCode": "MA 02138",
+        "country": "United States"
+      },
+      "shippingAddress": {
+        "street": "12 Garden Street, Suite 4",
+        "city": "Cambridge",
+        "postalCode": "MA 02138",
+        "country": "United States"
+      }
+    },
+    "product": {
+      "name": "Handcrafted Calfskin Chelsea Boot",
+      "sku": "VEL-BOOT-042",
+      "category": "Artisanal Footwear",
+      "size": "43 (EU)",
+      "color": "Burnished Umber",
+      "quantity": 1,
+      "originalPrice": 950,
+      "discount": 130,
+      "finalPrice": 820,
+      "image": "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?q=80&w=800&auto=format&fit=crop"
+    },
+    "returnInfo": {
+      "reason": "Fit Preference (Width narrow at instep)",
+      "customerExplanation": "The Tuscan calfskin leather and burnishing are exceptional. However, the last is slightly narrow across my high instep. I would like to convert this purchase into Atelier Store Credit for a custom Last fitting appointment in New York.",
+      "requestedAction": "Store Credit",
+      "requestedDate": "2026-11-13",
+      "returnMethod": "DHL Express Air Waybill",
+      "shippingInfo": {
+        "carrier": "DHL Express Worldwide",
+        "trackingNumber": "DHL-RET-994102US",
+        "service": "Express Next-Day Air",
+        "status": "Delivered to Milan Workshop"
+      },
+      "customerNotes": "Original cedar shoe trees and dust sleeves are included.",
+      "evidenceImages": [
+        "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?q=80&w=800&auto=format&fit=crop"
+      ]
+    },
+    "financial": {
+      "originalOrderAmount": 892,
+      "returnedProductAmount": 820,
+      "shippingCost": 0,
+      "applicableDeductions": 0,
+      "refundAmount": 820,
+      "refundMethod": "Atelier Store Credit Privilege",
+      "transactionReference": "TXN-DEMO-410298 (Demo Simulation)",
+      "processingStatus": "Inspection Cleared — Ready for Credit Issuance"
+    },
+    "inspection": {
+      "status": "Inspection Passed",
+      "productCondition": "Pristine & Like New",
+      "tagsAndPackaging": "Complete original packaging, shoe trees, and certificate",
+      "signsOfWear": "Sole and leather pristine, zero creasing",
+      "notes": "Received at Milan salon workshop. Inspected by master cobbler Lorenzo Vanni: condition is flawless.",
+      "inspectorName": "Lorenzo Vanni (Master Cobbler - Milan)",
+      "inspectionDate": "2026-11-14"
+    },
+    "timeline": [
+      {
+        "id": "tl-1",
+        "title": "Return Requested",
+        "description": "Patron requested return for store credit.",
+        "date": "Nov 13, 2026 10:15 EST",
+        "completed": true
+      },
+      {
+        "id": "tl-2",
+        "title": "Dispatched via DHL Express",
+        "description": "Tracking #DHL-RET-994102US generated and picked up.",
+        "date": "Nov 13, 14:00 EST",
+        "completed": true
+      },
+      {
+        "id": "tl-3",
+        "title": "Product Received at Milan Atelier",
+        "description": "Delivered to Via Montenapoleone cutting and footwear studio.",
+        "date": "Nov 14, 08:30 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-4",
+        "title": "Master Inspection Passed",
+        "description": "Certified in pristine condition with all accessories intact.",
+        "date": "Nov 14, 11:45 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-5",
+        "title": "Store Credit Authorized",
+        "description": "Awaiting director authorization to issue $820.00 credit.",
+        "date": "Pending",
+        "completed": false
+      }
+    ]
+  },
+  {
+    "id": "RET-1090",
+    "orderId": "VEL-8911",
+    "customerName": "Genevieve Moreau",
+    "productName": "Mulberry Silk Bias Cut Slip Dress",
+    "refundAmount": "$780.00",
+    "refundAmountRaw": 780,
+    "status": "Approved & Refunded",
+    "date": "2026-11-10",
+    "customer": {
+      "id": "CUST-061",
+      "name": "Genevieve Moreau",
+      "email": "g.moreau@art-gallery.ch",
+      "phone": "+41 22 731 9900",
+      "type": "Gold Patron • Tier II VIP",
+      "billingAddress": {
+        "street": "Quai du Mont-Blanc 19",
+        "city": "Geneva",
+        "postalCode": "1201",
+        "country": "Switzerland"
+      },
+      "shippingAddress": {
+        "street": "Quai du Mont-Blanc 19",
+        "city": "Geneva",
+        "postalCode": "1201",
+        "country": "Switzerland"
+      }
+    },
+    "product": {
+      "name": "Grade 6A Mulberry Silk Bias Cut Slip Dress",
+      "sku": "VEL-SLK-102",
+      "category": "Silks & Eveningwear",
+      "size": "38 (FR)",
+      "color": "Midnight Teal",
+      "quantity": 1,
+      "originalPrice": 900,
+      "discount": 120,
+      "finalPrice": 780,
+      "image": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?q=80&w=800&auto=format&fit=crop"
+    },
+    "returnInfo": {
+      "reason": "Color Preference (Prefers Raw Champagne)",
+      "customerExplanation": "The quality of the Lake Como silk is unparalleled. However, under gallery lighting the Midnight Teal reads slightly darker than anticipated. I have reordered in Raw Champagne and request a full refund to my card.",
+      "requestedAction": "Refund",
+      "requestedDate": "2026-11-10",
+      "returnMethod": "FedEx Priority Air Waybill",
+      "shippingInfo": {
+        "carrier": "FedEx Priority Air",
+        "trackingNumber": "FX-RET-771920CH",
+        "service": "Priority Diplomatic Courier",
+        "status": "Delivered & Completed"
+      },
+      "customerNotes": "Original silk ribbon wrap and authenticity seal included.",
+      "evidenceImages": [
+        "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?q=80&w=800&auto=format&fit=crop"
+      ]
+    },
+    "financial": {
+      "originalOrderAmount": 936,
+      "returnedProductAmount": 780,
+      "shippingCost": 0,
+      "applicableDeductions": 0,
+      "refundAmount": 780,
+      "refundMethod": "American Express Centurion",
+      "transactionReference": "TXN-DEMO-883102 (Demo Simulation)",
+      "processingStatus": "Completed — $780.00 Refunded to Card"
+    },
+    "inspection": {
+      "status": "Inspection Passed",
+      "productCondition": "Flawless Unworn Silk",
+      "tagsAndPackaging": "Original labels and tags untampered",
+      "signsOfWear": "None",
+      "notes": "Silk fibers inspected under magnification. No pulls, stains, or creasing.",
+      "inspectorName": "Beatrice Moretti (Silk Specialist - Milan)",
+      "inspectionDate": "2026-11-11"
+    },
+    "timeline": [
+      {
+        "id": "tl-1",
+        "title": "Return Requested",
+        "description": "Refund requested for color preference.",
+        "date": "Nov 10, 2026 11:20 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-2",
+        "title": "Courier Handover",
+        "description": "Picked up by FedEx Express Geneva.",
+        "date": "Nov 10, 16:30 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-3",
+        "title": "Inspection Passed",
+        "description": "Certified pristine condition by Silk Specialist.",
+        "date": "Nov 11, 14:00 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-4",
+        "title": "Refund Authorized",
+        "description": "Refund of $780.00 approved by Eleanor Vance.",
+        "date": "Nov 11, 16:15 CET",
+        "completed": true
+      },
+      {
+        "id": "tl-5",
+        "title": "Refund Completed",
+        "description": "Settled to American Express Centurion reference #TXN-DEMO-883102.",
+        "date": "Nov 12, 09:00 CET",
+        "completed": true
+      }
+    ]
+  },
+  {
+    "id": "RET-1089",
+    "orderId": "VEL-8898",
+    "customerName": "Julian Croft",
+    "productName": "Pure Mongolian Cashmere Turtleneck",
+    "refundAmount": "$960.00",
+    "refundAmountRaw": 960,
+    "status": "Rejected",
+    "date": "2026-11-04",
+    "customer": {
+      "id": "CUST-204",
+      "name": "Julian Croft",
+      "email": "j.croft@croft-investments.co.uk",
+      "phone": "+44 20 7946 0411",
+      "type": "Regular Client",
+      "billingAddress": {
+        "street": "88 Canary Wharf Way, Level 32",
+        "city": "London",
+        "postalCode": "E14 5AB",
+        "country": "United Kingdom"
+      },
+      "shippingAddress": {
+        "street": "88 Canary Wharf Way, Level 32",
+        "city": "London",
+        "postalCode": "E14 5AB",
+        "country": "United Kingdom"
+      }
+    },
+    "product": {
+      "name": "Pure Mongolian Cashmere Turtleneck & Flared Pant",
+      "sku": "VEL-KNIT-704",
+      "category": "Pure Cashmere & Knitwear",
+      "size": "L",
+      "color": "Heather Oat",
+      "quantity": 1,
+      "originalPrice": 1100,
+      "discount": 140,
+      "finalPrice": 960,
+      "image": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=800&auto=format&fit=crop"
+    },
+    "returnInfo": {
+      "reason": "Item Altered Outside Maison",
+      "customerExplanation": "Client claimed garment did not drape correctly and submitted return. Inspection revealed sleeve cuffs were cut and re-hemmed by a non-authorized external tailor.",
+      "requestedAction": "Refund",
+      "requestedDate": "2026-11-04",
+      "returnMethod": "Royal Mail Special Delivery",
+      "shippingInfo": {
+        "carrier": "Royal Mail Luxury Tracked",
+        "trackingNumber": "RM-RET-440192UK",
+        "service": "Next Day 1PM Guaranteed",
+        "status": "Returned to Sender"
+      },
+      "customerNotes": "Client attempted to conceal alteration with pressing.",
+      "evidenceImages": [
+        "https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=800&auto=format&fit=crop"
+      ]
+    },
+    "financial": {
+      "originalOrderAmount": 1056,
+      "returnedProductAmount": 960,
+      "shippingCost": 0,
+      "applicableDeductions": 960,
+      "refundAmount": 0,
+      "refundMethod": "None (Return Rejected)",
+      "transactionReference": "TXN-REJ-004128 (Demo Simulation)",
+      "processingStatus": "Rejected — Policy Violation (Unauthorized Alteration)"
+    },
+    "inspection": {
+      "status": "Inspection Failed",
+      "productCondition": "Altered & Damaged",
+      "tagsAndPackaging": "Tags removed and loosely taped; seals broken",
+      "signsOfWear": "Non-original machine stitch along sleeve cuffs; thread tension warped",
+      "notes": "Inspection confirmed violation of Maison Bespoke Atelier Terms Clause 4.2. Return rejected and item repacked for courier return to client.",
+      "inspectorName": "Matteo Rossi (Master Tailor)",
+      "inspectionDate": "2026-11-05"
+    },
+    "timeline": [
+      {
+        "id": "tl-1",
+        "title": "Return Intake Received",
+        "description": "Customer lodged return request via online portal.",
+        "date": "Nov 04, 2026 09:15 GMT",
+        "completed": true
+      },
+      {
+        "id": "tl-2",
+        "title": "Garment Received at London Salon",
+        "description": "Package received at 14 New Bond Street atelier.",
+        "date": "Nov 05, 11:30 GMT",
+        "completed": true
+      },
+      {
+        "id": "tl-3",
+        "title": "Inspection Failed & Violation Noted",
+        "description": "Master Tailor confirmed third-party unauthorized alteration.",
+        "date": "Nov 05, 15:45 GMT",
+        "completed": true
+      },
+      {
+        "id": "tl-4",
+        "title": "Return Request Rejected",
+        "description": "Official notice and photographic dossier sent to client. Refund denied.",
+        "date": "Nov 06, 10:00 GMT",
+        "completed": true
+      },
+      {
+        "id": "tl-5",
+        "title": "Returned to Sender",
+        "description": "Repacked with inspection report and dispatched back to client address.",
+        "date": "Nov 07, 14:00 GMT",
+        "completed": true
+      }
+    ]
+  },
+  {
+    "id": "RET-1088",
+    "orderId": "VEL-8872",
+    "customerName": "Lord Julian Sterling",
+    "productName": "Milanese Silk-Wool Tuxedo",
+    "refundAmount": "$2,480.00",
+    "refundAmountRaw": 2480,
+    "status": "Inspection Passed",
+    "date": "2026-11-02",
+    "customer": {
+      "id": "CUST-002",
+      "name": "Lord Julian Sterling",
+      "email": "j.sterling@sterling-holdings.ch",
+      "phone": "+41 22 819 3300",
+      "type": "Private Salon • Tier II VIP",
+      "billingAddress": {
+        "street": "740 Park Avenue, Penthouse 12",
+        "city": "New York",
+        "postalCode": "NY 10021",
+        "country": "United States"
+      },
+      "shippingAddress": {
+        "street": "740 Park Avenue, Penthouse 12",
+        "city": "New York",
+        "postalCode": "NY 10021",
+        "country": "United States"
+      }
+    },
+    "product": {
+      "name": "Milanese Silk-Wool Tuxedo with Satin Shawl Lapel",
+      "sku": "VEL-SUIT-402",
+      "category": "Tailoring & Suiting",
+      "size": "42R (US)",
+      "color": "Obsidian Black",
+      "quantity": 1,
+      "originalPrice": 2850,
+      "discount": 370,
+      "finalPrice": 2480,
+      "image": "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=800&auto=format&fit=crop"
+    },
+    "returnInfo": {
+      "reason": "Salon Fitting Adjustment Re-Commission",
+      "customerExplanation": "Client attended second fitting at New York Flagship. Decided to re-commission full custom double-breasted cut instead. Tuxedo returned in pristine state.",
+      "requestedAction": "Store Credit",
+      "requestedDate": "2026-11-02",
+      "returnMethod": "Handover at New York Flagship Salon",
+      "shippingInfo": {
+        "carrier": "Maison In-Salon Reception",
+        "trackingNumber": "NYC-SALON-HANDOVER-088",
+        "service": "Direct Flagship Handover",
+        "status": "Logged in Madison Ave Vault"
+      },
+      "customerNotes": "Apply credit directly to upcoming double-breasted bespoke commission.",
+      "evidenceImages": [
+        "https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=800&auto=format&fit=crop"
+      ]
+    },
+    "financial": {
+      "originalOrderAmount": 2700,
+      "returnedProductAmount": 2480,
+      "shippingCost": 0,
+      "applicableDeductions": 0,
+      "refundAmount": 2480,
+      "refundMethod": "Bespoke Atelier Re-Commission Credit",
+      "transactionReference": "TXN-DEMO-771890 (Demo Simulation)",
+      "processingStatus": "Ready for Store Credit Authorization"
+    },
+    "inspection": {
+      "status": "Inspection Passed",
+      "productCondition": "Pristine Canvas",
+      "tagsAndPackaging": "Complete with suit bag and horn hanger",
+      "signsOfWear": "None",
+      "notes": "Inspected by Eleanor Vance and Master Tailor in Madison Avenue salon. Pristine.",
+      "inspectorName": "Eleanor Vance (Atelier Director)",
+      "inspectionDate": "2026-11-03"
+    },
+    "timeline": [
+      {
+        "id": "tl-1",
+        "title": "In-Salon Return Initiated",
+        "description": "Tuxedo returned during Madison Ave salon consultation.",
+        "date": "Nov 02, 2026 15:00 EST",
+        "completed": true
+      },
+      {
+        "id": "tl-2",
+        "title": "Inspection Completed & Passed",
+        "description": "Certified flawless condition by Atelier Director.",
+        "date": "Nov 03, 11:00 EST",
+        "completed": true
+      },
+      {
+        "id": "tl-3",
+        "title": "Awaiting Credit Authorization",
+        "description": "Ready to authorize $2,480.00 bespoke credit.",
+        "date": "Pending",
+        "completed": false
+      }
+    ]
+  }
+]
