@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useAdminStore } from '@/store/admin-store';
-import { X, Upload, Plus, Trash2, Check } from 'lucide-react';
+import { X, Plus, Trash2, Check } from 'lucide-react';
+import { Product, ProductVariant } from '@/types';
 
 export default function ProductModal() {
   const { isProductModalOpen, editingProduct, closeProductModal, saveProduct } = useAdminStore();
@@ -12,33 +13,33 @@ export default function ProductModal() {
     subtitle: '',
     category: 'Tailoring',
     gender: 'Women',
-    price: 950.00,
-    compareAtPrice: 1100.00,
-    cost: 320.00,
-    stock: 12,
+    price: 950.00 as number | string,
+    compareAtPrice: 1100.00 as number | string,
+    cost: 320.00 as number | string,
+    stock: 12 as number | string,
     sku: '',
     status: 'Active',
     image: 'https://images.unsplash.com/photo-1539533018447-63fcce667883?q=80&w=800&auto=format&fit=crop',
     variants: [
       { id: 'v-1', size: '38 (FR)', color: 'Warm Ivory', stock: 6 },
       { id: 'v-2', size: '40 (FR)', color: 'Warm Ivory', stock: 6 }
-    ]
+    ] as ProductVariant[]
   });
 
   useEffect(() => {
     if (editingProduct) {
       setFormData({
-        title: editingProduct.title || '',
+        title: editingProduct.title || editingProduct.name || '',
         subtitle: editingProduct.subtitle || '',
         category: editingProduct.category || 'Tailoring',
         gender: editingProduct.gender || 'Women',
-        price: editingProduct.price || 950.00,
-        compareAtPrice: editingProduct.compareAtPrice || 1100.00,
-        cost: editingProduct.cost || 320.00,
-        stock: editingProduct.stock || 12,
-        sku: editingProduct.sku || '',
+        price: editingProduct.price ?? 950.00,
+        compareAtPrice: editingProduct.compareAtPrice ?? 1100.00,
+        cost: editingProduct.cost ?? 320.00,
+        stock: editingProduct.stock ?? 12,
+        sku: editingProduct.sku || editingProduct.defaultSku || '',
         status: editingProduct.status || 'Active',
-        image: editingProduct.image || '',
+        image: editingProduct.image || editingProduct.images?.[0] || '',
         variants: editingProduct.variants || []
       });
     } else {
@@ -64,17 +65,26 @@ export default function ProductModal() {
 
   if (!isProductModalOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    const margin = (((formData.price - formData.cost) / formData.price) * 100).toFixed(1) + '%';
-    saveProduct({
+    const numPrice = typeof formData.price === 'number' ? formData.price : parseFloat(formData.price) || 0;
+    const numCost = typeof formData.cost === 'number' ? formData.cost : parseFloat(formData.cost) || 0;
+    const numCompareAt = typeof formData.compareAtPrice === 'number' ? formData.compareAtPrice : parseFloat(formData.compareAtPrice) || 0;
+    const numStock = typeof formData.stock === 'number' ? formData.stock : parseInt(formData.stock, 10) || 0;
+
+    const margin = numPrice > 0 ? (((numPrice - numCost) / numPrice) * 100).toFixed(1) + '%' : '0%';
+
+    const savedData: Partial<Product> = {
       ...formData,
-      price: parseFloat(formData.price),
-      compareAtPrice: parseFloat(formData.compareAtPrice),
-      cost: parseFloat(formData.cost),
-      stock: parseInt(formData.stock, 10),
+      name: formData.title,
+      price: numPrice,
+      compareAtPrice: numCompareAt,
+      cost: numCost,
+      stock: numStock,
       margin
-    });
+    };
+
+    saveProduct(savedData);
   };
 
   const handleAddVariant = () => {
@@ -87,7 +97,7 @@ export default function ProductModal() {
     });
   };
 
-  const handleRemoveVariant = (idx) => {
+  const handleRemoveVariant = (idx: number) => {
     setFormData({
       ...formData,
       variants: formData.variants.filter((_, i) => i !== idx)

@@ -20,10 +20,24 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   X,
-  ExternalLink
+  ExternalLink,
 } from 'lucide-react';
 
-const NAV_GROUPS = [
+export interface NavItem {
+  name: string;
+  href: string;
+  icon: any;
+  dot?: boolean;
+  badge?: string;
+  badgeColor?: string;
+}
+
+export interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Main',
     items: [
@@ -32,36 +46,36 @@ const NAV_GROUPS = [
       { name: 'Products', href: '/admin/products', icon: Package, badge: '128' },
       { name: 'Categories', href: '/admin/categories', icon: Layers },
       { name: 'Inventory', href: '/admin/inventory', icon: Archive, badge: '3', badgeColor: 'bg-accent-crimson-bg text-accent-crimson font-bold' },
-    ]
+    ],
   },
   {
     title: 'Customers',
     items: [
       { name: 'Customers', href: '/admin/customers', icon: Users, badge: '4.8k' },
       { name: 'Returns & Refunds', href: '/admin/returns', icon: RotateCcw, badge: '2', badgeColor: 'bg-amber-50 text-amber-800' },
-    ]
+    ],
   },
   {
     title: 'Store Management',
     items: [
       { name: 'Shipping & Delivery', href: '/admin/shipping', icon: Truck },
       { name: 'Discounts & Promotions', href: '/admin/discounts', icon: Tag, badge: '4' },
-    ]
+    ],
   },
   {
     title: 'Business Insights',
     items: [
       { name: 'Sales & Revenue', href: '/admin/sales', icon: TrendingUp },
       { name: 'Analytics & Reports', href: '/admin/analytics', icon: BarChart3 },
-    ]
+    ],
   },
   {
     title: 'System',
     items: [
       { name: 'User Management', href: '/admin/users', icon: ShieldCheck, badge: '8', badgeColor: 'bg-gold-light text-gold border border-gold-border' },
       { name: 'Settings', href: '/admin/settings', icon: Sliders },
-    ]
-  }
+    ],
+  },
 ];
 
 export default function AdminSidebar() {
@@ -70,10 +84,10 @@ export default function AdminSidebar() {
     isSidebarCollapsed,
     toggleSidebarCollapse,
     isMobileSidebarOpen,
-    setMobileSidebarOpen
+    setMobileSidebarOpen,
   } = useAdminStore();
 
-  const isLinkActive = (href) => {
+  const isLinkActive = (href: string) => {
     if (href === '/admin') {
       return pathname === '/admin';
     }

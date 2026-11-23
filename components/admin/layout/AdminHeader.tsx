@@ -14,7 +14,7 @@ import {
   Download,
   PackagePlus,
   Tag,
-  Receipt
+  Receipt,
 } from 'lucide-react';
 
 export default function AdminHeader() {
@@ -30,29 +30,29 @@ export default function AdminHeader() {
     notifications,
     markNotificationRead,
     markAllNotificationsRead,
-    triggerToast
+    triggerToast,
   } = useAdminStore();
 
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
-  const quickActionsRef = useRef(null);
-  const notifRef = useRef(null);
-  const userRef = useRef(null);
+  const quickActionsRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const userRef = useRef<HTMLDivElement>(null);
 
   const unreadNotifs = notifications.filter((n) => n.unread);
 
   // Close dropdowns on outside click
   useEffect(() => {
-    function handleClickOutside(event) {
-      if (quickActionsRef.current && !quickActionsRef.current.contains(event.target)) {
+    function handleClickOutside(event: MouseEvent) {
+      if (quickActionsRef.current && !quickActionsRef.current.contains(event.target as Node)) {
         setIsQuickActionsOpen(false);
       }
-      if (notifRef.current && !notifRef.current.contains(event.target)) {
+      if (notifRef.current && !notifRef.current.contains(event.target as Node)) {
         setIsNotificationsOpen(false);
       }
-      if (userRef.current && !userRef.current.contains(event.target)) {
+      if (userRef.current && !userRef.current.contains(event.target as Node)) {
         setIsUserMenuOpen(false);
       }
     }
@@ -252,7 +252,7 @@ export default function AdminHeader() {
               </div>
 
               <div className="max-h-80 overflow-y-auto divide-y divide-border-subtle">
-                {notifications.map((item) => (
+                {notifications.map((item: any) => (
                   <div
                     key={item.id}
                     onClick={() => markNotificationRead(item.id)}
@@ -262,7 +262,7 @@ export default function AdminHeader() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-gold">
-                        {item.category}
+                        {item.category || item.type || 'Alert'}
                       </span>
                       <span className="text-[10.5px] text-tertiary">{item.timestamp}</span>
                     </div>
@@ -270,7 +270,7 @@ export default function AdminHeader() {
                       {item.title}
                     </div>
                     <p className="text-[12px] text-secondary mt-0.5 leading-snug">
-                      {item.description}
+                      {item.description || item.message}
                     </p>
                   </div>
                 ))}

@@ -19,6 +19,7 @@ export interface OrderItem {
   id?: string | number;
   productId: string;
   name: string;
+  title?: string;
   image: string;
   color?: string | null;
   size?: string;
@@ -61,11 +62,22 @@ export interface Order {
   orderNumber?: string;
   customerName: string;
   customerEmail: string;
+  customer?: {
+    name: string;
+    email: string;
+    phone?: string;
+    tier?: string;
+    tierLabel?: string;
+    initials?: string;
+    address?: ShippingAddress | { street?: string; city?: string; postcode?: string; country?: string };
+  };
   date: string;
   createdAt?: string;
   items: OrderItem[];
+  amount?: number;
   total: number;
   subtotal?: number;
+  tax?: number;
   shippingFee?: number;
   discount?: number;
   status: OrderStatus;
@@ -74,5 +86,6 @@ export interface Order {
   shippingMethod?: string;
   shippingAddress: ShippingAddress;
   timeline: OrderTimelineEvent[];
+  customerNotes?: string;
   trackingNumber?: string | null;
 }

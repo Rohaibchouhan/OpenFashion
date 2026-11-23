@@ -125,7 +125,7 @@ export interface AdminStore {
 
   adjustProductStock: (productId: string, variantSize?: string, deltaQty?: number, reason?: string) => void;
   adjustBoltQuantity: (boltId: string, deltaMeters: number, reason?: string) => void;
-  addNewTransfer: () => void;
+  addNewTransfer: (transfer?: unknown) => void;
 
   toggleDiscountStatus: (discountId: string) => void;
   addNewDiscount: (discount: Promotion) => void;

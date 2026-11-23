@@ -87,13 +87,17 @@ export interface Promotion {
   title?: string;
   type?: 'percentage' | 'fixed' | 'shipping' | string;
   discountType?: 'percentage' | 'fixed' | 'shipping' | string;
-  value: number;
+  value: number | string;
   minSpend?: number;
+  minOrder?: string | number;
   usageLimit?: number;
   usageCount?: number;
+  timesUsed?: number;
   status: 'Active' | 'Inactive' | 'Expired' | string;
   startDate?: string;
   endDate?: string;
+  validUntil?: string;
+  scope?: string;
   applicableCategories?: string[];
 }
 

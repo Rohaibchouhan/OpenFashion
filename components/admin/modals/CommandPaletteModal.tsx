@@ -8,10 +8,8 @@ import {
   Receipt,
   User,
   Package,
-  ArrowRight,
   Archive,
   BarChart3,
-  Sliders,
   Sparkles,
   ShieldCheck,
   X
@@ -31,11 +29,11 @@ export default function CommandPaletteModal() {
   } = useAdminStore();
 
   const [query, setQuery] = useState('');
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   // Global keydown handler for Cmd+K / Ctrl+K and Escape
   useEffect(() => {
-    function handleKeyDown(e) {
+    function handleKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         useAdminStore.getState().openCmdPalette();
@@ -64,8 +62,8 @@ export default function CommandPaletteModal() {
     ? orders.filter(
         (o) =>
           o.id.toLowerCase().includes(q) ||
-          o.customer.name.toLowerCase().includes(q) ||
-          o.customer.email.toLowerCase().includes(q)
+          (o.customer?.name || o.customerName || '').toLowerCase().includes(q) ||
+          (o.customer?.email || o.customerEmail || '').toLowerCase().includes(q)
       )
     : orders.slice(0, 3);
 
@@ -74,30 +72,30 @@ export default function CommandPaletteModal() {
         (c) =>
           c.name.toLowerCase().includes(q) ||
           c.email.toLowerCase().includes(q) ||
-          c.tier.toLowerCase().includes(q)
+          (c.tier || c.status || '').toLowerCase().includes(q)
       )
     : customers.slice(0, 2);
 
   const filteredProducts = q
     ? products.filter(
         (p) =>
-          p.title.toLowerCase().includes(q) ||
-          p.sku.toLowerCase().includes(q) ||
-          p.category.toLowerCase().includes(q)
+          (p.title || p.name || '').toLowerCase().includes(q) ||
+          (p.sku || p.defaultSku || '').toLowerCase().includes(q) ||
+          (p.category || '').toLowerCase().includes(q)
       )
     : products.slice(0, 2);
 
-  const handleSelectOrder = (orderId) => {
+  const handleSelectOrder = (orderId: string) => {
     closeCmdPalette();
     openOrderDrawer(orderId);
   };
 
-  const handleSelectCustomer = (customerId) => {
+  const handleSelectCustomer = (customerId: string) => {
     closeCmdPalette();
     openCustomerModal(customerId);
   };
 
-  const handleNavigate = (path, name) => {
+  const handleNavigate = (path: string, name: string) => {
     closeCmdPalette();
     router.push(path);
     triggerToast(`Navigated to ${name}`);
@@ -222,10 +220,10 @@ export default function CommandPaletteModal() {
                       <Receipt className="w-4 h-4 text-secondary group-hover:text-primary" />
                       <div>
                         <div className="font-medium text-primary">
-                          #{ord.id} — {ord.customer.name}
+                          #{ord.id} — {ord.customer?.name || ord.customerName}
                         </div>
                         <div className="text-[11.5px] text-tertiary">
-                          {ord.items[0]?.title} • ${ord.total.toFixed(2)}
+                          {ord.items[0]?.title || ord.items[0]?.name} • ${ord.total.toFixed(2)}
                         </div>
                       </div>
                     </div>
@@ -259,7 +257,7 @@ export default function CommandPaletteModal() {
                       </div>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-gold-light text-gold border border-gold-border">
-                      {cust.tier}
+                      {cust.tier || cust.status}
                     </span>
                   </button>
                 ))}
@@ -283,9 +281,9 @@ export default function CommandPaletteModal() {
                     <div className="flex items-center gap-3">
                       <Package className="w-4 h-4 text-secondary group-hover:text-primary" />
                       <div>
-                        <div className="font-medium text-primary">{prod.title}</div>
+                        <div className="font-medium text-primary">{prod.title || prod.name}</div>
                         <div className="text-[11.5px] text-tertiary">
-                          SKU: {prod.sku} • Stock: {prod.stock}
+                          SKU: {prod.sku || prod.defaultSku} • Stock: {prod.stock ?? 0}
                         </div>
                       </div>
                     </div>

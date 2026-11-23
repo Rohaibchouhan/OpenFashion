@@ -5,13 +5,11 @@ import {
   X,
   Printer,
   CheckCircle,
-  Truck,
   Sparkles,
-  ShieldCheck,
-  CreditCard,
   MapPin,
   Clock
 } from 'lucide-react';
+import { OrderStatus } from '@/types';
 
 export default function OrderDrawer() {
   const {
@@ -36,13 +34,22 @@ export default function OrderDrawer() {
     }, 400);
   };
 
-  const nextStatusMap = {
+  const nextStatusMap: Record<string, OrderStatus> = {
     'Pending': 'Processing',
     'Processing': 'Shipped',
     'Shipped': 'Delivered'
   };
 
   const nextStatus = nextStatusMap[order.status];
+  const customerName = order.customer?.name || order.customerName || 'Customer';
+  const customerEmail = order.customer?.email || order.customerEmail || '';
+  const customerPhone = order.customer?.phone || '';
+  const customerInitials = order.customer?.initials || customerName.slice(0, 2).toUpperCase() || 'CU';
+  const customerTierLabel = order.customer?.tierLabel || 'Customer';
+  const addressStreet = order.customer?.address && 'street' in order.customer.address ? order.customer.address.street : order.shippingAddress?.street;
+  const addressCity = order.customer?.address && 'city' in order.customer.address ? order.customer.address.city : order.shippingAddress?.city;
+  const addressPostcode = order.customer?.address && 'postcode' in order.customer.address ? order.customer.address.postcode : (order.shippingAddress?.postalCode || '');
+  const addressCountry = order.customer?.address && 'country' in order.customer.address ? order.customer.address.country : order.shippingAddress?.country;
 
   return (
     <div
@@ -99,15 +106,15 @@ export default function OrderDrawer() {
           <div className="p-4 rounded-xl bg-surface-low border border-border-subtle flex items-start justify-between">
             <div className="flex gap-3.5">
               <div className="w-12 h-12 rounded-full bg-primary text-white font-serif text-[18px] flex items-center justify-center shrink-0 shadow-xs">
-                {order.customer.initials || 'CU'}
+                {customerInitials}
               </div>
               <div>
-                <div className="font-semibold text-[15px] text-primary">{order.customer.name}</div>
+                <div className="font-semibold text-[15px] text-primary">{customerName}</div>
                 <div className="text-[11.5px] text-gold font-medium mt-0.5 flex items-center gap-1">
-                  <Sparkles className="w-3 h-3" /> {order.customer.tierLabel || 'Customer'}
+                  <Sparkles className="w-3 h-3" /> {customerTierLabel}
                 </div>
-                <div className="text-[12px] text-secondary mt-1">{order.customer.email}</div>
-                <div className="text-[11.5px] text-tertiary mt-0.5">{order.customer.phone}</div>
+                <div className="text-[12px] text-secondary mt-1">{customerEmail}</div>
+                {customerPhone && <div className="text-[11.5px] text-tertiary mt-0.5">{customerPhone}</div>}
               </div>
             </div>
           </div>
@@ -118,14 +125,16 @@ export default function OrderDrawer() {
               <MapPin className="w-3.5 h-3.5 text-secondary" /> Shipping Address & Courier
             </h4>
             <div className="border border-border-subtle rounded-xl p-3.5 bg-surface-lowest text-[13px] text-secondary space-y-1">
-              <div className="font-medium text-primary">{order.customer.name}</div>
-              <div>{order.customer.address?.street}</div>
+              <div className="font-medium text-primary">{customerName}</div>
+              {addressStreet && <div>{addressStreet}</div>}
               <div>
-                {order.customer.address?.city}, {order.customer.address?.postcode}
+                {addressCity}{addressPostcode ? `, ${addressPostcode}` : ''}
               </div>
-              <div className="font-medium text-tertiary">
-                {order.customer.address?.country}
-              </div>
+              {addressCountry && (
+                <div className="font-medium text-tertiary">
+                  {addressCountry}
+                </div>
+              )}
               <div className="pt-2 mt-2 border-t border-border-subtle flex items-center justify-between text-[12px]">
                 <span className="font-semibold text-primary">{order.shippingMethod || 'Standard Delivery'}</span>
                 {order.trackingNumber && (
@@ -151,20 +160,22 @@ export default function OrderDrawer() {
                   {item.image && (
                     <img
                       src={item.image}
-                      alt={item.title}
+                      alt={item.title || item.name}
                       className="w-16 h-20 object-cover rounded-lg bg-surface-low shrink-0 border border-border-subtle"
                     />
                   )}
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-[14.5px] text-primary truncate">
-                      {item.title}
+                      {item.title || item.name}
                     </div>
                     <div className="text-[12.5px] text-secondary mt-0.5">
-                      Color: <span className="font-medium text-primary">{item.color}</span> • Size: <span className="font-medium text-primary">{item.size}</span>
+                      Color: <span className="font-medium text-primary">{item.color || 'Standard'}</span> • Size: <span className="font-medium text-primary">{item.size || 'Standard'}</span>
                     </div>
-                    <div className="text-[11.5px] text-tertiary mt-1 font-mono">
-                      SKU: {item.sku}
-                    </div>
+                    {item.sku && (
+                      <div className="text-[11.5px] text-tertiary mt-1 font-mono">
+                        SKU: {item.sku}
+                      </div>
+                    )}
                     <div className="mt-2.5 flex items-center justify-between">
                       <span className="text-[12px] text-tertiary">Qty: {item.quantity}</span>
                       <span className="text-[14px] font-bold text-primary">
@@ -211,15 +222,15 @@ export default function OrderDrawer() {
           <div className="border-t border-border-subtle pt-4 space-y-2 text-[13px]">
             <div className="flex justify-between text-secondary">
               <span>Subtotal</span>
-              <span>${order.amount.toFixed(2)}</span>
+              <span>${(order.amount ?? order.total).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-secondary">
               <span>Estimated Sales Tax</span>
-              <span>${order.tax.toFixed(2)}</span>
+              <span>${(order.tax ?? 0).toFixed(2)}</span>
             </div>
             <div className="flex justify-between text-secondary">
               <span>Shipping Fee</span>
-              <span>{order.shippingFee === 0 ? 'Free Shipping' : `$${order.shippingFee.toFixed(2)}`}</span>
+              <span>{(order.shippingFee ?? 0) === 0 ? 'Free Shipping' : `$${(order.shippingFee ?? 0).toFixed(2)}`}</span>
             </div>
             <div className="flex justify-between text-[15px] font-bold text-primary pt-2 border-t border-border-subtle">
               <span>Total Paid</span>

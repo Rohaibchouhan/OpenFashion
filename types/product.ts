@@ -62,6 +62,12 @@ export interface Product {
   variants?: ProductVariant[];
   stock?: number;
   inStock?: boolean;
+  sku?: string;
+  image?: string;
+  subtitle?: string;
+  compareAtPrice?: number;
+  cost?: number;
+  margin?: string;
   status?: 'Active' | 'Draft' | 'Archived' | string;
 }
 

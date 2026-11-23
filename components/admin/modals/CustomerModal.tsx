@@ -8,8 +8,6 @@ import {
   Phone,
   Mail,
   MapPin,
-  ShoppingBag,
-  CreditCard,
   Edit3,
   Check,
   Tag
@@ -21,9 +19,7 @@ export default function CustomerModal() {
     selectedCustomerId,
     closeCustomerModal,
     customers,
-    updateCustomerNotes,
-    openOrderDrawer,
-    triggerToast
+    updateCustomerNotes
   } = useAdminStore();
 
   const customer =
@@ -38,6 +34,9 @@ export default function CustomerModal() {
     updateCustomerNotes(customer.id, notes);
     setIsEditingNotes(false);
   };
+
+  const lifetimeSpendRaw = (customer as unknown as { lifetimeSpendRaw?: number }).lifetimeSpendRaw || 0;
+  const avgOrderValue = Math.round(lifetimeSpendRaw / Math.max(1, customer.ordersCount || 0));
 
   return (
     <div
@@ -125,7 +124,7 @@ export default function CustomerModal() {
                 Avg Order Value
               </div>
               <div className="text-[18px] font-bold text-primary mt-1">
-                ${Math.round(customer.lifetimeSpendRaw / Math.max(1, customer.ordersCount))}
+                ${avgOrderValue}
               </div>
             </div>
           </div>

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useAdminStore } from '@/store/admin-store';
-import { X, Check, Receipt, ShoppingBag } from 'lucide-react';
+import { X, Check, Receipt } from 'lucide-react';
+import { Order } from '@/types';
 
 export default function NewOrderModal() {
   const {
@@ -22,7 +23,7 @@ export default function NewOrderModal() {
 
   if (!isNewOrderModalOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const customer = customers.find((c) => c.id === selectedCustomerId) || customers[0];
     const product = products.find((p) => p.id === selectedProductId) || products[0];
@@ -31,16 +32,18 @@ export default function NewOrderModal() {
     const tax = +(product.price * 0.08875).toFixed(2);
     const total = +(product.price + tax).toFixed(2);
 
-    const newOrder = {
+    const newOrder: Order = {
       id: orderId,
+      customerName: customer.name,
+      customerEmail: customer.email,
       date: new Date().toISOString().replace('T', ' ').slice(0, 16),
       customer: {
         name: customer.name,
         email: customer.email,
         phone: customer.phone,
-        tier: customer.tier,
+        tier: customer.tier || customer.status,
         tierLabel: customer.tierLabel || 'Customer',
-        initials: customer.initials,
+        initials: customer.initials || 'CU',
         address: customer.shippingAddress || {
           street: '123 Fashion Blvd',
           city: 'New York',
@@ -52,22 +55,29 @@ export default function NewOrderModal() {
       paymentStatus: `Paid - ${paymentMethod}`,
       paymentMethod: paymentMethod,
       amount: product.price,
-      currency: 'USD',
       tax: tax,
       shippingFee: 0.00,
       total: total,
       shippingMethod: 'Express Courier (DHL 2-Day)',
       trackingNumber: `DHL-${Math.floor(10000000 + Math.random() * 90000000)}`,
+      shippingAddress: {
+        country: customer.shippingAddress?.country || 'United States',
+        city: customer.shippingAddress?.city || 'New York',
+        street: customer.shippingAddress?.street || '123 Fashion Blvd',
+        postalCode: customer.shippingAddress?.postcode || '10001'
+      },
       items: [
         {
           id: `item-${Date.now()}`,
-          title: product.title,
-          sku: product.sku,
+          productId: product.id,
+          name: product.name || product.title || '',
+          title: product.title || product.name || '',
+          sku: product.sku || product.defaultSku,
           color: color,
           size: size,
           quantity: 1,
           price: product.price,
-          image: product.image
+          image: product.image || product.images?.[0] || ''
         }
       ],
       customerNotes: notes || 'Standard order processing.',
@@ -128,7 +138,7 @@ export default function NewOrderModal() {
             >
               {customers.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.name} ({c.email}) — {c.tier}
+                  {c.name} ({c.email}) — {c.tier || c.status}
                 </option>
               ))}
             </select>
@@ -145,7 +155,7 @@ export default function NewOrderModal() {
             >
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.title} — ${p.price.toFixed(2)} ({p.category})
+                  {p.title || p.name} — ${p.price.toFixed(2)} ({p.category})
                 </option>
               ))}
             </select>

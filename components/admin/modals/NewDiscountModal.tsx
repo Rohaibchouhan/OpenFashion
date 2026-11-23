@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useAdminStore } from '@/store/admin-store';
 import { X, Tag, Check } from 'lucide-react';
 
@@ -12,13 +12,13 @@ export default function NewDiscountModal() {
   const [type, setType] = useState('Percentage');
   const [value, setValue] = useState('20%');
   const [minOrder, setMinOrder] = useState('$250');
-  const [usageLimit, setUsageLimit] = useState(250);
+  const [usageLimit, setUsageLimit] = useState<number | string>(250);
   const [validUntil, setValidUntil] = useState('2027-01-31');
   const [scope, setScope] = useState('All Products');
 
   if (!isNewDiscountModalOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const newDsc = {
       id: `DSC-${Date.now().toString().slice(-4)}`,
@@ -27,10 +27,10 @@ export default function NewDiscountModal() {
       type,
       value,
       minOrder,
-      usageLimit: parseInt(usageLimit, 10) || 100,
+      usageLimit: typeof usageLimit === 'number' ? usageLimit : parseInt(usageLimit, 10) || 100,
       timesUsed: 0,
       validUntil,
-      status: 'Active',
+      status: 'Active' as const,
       scope
     };
     addNewDiscount(newDsc);

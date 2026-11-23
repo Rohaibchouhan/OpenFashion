@@ -1,24 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useAdminStore } from '@/store/admin-store';
 import {
   X,
-  User,
+  User as UserIcon,
   ShieldCheck,
   Check,
   Mail,
   Phone,
   Image as ImageIcon,
-  Info,
-  CheckSquare,
-  Square
+  Info
 } from 'lucide-react';
 import {
   PERMISSION_MODULES,
   USER_ROLES,
   getDefaultPermissionsForRole
 } from '@/lib/mock-data/admin/users';
+import { UserRole, UserStatus } from '@/types';
+
+type PermissionAction = 'view' | 'create' | 'edit' | 'delete';
 
 export default function UserModal() {
   const { isUserModalOpen, editingUser, closeUserModal, addUser, updateUser } = useAdminStore();
@@ -28,8 +29,8 @@ export default function UserModal() {
     email: '',
     phone: '',
     avatar: '',
-    role: 'Store Admin',
-    status: 'Active',
+    role: 'Store Admin' as UserRole,
+    status: 'Active' as UserStatus,
     permissions: getDefaultPermissionsForRole('Store Admin')
   });
 
@@ -42,8 +43,8 @@ export default function UserModal() {
         email: editingUser.email || '',
         phone: editingUser.phone || '',
         avatar: editingUser.avatar || '',
-        role: editingUser.role || 'Store Admin',
-        status: editingUser.status || 'Active',
+        role: (editingUser.role || 'Store Admin') as UserRole,
+        status: (editingUser.status || 'Active') as UserStatus,
         permissions: editingUser.permissions || getDefaultPermissionsForRole(editingUser.role || 'Store Admin')
       });
       setEmailError('');
@@ -63,7 +64,7 @@ export default function UserModal() {
 
   if (!isUserModalOpen) return null;
 
-  const handleRoleChange = (newRole) => {
+  const handleRoleChange = (newRole: UserRole) => {
     const defaultPerms = getDefaultPermissionsForRole(newRole);
     setFormData((prev) => ({
       ...prev,
@@ -72,20 +73,23 @@ export default function UserModal() {
     }));
   };
 
-  const handlePermissionToggle = (moduleId, action) => {
-    setFormData((prev) => ({
-      ...prev,
-      permissions: {
-        ...prev.permissions,
-        [moduleId]: {
-          ...prev.permissions[moduleId],
-          [action]: !prev.permissions[moduleId]?.[action]
+  const handlePermissionToggle = (moduleId: string, action: PermissionAction) => {
+    setFormData((prev) => {
+      const currentMod = prev.permissions[moduleId] || { view: false, create: false, edit: false, delete: false };
+      return {
+        ...prev,
+        permissions: {
+          ...prev.permissions,
+          [moduleId]: {
+            ...currentMod,
+            [action]: !currentMod[action]
+          }
         }
-      }
-    }));
+      };
+    });
   };
 
-  const handleSelectAllForModule = (moduleId, shouldEnable) => {
+  const handleSelectAllForModule = (moduleId: string, shouldEnable: boolean) => {
     setFormData((prev) => ({
       ...prev,
       permissions: {
@@ -100,12 +104,12 @@ export default function UserModal() {
     }));
   };
 
-  const validateEmail = (email) => {
+  const validateEmail = (email: string) => {
     const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return re.test(String(email).toLowerCase());
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
 
     if (!formData.name.trim()) {
@@ -170,7 +174,7 @@ export default function UserModal() {
                   Full Name <span className="text-accent-crimson">*</span>
                 </label>
                 <div className="relative mt-1">
-                  <User className="w-4 h-4 text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+                  <UserIcon className="w-4 h-4 text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
@@ -254,7 +258,7 @@ export default function UserModal() {
                 </label>
                 <select
                   value={formData.role}
-                  onChange={(e) => handleRoleChange(e.target.value)}
+                  onChange={(e) => handleRoleChange(e.target.value as UserRole)}
                   className="mt-1 w-full text-[13px] border border-border-subtle rounded-lg px-3 py-2 bg-surface-low text-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-medium"
                 >
                   {USER_ROLES.map((role) => (
@@ -274,7 +278,7 @@ export default function UserModal() {
                 </label>
                 <select
                   value={formData.status}
-                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value as UserStatus })}
                   className="mt-1 w-full text-[13px] border border-border-subtle rounded-lg px-3 py-2 bg-surface-low text-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-medium"
                 >
                   <option value="Active">Active</option>

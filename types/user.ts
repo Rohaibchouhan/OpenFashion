@@ -49,10 +49,20 @@ export interface Customer {
   name: string;
   email: string;
   phone?: string;
+  tier?: string;
+  tierLabel?: string;
+  initials?: string;
+  registeredDate?: string;
+  lifetimeSpend?: string;
+  lifetimeSpendRaw?: number;
+  ordersCount?: number;
   totalOrders: number;
   totalSpent: number;
   lastOrderDate?: string;
   status: 'Active' | 'VIP' | 'Inactive' | string;
   notes?: string;
   addresses?: UserAddress[];
+  shippingAddress?: { street?: string; city?: string; postcode?: string; country?: string };
+  billingAddress?: { street?: string; city?: string; postcode?: string; country?: string };
+  preferences?: { preferredGender?: string; preferredSizes?: string; emailSubscribed?: boolean };
 }

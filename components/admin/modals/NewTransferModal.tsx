@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useAdminStore } from '@/store/admin-store';
 import { X, ArrowLeftRight, Check } from 'lucide-react';
 
@@ -9,19 +9,18 @@ export default function NewTransferModal() {
     isNewTransferModalOpen,
     closeNewTransferModal,
     addNewTransfer,
-    stores,
-    fabricBolts
+    stores
   } = useAdminStore();
 
   const [origin, setOrigin] = useState('Paris Maison (Vendôme)');
   const [destination, setDestination] = useState('London Salon (Mayfair)');
-  const [itemsCount, setItemsCount] = useState(4);
+  const [itemsCount, setItemsCount] = useState<number | string>(4);
   const [description, setDescription] = useState('Biella Cashmere Bolt #CSH-091 & Wool Coats');
   const [courier, setCourier] = useState('Maison Secure Courier #MSC-902');
 
   if (!isNewTransferModalOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const id = `TRF-${Math.floor(3020 + Math.random() * 800)}`;
     const newTrf = {
@@ -29,7 +28,7 @@ export default function NewTransferModal() {
       date: new Date().toISOString().slice(0, 10),
       origin,
       destination,
-      itemsCount: parseInt(itemsCount, 10) || 1,
+      itemsCount: typeof itemsCount === 'number' ? itemsCount : parseInt(itemsCount, 10) || 1,
       description,
       status: 'In Transit',
       courier,
