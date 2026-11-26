@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { Heart, ShoppingBag, Trash2, ArrowRight } from 'lucide-react';
 import { useWishlist } from '@/hooks/use-wishlist';
 import { useCartStore } from '@/store/cart-store';
-import { useToastStore } from '@/store/toast-store';
+import { useQuickViewStore } from '@/store/quickview-store';
 import { formatCurrency } from '@/lib/utils/format';
+import { getInitialSelection, findActiveVariant, getVariantStock } from '@/lib/utils/product-variants';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import { Product } from '@/types/product';
 import { CartItem } from '@/types/cart';
@@ -14,26 +15,35 @@ import { CartItem } from '@/types/cart';
 export default function WishlistPage() {
   const { items, removeFromWishlist, clearWishlist } = useWishlist();
   const { addItem } = useCartStore();
-  const { addToast } = useToastStore();
+  const { openQuickView } = useQuickViewStore();
 
   const handleAddToCart = (product: Product) => {
-    const defaultVariant = product.variants?.[0];
+    if (product.sizes && product.sizes.length > 1 && product.sizes[0] !== 'One Size') {
+      openQuickView(product);
+      return;
+    }
+
+    const initial = getInitialSelection(product);
+    const matchedVariant = findActiveVariant(product, initial.color, initial.size);
+    const stock = getVariantStock(product, matchedVariant);
+
+    if (stock <= 0) return;
+
     const cartItem: CartItem = {
       id: product.id,
       slug: product.slug,
       name: product.name,
-      price: defaultVariant?.price || product.price,
-      originalPrice: defaultVariant?.originalPrice || product.originalPrice,
+      price: matchedVariant?.price ?? product.price,
+      originalPrice: matchedVariant?.originalPrice ?? product.originalPrice,
       image: product.images[0],
-      color: product.colors?.[0]?.name || undefined,
-      size: product.sizes?.[0] || 'One Size',
-      sku: defaultVariant?.sku || product.defaultSku || `VEL-${product.id}`,
+      color: initial.color || undefined,
+      size: initial.size || 'One Size',
+      sku: matchedVariant?.sku || product.defaultSku || `VEL-${product.id}`,
       quantity: 1,
-      stock: defaultVariant?.stock || 20,
+      stock,
     };
 
     addItem(cartItem);
-    addToast(`Added "${product.name}" to shopping bag`, 'success');
   };
 
   return (
@@ -54,10 +64,7 @@ export default function WishlistPage() {
 
           {items.length > 0 && (
             <button
-              onClick={() => {
-                clearWishlist();
-                addToast('Wishlist cleared.', 'info');
-              }}
+              onClick={clearWishlist}
               className="text-xs text-secondary hover:text-rose-600 transition-colors underline font-medium"
             >
               Clear Entire Wishlist
@@ -103,10 +110,7 @@ export default function WishlistPage() {
                   </Link>
 
                   <button
-                    onClick={() => {
-                      removeFromWishlist(product.id);
-                      addToast(`Removed "${product.name}" from wishlist`, 'info');
-                    }}
+                    onClick={() => removeFromWishlist(product.id)}
                     className="absolute top-3 right-3 p-2 bg-white/90 hover:bg-white text-secondary hover:text-rose-600 rounded-full shadow-sm transition-colors"
                     title="Remove from wishlist"
                   >

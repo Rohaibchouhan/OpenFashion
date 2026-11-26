@@ -57,27 +57,35 @@ export interface ShippingAddress {
   email?: string;
 }
 
+export interface OrderCustomerSummary {
+  name?: string;
+  email?: string;
+  phone?: string;
+  tier?: string;
+  tierLabel?: string;
+  initials?: string;
+  address?: {
+    street?: string;
+    city?: string;
+    postcode?: string;
+    postalCode?: string;
+    country?: string;
+  };
+}
+
 export interface Order {
   id: string;
   orderNumber?: string;
   customerName: string;
   customerEmail: string;
-  customer?: {
-    name: string;
-    email: string;
-    phone?: string;
-    tier?: string;
-    tierLabel?: string;
-    initials?: string;
-    address?: ShippingAddress | { street?: string; city?: string; postcode?: string; country?: string };
-  };
+  customer?: OrderCustomerSummary;
   date: string;
   createdAt?: string;
   items: OrderItem[];
-  amount?: number;
   total: number;
-  subtotal?: number;
+  amount?: number;
   tax?: number;
+  subtotal?: number;
   shippingFee?: number;
   discount?: number;
   status: OrderStatus;
@@ -85,7 +93,8 @@ export interface Order {
   paymentMethod: string;
   shippingMethod?: string;
   shippingAddress: ShippingAddress;
-  timeline: OrderTimelineEvent[];
   customerNotes?: string;
+  timeline: OrderTimelineEvent[];
   trackingNumber?: string | null;
 }
+

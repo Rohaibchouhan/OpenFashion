@@ -24,6 +24,8 @@ export default function AdminOverviewPage() {
     kpis,
     orders,
     inventory,
+    returns,
+    reviews,
     openOrderDrawer,
     triggerToast,
     fetchDashboardData,
@@ -38,6 +40,11 @@ export default function AdminOverviewPage() {
 
   const currentKpi = kpis[activePeriod] || kpis['30d'];
   const recentOrders = orders.slice(0, 5);
+  const pendingOrdersCount = orders.filter(
+    (o) => o.status === 'Pending' || o.status === 'Processing'
+  ).length;
+  const pendingReturnsCount = returns.filter((r) => r.status === 'Pending Review').length;
+  const pendingReviewsCount = reviews.filter((r) => r.status === 'Pending').length;
   const lowStockItems = inventory.filter(
     (item) => item.status === 'Low Stock Alert' || item.availableStock <= item.reorderPoint
   );
@@ -193,7 +200,7 @@ export default function AdminOverviewPage() {
         <div className="p-3.5 rounded-xl border border-border-subtle bg-white flex items-center justify-between">
           <div>
             <div className="text-[11px] font-semibold text-tertiary uppercase">Pending Fulfillment</div>
-            <div className="text-[16px] font-bold text-primary mt-0.5">{currentKpi.pendingOrders} Orders</div>
+            <div className="text-[16px] font-bold text-primary mt-0.5">{pendingOrdersCount} Orders</div>
           </div>
           <Link href="/admin/orders" className="text-gold hover:underline text-[12px] font-medium">
             View →
@@ -212,20 +219,26 @@ export default function AdminOverviewPage() {
 
         <div className="p-3.5 rounded-xl border border-border-subtle bg-white flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-semibold text-tertiary uppercase">Returns & Refunds</div>
-            <div className="text-[16px] font-bold text-primary mt-0.5">{currentKpi.returnsTotal}</div>
+            <div className="text-[11px] font-semibold text-tertiary uppercase">Pending Returns</div>
+            <div className="text-[16px] font-bold text-primary mt-0.5">
+              {pendingReturnsCount} ({returns.length} Total)
+            </div>
           </div>
-          <RotateCcw className="w-4 h-4 text-secondary" />
+          <Link href="/admin/returns" className="text-gold hover:underline text-[12px] font-medium">
+            Review →
+          </Link>
         </div>
 
         <div className="p-3.5 rounded-xl border border-border-subtle bg-white flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-semibold text-tertiary uppercase">Online Conversion</div>
-            <div className="text-[16px] font-bold text-primary mt-0.5">{currentKpi.conversionRate}</div>
+            <div className="text-[11px] font-semibold text-tertiary uppercase">Pending Reviews</div>
+            <div className="text-[16px] font-bold text-primary mt-0.5">
+              {pendingReviewsCount} Awaiting
+            </div>
           </div>
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
-            Healthy
-          </span>
+          <Link href="/admin/reviews" className="text-gold hover:underline text-[12px] font-medium">
+            Moderate →
+          </Link>
         </div>
       </div>
 
@@ -296,8 +309,8 @@ export default function AdminOverviewPage() {
             </div>
 
             <div className="mt-3 flex items-center justify-between text-[11.5px] text-tertiary">
-              <span>Telemetry synchronized across web storefront, checkout, and mobile clients</span>
-              <span>Updated live every 5 minutes</span>
+              <span>Simulated storefront metrics for the selected period</span>
+              <span>Mock Dataset</span>
             </div>
           </div>
         </div>
@@ -363,7 +376,7 @@ export default function AdminOverviewPage() {
               </p>
             </div>
             <Link
-              href="/admin/sales"
+              href="/admin/analytics"
               className="text-[12px] font-semibold text-gold hover:underline flex items-center gap-1"
             >
               <span>View Revenue Details</span>
@@ -420,36 +433,42 @@ export default function AdminOverviewPage() {
             </div>
 
             <div className="mt-4 space-y-3">
-              {lowStockItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="p-3.5 rounded-xl border border-border-subtle bg-surface-low space-y-2"
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="font-semibold text-[13.5px] text-primary">
-                        {item.productName}
+              {lowStockItems.length > 0 ? (
+                lowStockItems.map((item) => (
+                  <div
+                    key={item.id}
+                    className="p-3.5 rounded-xl border border-border-subtle bg-surface-low space-y-2"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <div className="font-semibold text-[13.5px] text-primary">
+                          {item.productName}
+                        </div>
+                        <div className="text-[11px] text-tertiary">SKU: {item.sku} • {item.category}</div>
                       </div>
-                      <div className="text-[11px] text-tertiary">SKU: {item.sku} • {item.category}</div>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-accent-crimson-bg text-accent-crimson">
+                        Low
+                      </span>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-accent-crimson-bg text-accent-crimson">
-                      Low
-                    </span>
-                  </div>
 
-                  <div className="flex items-center justify-between text-[12px] pt-1 border-t border-border-subtle">
-                    <span className="text-secondary">
-                      Available: <strong className="text-accent-crimson">{item.availableStock} units</strong> (Min: {item.reorderPoint})
-                    </span>
-                    <Link
-                      href="/admin/inventory"
-                      className="text-[11px] font-bold text-primary underline hover:text-gold"
-                    >
-                      Restock →
-                    </Link>
+                    <div className="flex items-center justify-between text-[12px] pt-1 border-t border-border-subtle">
+                      <span className="text-secondary">
+                        Available: <strong className="text-accent-crimson">{item.availableStock} units</strong> (Min: {item.reorderPoint})
+                      </span>
+                      <Link
+                        href="/admin/inventory"
+                        className="text-[11px] font-bold text-primary underline hover:text-gold"
+                      >
+                        Restock →
+                      </Link>
+                    </div>
                   </div>
+                ))
+              ) : (
+                <div className="p-6 text-center rounded-xl border border-dashed border-border-subtle text-[12.5px] text-tertiary">
+                  All inventory items are adequately stocked.
                 </div>
-              ))}
+              )}
             </div>
           </div>
 
@@ -470,7 +489,7 @@ export default function AdminOverviewPage() {
         <div className="p-4 sm:p-5 bg-surface-low border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="font-serif text-[18px] font-medium text-primary">
-              Recent Customer Orders (Showing {recentOrders.length} of 1,248)
+              Recent Customer Orders (Showing {recentOrders.length} of {orders.length})
             </h3>
             <p className="text-[12px] text-tertiary">
               Latest transactions placed on the online store.
@@ -501,7 +520,8 @@ export default function AdminOverviewPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
-              {recentOrders.map((ord) => (
+              {recentOrders.length > 0 ? (
+                recentOrders.map((ord) => (
                 <tr
                   key={ord.id}
                   onClick={() => openOrderDrawer(ord.id)}
@@ -549,7 +569,14 @@ export default function AdminOverviewPage() {
                     </button>
                   </td>
                 </tr>
-              ))}
+              ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="py-10 text-center text-tertiary">
+                    No customer orders available yet.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>

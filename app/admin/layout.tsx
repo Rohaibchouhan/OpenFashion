@@ -8,9 +8,13 @@ import CommandPaletteModal from '@/components/admin/modals/CommandPaletteModal';
 import OrderDrawer from '@/components/admin/modals/OrderDrawer';
 import CustomerModal from '@/components/admin/modals/CustomerModal';
 import ProductModal from '@/components/admin/modals/ProductModal';
+import CategoryModal from '@/components/admin/modals/CategoryModal';
 import NewOrderModal from '@/components/admin/modals/NewOrderModal';
+import ReviewDrawer from '@/components/admin/modals/ReviewDrawer';
 import NewDiscountModal from '@/components/admin/modals/NewDiscountModal';
 import UserModal from '@/components/admin/modals/UserModal';
+import RoleModal from '@/components/admin/modals/RoleModal';
+import ShipmentModal from '@/components/admin/modals/ShipmentModal';
 import { useAdminStore } from '@/store/admin-store';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -46,9 +50,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <OrderDrawer />
       <CustomerModal />
       <ProductModal />
+      <CategoryModal />
       <NewOrderModal />
+      <ReviewDrawer />
       <NewDiscountModal />
       <UserModal />
+      <RoleModal />
+      <ShipmentModal />
       <AdminToastContainer />
     </div>
   );

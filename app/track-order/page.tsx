@@ -46,6 +46,7 @@ function TrackOrderContent() {
 
   const [orderRef, setOrderRef] = useState(initialRef);
   const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
+  const [hasSearched, setHasSearched] = useState(false);
 
   useEffect(() => {
     if (initialRef) {
@@ -57,36 +58,39 @@ function TrackOrderContent() {
     const query = (refToTrack || orderRef).trim().toUpperCase();
     if (!query) return;
 
-    // 1. Check localStorage orders
+    setHasSearched(true);
+    setTrackedOrder(null);
+
+    // Check localStorage orders
     try {
       const storedOrders = JSON.parse(localStorage.getItem('velora_orders') || '[]');
-      const found = storedOrders.find(
-        (o: any) => o.orderNumber?.toUpperCase() === query || o.id?.toUpperCase() === query
+      const lastOrderRaw = localStorage.getItem('velora_last_order');
+      const allOrders = lastOrderRaw ? [...storedOrders, JSON.parse(lastOrderRaw)] : storedOrders;
+      const found = allOrders.find(
+        (o: { orderNumber?: string; id?: string }) =>
+          o.orderNumber?.toUpperCase() === query || o.id?.toUpperCase() === query
       );
 
       if (found) {
         setTrackedOrder({
           id: found.orderNumber || found.id,
           date: found.orderDate || new Date().toISOString(),
-          status: 'In Transit with DHL Express',
-          carrier: 'DHL Express Luxury Freight',
-          trackingNumber: 'TRK-98421034-US',
-          estimatedDelivery: 'Tomorrow, 10:30 AM – 1:30 PM',
-          currentLocation: 'Sort Facility, New York Hub',
-          milestones: [
-            { title: 'Order Verified & Authorized', date: 'Yesterday, 2:15 PM', completed: true },
-            { title: 'Atelier Sartorial Inspection & Sealing', date: 'Yesterday, 5:40 PM', completed: true },
-            { title: 'Departed Milan Atelier Hub', date: 'Today, 4:20 AM', completed: true },
-            { title: 'Arrived at Destination Airport Facility', date: 'Today, 11:45 AM', completed: true },
-            { title: 'Out for White-Glove Delivery', date: 'Pending', completed: false },
+          status: found.status || 'Order Confirmed',
+          carrier: found.shippingMethod || 'Standard Delivery',
+          trackingNumber: found.trackingNumber || 'Pending dispatch',
+          estimatedDelivery: found.estimatedDelivery || '3–5 business days',
+          currentLocation: found.currentLocation || 'Fulfillment Center',
+          milestones: found.milestones || [
+            { title: 'Order Placed', date: new Date(found.orderDate || Date.now()).toLocaleDateString(), completed: true },
+            { title: 'Preparing Shipment', date: 'In progress', completed: false },
           ],
           items: found.items || [],
-          total: found.total || 580,
+          total: found.total || 0,
           shippingAddress: found.shippingAddress || {
-            street: '742 Evergreen Terrace, Apt 4B',
-            city: 'New York',
-            postalCode: '10001',
-            country: 'United States',
+            street: '',
+            city: '',
+            postalCode: '',
+            country: '',
           },
         });
         return;
@@ -94,43 +98,6 @@ function TrackOrderContent() {
     } catch {
       // Ignore
     }
-
-    // 2. Default fallback realistic tracking data for sample orders or any entered query!
-    setTrackedOrder({
-      id: query,
-      date: '2026-11-14T10:00:00Z',
-      status: 'Consignment in Transit',
-      carrier: 'DHL Express Luxury Freight',
-      trackingNumber: `TRK-${Math.floor(10000000 + Math.random() * 90000000)}-US`,
-      estimatedDelivery: 'November 18, 2026 by 2:00 PM',
-      currentLocation: 'JFK International Distribution Center, NY',
-      milestones: [
-        { title: 'Order Authenticated & Processed', date: 'Nov 14, 10:15 AM', completed: true },
-        { title: 'Biella Atelier Packaging Completed', date: 'Nov 14, 3:30 PM', completed: true },
-        { title: 'Dispatched via Priority Air Freight', date: 'Nov 15, 6:00 AM', completed: true },
-        { title: 'Cleared Customs Facility', date: 'Nov 16, 1:20 AM', completed: true },
-        { title: 'Courier Doorstep Delivery', date: 'Expected Nov 18', completed: false },
-      ],
-      items: [
-        {
-          id: 'prod-01',
-          name: 'Structured Double-Breasted Wool Coat',
-          price: 580,
-          quantity: 1,
-          color: 'Camel',
-          size: '48 / M',
-          image:
-            'https://lh3.googleusercontent.com/aida-public/AB6AXuB0PeWF34qbvg5m6bOB09UQx61iMvtP2ywEjvV-mgHkc8Y743EtKyCgPvbQcWUdjqpZEHH5nuWwHpHvH-OdzGg9c5EiG7Rod35M6kbDOWejt0p8XN65HPa2dM7LKODlWXKtAJnoDTzLt4Q2pEha0jK6mHsbXd9j6c_C5svDd5L25h5PzMXhMJgqY9p1XQj9xxCs__PLd3qhKI_ZszDNvXjn6B5EXpOUAPYmG9Duwz4Q',
-        },
-      ],
-      total: 580,
-      shippingAddress: {
-        street: '742 Evergreen Terrace, Apt 4B',
-        city: 'New York',
-        postalCode: '10001',
-        country: 'United States',
-      },
-    });
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -152,7 +119,7 @@ function TrackOrderContent() {
             Track Your Consignment
           </h1>
           <p className="text-xs sm:text-sm text-secondary font-light mt-3 max-w-md mx-auto leading-relaxed">
-            Enter your order reference (e.g. <strong className="text-black font-mono">VEL-89421</strong>) to view active delivery milestones.
+            Enter your order reference to view active delivery milestones.
           </p>
         </div>
 
@@ -167,7 +134,7 @@ function TrackOrderContent() {
               type="text"
               value={orderRef}
               onChange={(e) => setOrderRef(e.target.value)}
-              placeholder="e.g. VEL-89421 or VEL-87104"
+              placeholder="Enter order reference"
               className="w-full text-xs border border-surface-variant rounded py-3 pl-10 pr-3 uppercase tracking-wider bg-surface-container-low focus:bg-white focus:outline-none focus:border-black font-mono"
             />
           </div>
@@ -179,6 +146,16 @@ function TrackOrderContent() {
             <span>Track Order</span>
           </button>
         </form>
+
+        {hasSearched && !trackedOrder && (
+          <div className="bg-white rounded-lg border border-surface-variant/50 p-8 sm:p-10 text-center shadow-xs space-y-3 mb-16">
+            <Package className="w-8 h-8 text-secondary mx-auto opacity-60" />
+            <h2 className="font-serif text-xl font-normal text-on-surface">Order not found</h2>
+            <p className="text-sm text-secondary font-light max-w-md mx-auto">
+              We could not find an order matching <span className="font-mono text-on-surface">{orderRef}</span>. Please check your order reference and try again.
+            </p>
+          </div>
+        )}
 
         {/* Tracking Results View */}
         {trackedOrder && (

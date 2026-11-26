@@ -8,7 +8,7 @@ import { useCatalogStore } from '@/store/catalog-store';
 
 export default function ProductShowcase() {
   const [activeTab, setActiveTab] = useState<'featured' | 'new' | 'bestsellers'>('featured');
-  const { featured, newArrivals, bestSellers, isLoaded, fetchCatalog, isLoading } = useCatalogStore();
+  const { products, featured, newArrivals, bestSellers, isLoaded, fetchCatalog, isLoading, error } = useCatalogStore();
 
   useEffect(() => {
     if (!isLoaded && !isLoading) {
@@ -16,12 +16,15 @@ export default function ProductShowcase() {
     }
   }, [isLoaded, isLoading, fetchCatalog]);
 
+  const fallbackBestSellers =
+    bestSellers.length > 0 ? bestSellers : products.filter((p) => p.isBestSeller);
+
   const currentProducts =
     activeTab === 'featured'
       ? featured.slice(0, 8)
       : activeTab === 'new'
       ? newArrivals.slice(0, 8)
-      : bestSellers.slice(0, 8);
+      : fallbackBestSellers.slice(0, 8);
 
   return (
     <section className="w-full bg-surface py-20 lg:py-28 border-b border-surface-variant/60">
@@ -74,7 +77,27 @@ export default function ProductShowcase() {
         </div>
 
         {/* Dynamic Product Grid */}
-        <ProductGrid products={currentProducts} />
+        {isLoading && !isLoaded ? (
+          <div className="py-16 text-center text-sm text-secondary font-light">
+            Loading curated pieces...
+          </div>
+        ) : error && currentProducts.length === 0 ? (
+          <div className="py-16 text-center space-y-3">
+            <p className="text-sm text-secondary font-light">{error}</p>
+            <button
+              type="button"
+              onClick={() => fetchCatalog()}
+              className="px-5 py-2 border border-surface-variant hover:border-black text-xs uppercase tracking-wider font-medium rounded transition-colors"
+            >
+              Try Again
+            </button>
+          </div>
+        ) : (
+          <ProductGrid
+            products={currentProducts}
+            emptyMessage="No products are currently available in this selection."
+          />
+        )}
 
         {/* View All Collection CTA */}
         <div className="mt-16 text-center">

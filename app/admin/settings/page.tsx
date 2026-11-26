@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAdminStore } from '@/store/admin-store';
 import { Check, Truck, Bell, Store, DollarSign } from 'lucide-react';
+import { STORE_CONFIG } from '@/lib/config/store-config';
 
 export default function AdminSettingsPage() {
   const { settings, updateSettings } = useAdminStore();
@@ -23,7 +24,7 @@ export default function AdminSettingsPage() {
       chargeTaxOnShipping: true,
     },
     logistics: {
-      freeShippingThreshold: 500,
+      freeShippingThreshold: STORE_CONFIG.freeShippingThreshold,
       expressShippingRate: 25.0,
       internationalShippingRate: 45.0,
       defaultPackaging: 'Signature VELORA Monogrammed Box & Archival Garment Bag',
@@ -33,8 +34,6 @@ export default function AdminSettingsPage() {
       emailOnLowStock: true,
       emailOnReturnRequest: true,
       dailyDigest: false,
-      lowStockEmailAlerts: true,
-      dailyDigestReport: false,
     },
   };
 
@@ -47,9 +46,38 @@ export default function AdminSettingsPage() {
     notifications: { ...defaultSettings.notifications, ...(settings?.notifications || {}) },
   });
 
+  useEffect(() => {
+    if (settings) {
+      setFormData({
+        ...defaultSettings,
+        ...settings,
+        general: { ...defaultSettings.general, ...(settings.general || {}) },
+        tax: { ...defaultSettings.tax, ...(settings.tax || {}) },
+        logistics: { ...defaultSettings.logistics, ...(settings.logistics || {}) },
+        notifications: { ...defaultSettings.notifications, ...(settings.notifications || {}) },
+      });
+    }
+  }, [settings]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateSettings(formData);
+    const sanitized = {
+      ...formData,
+      tax: {
+        ...formData.tax,
+        standardTaxRate: Math.max(0, Number(formData.tax.standardTaxRate) || 0),
+        euVatRate: Math.max(0, Number(formData.tax.euVatRate) || 0),
+        ukVatRate: Math.max(0, Number(formData.tax.ukVatRate) || 0),
+      },
+      logistics: {
+        ...formData.logistics,
+        freeShippingThreshold: Math.max(0, Number(formData.logistics.freeShippingThreshold) || 0),
+        expressShippingRate: Math.max(0, Number(formData.logistics.expressShippingRate) || 0),
+        internationalShippingRate: Math.max(0, Number(formData.logistics.internationalShippingRate) || 0),
+      },
+    };
+    setFormData(sanitized);
+    updateSettings(sanitized);
   };
 
   return (
@@ -377,11 +405,11 @@ export default function AdminSettingsPage() {
             <label className="flex items-center gap-2 text-[13px] text-primary cursor-pointer select-none">
               <input
                 type="checkbox"
-                checked={formData.notifications.lowStockEmailAlerts}
+                checked={formData.notifications.emailOnLowStock}
                 onChange={(e) =>
                   setFormData({
                     ...formData,
-                    notifications: { ...formData.notifications, lowStockEmailAlerts: e.target.checked },
+                    notifications: { ...formData.notifications, emailOnLowStock: e.target.checked },
                   })
                 }
                 className="w-4 h-4 rounded text-primary focus:ring-primary accent-primary"
@@ -392,11 +420,11 @@ export default function AdminSettingsPage() {
             <label className="flex items-center gap-2 text-[13px] text-primary cursor-pointer select-none">
               <input
                 type="checkbox"
-                checked={formData.notifications.dailyDigestReport}
+                checked={formData.notifications.dailyDigest}
                 onChange={(e) =>
                   setFormData({
                     ...formData,
-                    notifications: { ...formData.notifications, dailyDigestReport: e.target.checked },
+                    notifications: { ...formData.notifications, dailyDigest: e.target.checked },
                   })
                 }
                 className="w-4 h-4 rounded text-primary focus:ring-primary accent-primary"

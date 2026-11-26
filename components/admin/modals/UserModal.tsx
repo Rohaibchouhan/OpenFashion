@@ -14,15 +14,14 @@ import {
 } from 'lucide-react';
 import {
   PERMISSION_MODULES,
-  USER_ROLES,
   getDefaultPermissionsForRole
 } from '@/lib/mock-data/admin/users';
-import { UserRole, UserStatus } from '@/types';
+import { UserRole, UserStatus, RolePermissionMap } from '@/types';
 
 type PermissionAction = 'view' | 'create' | 'edit' | 'delete';
 
 export default function UserModal() {
-  const { isUserModalOpen, editingUser, closeUserModal, addUser, updateUser } = useAdminStore();
+  const { isUserModalOpen, editingUser, closeUserModal, addUser, updateUser, users, roles } = useAdminStore();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -34,38 +33,55 @@ export default function UserModal() {
     permissions: getDefaultPermissionsForRole('Store Admin')
   });
 
+  const [nameError, setNameError] = useState('');
   const [emailError, setEmailError] = useState('');
 
   useEffect(() => {
     if (editingUser) {
+      const matchedRole = roles.find((r) => r.name === editingUser.role);
       setFormData({
         name: editingUser.name || '',
         email: editingUser.email || '',
         phone: editingUser.phone || '',
         avatar: editingUser.avatar || '',
         role: (editingUser.role || 'Store Admin') as UserRole,
-        status: (editingUser.status || 'Active') as UserStatus,
-        permissions: editingUser.permissions || getDefaultPermissionsForRole(editingUser.role || 'Store Admin')
+        status: (editingUser.status === 'Inactive' ? 'Inactive' : 'Active') as UserStatus,
+        permissions:
+          editingUser.permissions ||
+          matchedRole?.permissions ||
+          getDefaultPermissionsForRole(editingUser.role || 'Store Admin')
       });
+      setNameError('');
       setEmailError('');
     } else {
+      const defaultRole = roles.find((r) => r.name === 'Store Admin') || roles[0];
       setFormData({
         name: '',
         email: '',
         phone: '',
         avatar: '',
-        role: 'Store Admin',
+        role: defaultRole?.name || 'Store Admin',
         status: 'Active',
-        permissions: getDefaultPermissionsForRole('Store Admin')
+        permissions: defaultRole?.permissions || getDefaultPermissionsForRole('Store Admin')
       });
+      setNameError('');
       setEmailError('');
     }
-  }, [editingUser, isUserModalOpen]);
+  }, [editingUser, isUserModalOpen, roles]);
 
   if (!isUserModalOpen) return null;
 
+  const selectedRoleDef = roles.find((r) => r.name === formData.role);
+
+  const countEnabledModules = (perms: RolePermissionMap = {}) =>
+    PERMISSION_MODULES.filter((mod) => {
+      const m = perms[mod.id];
+      return m && (m.view || m.create || m.edit || m.delete);
+    }).length;
+
   const handleRoleChange = (newRole: UserRole) => {
-    const defaultPerms = getDefaultPermissionsForRole(newRole);
+    const matched = roles.find((r) => r.name === newRole);
+    const defaultPerms = matched?.permissions || getDefaultPermissionsForRole(newRole);
     setFormData((prev) => ({
       ...prev,
       role: newRole,
@@ -111,20 +127,38 @@ export default function UserModal() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    let hasError = false;
 
     if (!formData.name.trim()) {
-      return;
+      setNameError('Full name is required.');
+      hasError = true;
     }
 
-    if (!validateEmail(formData.email)) {
+    const normalizedEmail = formData.email.trim().toLowerCase();
+    if (!validateEmail(normalizedEmail)) {
       setEmailError('Please enter a valid email address.');
-      return;
+      hasError = true;
+    } else if (
+      users.some(
+        (u) => u.email.toLowerCase() === normalizedEmail && u.id !== editingUser?.id
+      )
+    ) {
+      setEmailError('A user with this email address already exists.');
+      hasError = true;
     }
+
+    if (hasError) return;
+
+    const payload = {
+      ...formData,
+      name: formData.name.trim(),
+      email: normalizedEmail,
+    };
 
     if (editingUser) {
-      updateUser(editingUser.id, formData);
+      updateUser(editingUser.id, payload);
     } else {
-      addUser(formData);
+      addUser(payload);
     }
   };
 
@@ -177,13 +211,20 @@ export default function UserModal() {
                   <UserIcon className="w-4 h-4 text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
-                    required
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      setNameError('');
+                    }}
                     placeholder="e.g. Jordan Hayes"
-                    className="w-full pl-9 pr-3 py-2 text-[13px] border border-border-subtle rounded-lg bg-surface-low focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary text-primary"
+                    className={`w-full pl-9 pr-3 py-2 text-[13px] border rounded-lg bg-surface-low focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary text-primary ${
+                      nameError ? 'border-accent-crimson ring-1 ring-accent-crimson' : 'border-border-subtle'
+                    }`}
                   />
                 </div>
+                {nameError && (
+                  <p className="text-[11.5px] text-accent-crimson mt-1">{nameError}</p>
+                )}
               </div>
 
               <div>
@@ -261,15 +302,20 @@ export default function UserModal() {
                   onChange={(e) => handleRoleChange(e.target.value as UserRole)}
                   className="mt-1 w-full text-[13px] border border-border-subtle rounded-lg px-3 py-2 bg-surface-low text-primary focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer font-medium"
                 >
-                  {USER_ROLES.map((role) => (
-                    <option key={role.name} value={role.name}>
+                  {roles.map((role) => (
+                    <option key={role.id} value={role.name}>
                       {role.name}
                     </option>
                   ))}
                 </select>
                 <p className="text-[11.5px] text-tertiary mt-1.5 leading-snug">
-                  {USER_ROLES.find((r) => r.name === formData.role)?.description}
+                  {selectedRoleDef?.description || 'Custom role configuration.'}
                 </p>
+                {selectedRoleDef && (
+                  <p className="text-[11px] font-medium text-primary mt-1">
+                    Role preset: {countEnabledModules(selectedRoleDef.permissions)} of {PERMISSION_MODULES.length} modules enabled
+                  </p>
+                )}
               </div>
 
               <div>
@@ -283,10 +329,9 @@ export default function UserModal() {
                 >
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
-                  <option value="Pending">Pending Invitation</option>
                 </select>
                 <p className="text-[11.5px] text-tertiary mt-1.5 leading-snug">
-                  Active users can log in. Inactive accounts are suspended. Pending users await invitation acceptance.
+                  Active users are enabled in this frontend demo. Inactive accounts are marked suspended.
                 </p>
               </div>
             </div>

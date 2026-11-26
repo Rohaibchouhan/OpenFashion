@@ -29,8 +29,8 @@ export default function AdminOrdersPage() {
   const [paymentFilter, setPaymentFilter] = useState('ALL');
 
   const filteredOrders = orders.filter((o) => {
-    const custName = o.customer?.name || (o as any).customer_name || '';
-    const custEmail = o.customer?.email || (o as any).customer_email || '';
+    const custName = o.customer?.name || o.customerName || '';
+    const custEmail = o.customer?.email || o.customerEmail || '';
     const matchesSearch =
       o.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       custName.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -51,21 +51,18 @@ export default function AdminOrdersPage() {
   });
 
   const handleExportCSV = () => {
-    triggerToast('Generating Orders Export (.csv)...');
-    setTimeout(() => {
-      let csv = 'Order ID,Customer Name,Customer Email,Date,Status,Payment Status,Total\n';
-      filteredOrders.forEach((o) => {
-        csv += `"${o.id}","${o.customer?.name || ''}","${o.customer?.email || ''}","${o.date}","${o.status}","${o.paymentStatus}",${o.total}\n`;
-      });
-      const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `velora_orders_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      triggerToast('Orders export (.csv) downloaded successfully.');
-    }, 500);
+    let csv = 'Order ID,Customer Name,Customer Email,Date,Status,Payment Status,Total\n';
+    filteredOrders.forEach((o) => {
+      csv += `"${o.id}","${o.customer?.name || o.customerName || ''}","${o.customer?.email || o.customerEmail || ''}","${o.date}","${o.status}","${o.paymentStatus}",${o.total}\n`;
+    });
+    const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `velora_orders_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    triggerToast('Orders export (.csv) downloaded.');
   };
 
   const statusTabs = [

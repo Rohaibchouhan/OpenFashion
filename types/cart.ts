@@ -27,3 +27,4 @@ export interface CartSummary {
   total: number;
   itemCount: number;
 }
+

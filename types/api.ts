@@ -1,22 +1,34 @@
-export interface ApiResponse<T = any> {
+import { User, Customer } from './user';
+import { Product } from './product';
+import { AppliedPromo } from './cart';
+
+export interface ApiResponse<T = unknown> {
   success?: boolean;
   data?: T;
   message?: string;
   errors?: Record<string, string[]> | null;
   status?: number;
   token?: string;
-  user?: any;
-  users?: any[];
-  customers?: any[];
-  cart?: any;
-  kpis?: any;
+  user?: User;
+  users?: User[];
+  customers?: Customer[];
+  product?: Product;
+  cart?: {
+    appliedPromo?: AppliedPromo;
+    [key: string]: unknown;
+  };
+  kpis?: {
+    totalRevenue: number;
+    totalOrders: number;
+    totalClients: number;
+  };
   meta?: {
     total?: number;
     page?: number;
     per_page?: number;
     last_page?: number;
   };
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface PaginatedResponse<T> {
@@ -35,6 +47,6 @@ export interface ApiError extends Error {
 export interface RequestOptions {
   method?: string;
   headers?: Record<string, string>;
-  body?: any;
-  params?: Record<string, any>;
+  body?: BodyInit | Record<string, unknown> | null;
+  params?: Record<string, string | number | boolean | undefined>;
 }

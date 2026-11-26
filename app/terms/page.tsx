@@ -22,7 +22,7 @@ export default function TermsPage() {
           <section className="space-y-3">
             <h2 className="font-serif text-lg font-medium text-on-surface">1. General Provisions</h2>
             <p>
-              By accessing the VELORA website or placing an acquisition through our digital terminal, you agree to abide by these Terms and Conditions. These terms govern the relationship between VELORA and you, the client.
+              By accessing the VELORA website or placing an acquisition through our online store, you agree to abide by these Terms and Conditions. These terms govern the relationship between VELORA and you, the client.
             </p>
           </section>
 

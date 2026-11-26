@@ -24,7 +24,7 @@ export default function ProductGrid({
     return (
       <div className="space-y-4">
         {products.map((product) => (
-          <ProductCard key={product.id} product={product} className="flex-row" />
+          <ProductCard key={product.id} product={product} viewMode="list" />
         ))}
       </div>
     );

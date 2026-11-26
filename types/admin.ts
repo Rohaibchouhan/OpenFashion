@@ -28,11 +28,14 @@ export interface InventoryVariant {
   size: string;
   color?: string;
   stock: number;
+  reserved?: number;
   available: number;
+  sku?: string;
 }
 
 export interface AdminInventoryItem {
   id: string;
+  productId?: string;
   sku: string;
   title?: string;
   productName?: string;
@@ -145,6 +148,7 @@ export interface Promotion {
   id: string;
   code: string;
   title?: string;
+  description?: string;
   type?: 'percentage' | 'fixed' | 'shipping' | string;
   discountType?: 'percentage' | 'fixed' | 'shipping' | string;
   value: number | string;
@@ -157,8 +161,44 @@ export interface Promotion {
   startDate?: string;
   endDate?: string;
   validUntil?: string;
+  createdAt?: string;
   scope?: string;
   applicableCategories?: string[];
+}
+
+export type AdminShipmentStatus =
+  | 'Pending'
+  | 'Processing'
+  | 'Packed'
+  | 'Shipped'
+  | 'In Transit'
+  | 'Out for Delivery'
+  | 'Delivered'
+  | 'Failed Delivery'
+  | 'Returned';
+
+export interface ShipmentMilestone {
+  id: string;
+  status: string;
+  location: string;
+  timestamp: string;
+  note?: string;
+}
+
+export interface AdminShipment {
+  id: string;
+  orderId: string;
+  customerName: string;
+  customerAddress?: string;
+  carrier: string;
+  service: string;
+  trackingNumber: string;
+  dispatchOrigin: string;
+  destination: string;
+  shippedDate: string;
+  estimatedDelivery: string;
+  status: AdminShipmentStatus;
+  milestones: ShipmentMilestone[];
 }
 
 export interface AdminSettings {
@@ -169,28 +209,24 @@ export interface AdminSettings {
     supportPhone: string;
     primaryCurrency: string;
     timeZone: string;
-    [key: string]: any;
   };
   tax: {
     standardTaxRate: number;
     euVatRate: number;
     ukVatRate: number;
     chargeTaxOnShipping: boolean;
-    [key: string]: any;
   };
   logistics: {
     freeShippingThreshold: number;
     expressShippingRate: number;
     internationalShippingRate: number;
     defaultPackaging: string;
-    [key: string]: any;
   };
   notifications: {
     emailOnNewOrder: boolean;
     emailOnLowStock: boolean;
     emailOnReturnRequest: boolean;
     dailyDigest: boolean;
-    [key: string]: any;
   };
 }
 
@@ -212,4 +248,30 @@ export interface InventoryValuation {
   reservedUnits?: number | string;
   lowStockCount?: number;
   outOfStockCount?: number;
+}
+
+export type AdminReviewStatus = 'Pending' | 'Published' | 'Rejected';
+
+export interface AdminReviewModerationEntry {
+  action: string;
+  timestamp: string;
+  note?: string;
+}
+
+export interface AdminReview {
+  id: string;
+  customerName: string;
+  customerEmail?: string;
+  productId: string;
+  productName: string;
+  productSku?: string;
+  productCategory?: string;
+  productImage?: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  content: string;
+  date: string;
+  isVerifiedPurchase: boolean;
+  status: AdminReviewStatus;
+  moderationHistory?: AdminReviewModerationEntry[];
 }

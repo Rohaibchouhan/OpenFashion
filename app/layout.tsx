@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 
 export const metadata: Metadata = {
-  title: 'VELORA — Fashion for Everyone | Modern Luxury E-Commerce & Atelier Operations',
+  title: "VELORA — Men's & Women's Luxury Clothing Store",
   description:
     'Experience VELORA: Architectural tailoring, pure cashmere knitwear, Grade 6A mulberry silks, and handcrafted Italian footwear designed for effortless elegance.',
   keywords: 'fashion, luxury, menswear, womenswear, footwear, cashmere, silk, bespoke tailoring, atelier',

@@ -51,7 +51,7 @@ export default function FAQPage() {
         },
         {
           q: 'How do I arrange doorstep courier pickup for returns?',
-          a: 'Simply visit our Returns Portal or contact private concierge with your order reference (e.g. VEL-89421). A prepaid digital DHL return waybill will be issued with same-day doorstep pickup options.',
+          a: 'Simply visit our Returns Portal or contact private concierge with your order reference. A prepaid digital DHL return waybill will be issued with same-day doorstep pickup options.',
         },
       ],
     },

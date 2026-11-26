@@ -3,21 +3,20 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
-import { useToastStore } from '@/store/toast-store';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
-  const { addToast } = useToastStore();
+  const [newsletterError, setNewsletterError] = useState('');
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes('@')) {
-      addToast('Please enter a valid email address.', 'error');
+      setNewsletterError('Please enter a valid email address.');
       return;
     }
+    setNewsletterError('');
     setSubscribed(true);
-    addToast('Welcome to the VELORA Circle. Check your inbox for your 15% code.', 'success');
   };
 
   return (
@@ -61,8 +60,9 @@ export default function Footer() {
                   </button>
                 </form>
               )}
+              {newsletterError && <p className="text-[11px] text-rose-600 mt-1.5">{newsletterError}</p>}
               <p className="text-[10px] text-secondary mt-2">
-                Receive 15% off your inaugural purchase and private lookbook access.
+                Receive updates on seasonal collections and private lookbook access.
               </p>
             </div>
           </div>

@@ -4,18 +4,18 @@ import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
-import { useToastStore } from '@/store/toast-store';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { addToast } = useToastStore();
 
-  const [email, setEmail] = useState('elena.vance@example.com');
-  const [password, setPassword] = useState('password123');
-  const [rememberMe, setRememberMe] = useState(true);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(false);
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotError, setForgotError] = useState('');
+  const [forgotSent, setForgotSent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleLogin = (e: FormEvent) => {
@@ -29,18 +29,17 @@ export default function LoginPage() {
       return;
     }
 
-    addToast('Welcome back, Elena Vance. Access granted to VELORA.', 'success');
     router.push('/account');
   };
 
   const handleForgotPassword = (e: FormEvent) => {
     e.preventDefault();
     if (!forgotEmail || !forgotEmail.includes('@')) {
-      addToast('Please enter a valid email address.', 'error');
+      setForgotError('Please enter a valid email address.');
       return;
     }
-    setShowForgotModal(false);
-    addToast('Password reset instructions dispatched to your email.', 'info');
+    setForgotError('');
+    setForgotSent(true);
   };
 
   return (
@@ -112,7 +111,7 @@ export default function LoginPage() {
                 className="w-4 h-4 accent-black"
               />
               <label htmlFor="remember" className="text-secondary cursor-pointer select-none">
-                Remember this terminal for 30 days
+                Keep me signed in
               </label>
             </div>
 
@@ -146,17 +145,28 @@ export default function LoginPage() {
               <input
                 type="email"
                 value={forgotEmail}
-                onChange={(e) => setForgotEmail(e.target.value)}
-                placeholder="elena.vance@example.com"
+                onChange={(e) => {
+                  setForgotEmail(e.target.value);
+                  setForgotError('');
+                }}
+                placeholder="name@domain.com"
                 className="w-full border border-surface-variant rounded p-3 bg-white focus:outline-none focus:border-black"
               />
+              {forgotError && <p className="text-rose-600">{forgotError}</p>}
+              {forgotSent && (
+                <p className="text-emerald-700">If an account exists for that email, reset instructions will be sent.</p>
+              )}
               <div className="flex gap-2 justify-end pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowForgotModal(false)}
+                  onClick={() => {
+                    setShowForgotModal(false);
+                    setForgotSent(false);
+                    setForgotError('');
+                  }}
                   className="px-4 py-2 border border-surface-variant rounded text-secondary hover:text-black"
                 >
-                  Cancel
+                  Close
                 </button>
                 <button
                   type="submit"

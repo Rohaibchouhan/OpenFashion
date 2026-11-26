@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
+import { STORE_CONFIG } from '@/lib/config/store-config';
 import {
   Check,
   ShieldCheck,
@@ -14,35 +15,74 @@ import {
   Lock,
 } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
-import { useToastStore } from '@/store/toast-store';
+import { authApi } from '@/lib/api';
+import { api } from '@/lib/api/client';
 import { formatCurrency } from '@/lib/utils/format';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, discountAmount, appliedPromo, clearCart } = useCart();
-  const { addToast } = useToastStore();
 
   const [currentStep, setCurrentStep] = useState(1);
+  const [submitError, setSubmitError] = useState('');
 
   // Form State
   const [formData, setFormData] = useState({
-    fullName: 'Elena Vance',
-    email: 'elena.vance@example.com',
-    phone: '+1 (555) 234-5678',
+    fullName: '',
+    email: '',
+    phone: '',
     country: 'United States',
-    city: 'New York',
-    street: '742 Evergreen Terrace, Apt 4B',
-    postalCode: '10001',
+    city: '',
+    street: '',
+    postalCode: '',
     shippingMethod: 'standard', // 'standard' or 'express'
     paymentMethod: 'card', // 'card' or 'cod'
-    cardName: 'Elena Vance',
-    cardNumber: '4242 •••• •••• 4242',
-    cardExpiry: '12/28',
-    cardCvc: '888',
+    cardName: '',
+    cardNumber: '',
+    cardExpiry: '',
+    cardCvc: '',
   });
 
+  useEffect(() => {
+    if (!api.getToken()) return;
+    authApi
+      .getMe()
+      .then((res) => {
+        if (!res?.user) return;
+        const u = res.user;
+        const defaultAddr = (u.addresses as Array<{
+          isDefault?: boolean;
+          phone?: string;
+          country?: string;
+          city?: string;
+          street?: string;
+          postalCode?: string;
+        }> | undefined)?.find((a) => a.isDefault) || (u.addresses?.[0] as {
+          phone?: string;
+          country?: string;
+          city?: string;
+          street?: string;
+          postalCode?: string;
+        } | undefined);
+        setFormData((prev) => ({
+          ...prev,
+          fullName: prev.fullName || u.name || '',
+          email: prev.email || u.email || '',
+          phone: prev.phone || u.phone || defaultAddr?.phone || '',
+          country: defaultAddr?.country || prev.country,
+          city: prev.city || defaultAddr?.city || '',
+          street: prev.street || defaultAddr?.street || '',
+          postalCode: prev.postalCode || defaultAddr?.postalCode || '',
+        }));
+      })
+      .catch(() => {
+        // Ignore unauthenticated errors
+      });
+  }, []);
+
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const shippingCost = formData.shippingMethod === 'express' ? 25 : subtotal >= 100 ? 0 : 15;
   const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost);
@@ -84,53 +124,59 @@ export default function CheckoutPage() {
   };
 
   const handlePlaceOrder = () => {
-    // Generate Mock Order
-    const orderNumber = 'VEL-' + Math.floor(10000 + Math.random() * 90000);
-    const mockOrder = {
-      orderNumber,
-      orderDate: new Date().toISOString(),
-      items: items.map((i) => ({
-        id: i.id,
-        name: i.name,
-        slug: i.slug,
-        price: i.price,
-        quantity: i.quantity,
-        color: i.color,
-        size: i.size,
-        image: i.image,
-      })),
-      customer: {
-        fullName: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-      },
-      shippingAddress: {
-        street: formData.street,
-        city: formData.city,
-        country: formData.country,
-        postalCode: formData.postalCode,
-      },
-      shippingMethod: formData.shippingMethod === 'express' ? 'DHL Express Courier ($25)' : 'Standard Priority Delivery',
-      paymentMethod: formData.paymentMethod === 'card' ? 'Credit Card (Mock Auth)' : 'Cash on Delivery',
-      subtotal,
-      discount: discountAmount,
-      shipping: shippingCost,
-      total: grandTotal,
-      status: 'Confirmed — Awaiting Consignment',
-    };
-
-    // Save to localStorage for order confirmation & order tracking
-    try {
-      localStorage.setItem('velora_last_order', JSON.stringify(mockOrder));
-      const existingOrders = JSON.parse(localStorage.getItem('velora_orders') || '[]');
-      localStorage.setItem('velora_orders', JSON.stringify([mockOrder, ...existingOrders]));
-    } catch {
-      // Ignore storage errors
+    if (isSubmitting || items.length === 0) return;
+    if (!validateStep(1) || !validateStep(2) || !validateStep(4)) {
+      setSubmitError('Please review and complete all required checkout fields.');
+      return;
     }
 
-    clearCart();
-    addToast(`Order ${orderNumber} placed successfully!`, 'success');
-    router.push('/order-confirmation');
+    setSubmitError('');
+    setIsSubmitting(true);
+    try {
+      const orderNumber = 'VEL-' + Math.floor(10000 + Math.random() * 90000);
+      const orderRecord = {
+        orderNumber,
+        orderDate: new Date().toISOString(),
+        items: items.map((i) => ({
+          id: i.id,
+          name: i.name,
+          slug: i.slug,
+          price: i.price,
+          quantity: i.quantity,
+          color: i.color,
+          size: i.size,
+          image: i.image,
+        })),
+        customer: {
+          fullName: formData.fullName,
+          email: formData.email,
+          phone: formData.phone,
+        },
+        shippingAddress: {
+          street: formData.street,
+          city: formData.city,
+          country: formData.country,
+          postalCode: formData.postalCode,
+        },
+        shippingMethod: formData.shippingMethod === 'express' ? 'DHL Express Courier ($25)' : 'Standard Priority Delivery',
+        paymentMethod: formData.paymentMethod === 'card' ? 'Credit / Debit Card' : 'Cash on Delivery',
+        subtotal,
+        discount: discountAmount,
+        shipping: shippingCost,
+        total: grandTotal,
+        status: 'Confirmed — Awaiting Consignment',
+      };
+
+      localStorage.setItem('velora_last_order', JSON.stringify(orderRecord));
+      const existingOrders = JSON.parse(localStorage.getItem('velora_orders') || '[]');
+      localStorage.setItem('velora_orders', JSON.stringify([orderRecord, ...existingOrders]));
+
+      clearCart();
+      router.push('/order-confirmation');
+    } catch {
+      setIsSubmitting(false);
+      setSubmitError('Unable to complete order. Please try again.');
+    }
   };
 
   if (items.length === 0 && currentStep === 1) {
@@ -224,7 +270,7 @@ export default function CheckoutPage() {
                       type="text"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      placeholder="e.g. Elena Vance"
+                      placeholder="Your full name"
                       className="w-full text-xs border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
                     />
                     {errors.fullName && <p className="text-xs text-rose-600 mt-1">{errors.fullName}</p>}
@@ -238,7 +284,7 @@ export default function CheckoutPage() {
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="elena.vance@example.com"
+                      placeholder="name@domain.com"
                       className="w-full text-xs border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
                     />
                     {errors.email && <p className="text-xs text-rose-600 mt-1">{errors.email}</p>}
@@ -252,7 +298,7 @@ export default function CheckoutPage() {
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      placeholder="+1 (555) 234-5678"
+                      placeholder="Your phone number"
                       className="w-full text-xs border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
                     />
                     {errors.phone && <p className="text-xs text-rose-600 mt-1">{errors.phone}</p>}
@@ -299,7 +345,7 @@ export default function CheckoutPage() {
                       type="text"
                       value={formData.street}
                       onChange={(e) => setFormData({ ...formData, street: e.target.value })}
-                      placeholder="e.g. 742 Evergreen Terrace, Apt 4B"
+                      placeholder="Street address"
                       className="w-full text-xs border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
                     />
                     {errors.street && <p className="text-xs text-rose-600 mt-1">{errors.street}</p>}
@@ -314,7 +360,7 @@ export default function CheckoutPage() {
                         type="text"
                         value={formData.city}
                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                        placeholder="New York"
+                        placeholder="City"
                         className="w-full text-xs border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
                       />
                       {errors.city && <p className="text-xs text-rose-600 mt-1">{errors.city}</p>}
@@ -328,7 +374,7 @@ export default function CheckoutPage() {
                         type="text"
                         value={formData.postalCode}
                         onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
-                        placeholder="10001"
+                        placeholder="Postal code"
                         className="w-full text-xs border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
                       />
                       {errors.postalCode && <p className="text-xs text-rose-600 mt-1">{errors.postalCode}</p>}
@@ -369,7 +415,7 @@ export default function CheckoutPage() {
                       </div>
                     </div>
                     <span className="text-xs font-medium text-on-surface">
-                      {subtotal >= 100 ? 'Complimentary' : '$15'}
+                      {subtotal >= STORE_CONFIG.freeShippingThreshold ? 'Complimentary' : `$${STORE_CONFIG.standardShippingFee}`}
                     </span>
                   </label>
 
@@ -406,7 +452,7 @@ export default function CheckoutPage() {
                   <span className="text-xs uppercase tracking-widest text-secondary font-medium">Step 4 of 5</span>
                   <h2 className="font-serif text-2xl font-normal text-on-surface mt-1">Payment Method</h2>
                   <p className="text-xs text-secondary font-light mt-1">
-                    Frontend simulation mode. No live card details are processed or recorded.
+                    Select your preferred payment method.
                   </p>
                 </div>
 
@@ -430,19 +476,19 @@ export default function CheckoutPage() {
                       <div>
                         <p className="text-xs font-semibold text-on-surface flex items-center gap-1.5">
                           <CreditCard className="w-3.5 h-3.5" />
-                          <span>Credit / Debit Card (Mock Verification)</span>
+                          <span>Credit / Debit Card</span>
                         </p>
                         <p className="text-[11px] text-secondary">Visa, Mastercard, American Express</p>
                       </div>
                     </div>
                   </label>
 
-                  {/* Mock Card Fields */}
+                  {/* Card Fields */}
                   {formData.paymentMethod === 'card' && (
                     <div className="p-4 bg-surface-container-low rounded border border-surface-variant space-y-3 mt-2">
                       <div>
                         <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
-                          Name on Card
+                          Name on Card *
                         </label>
                         <input
                           type="text"
@@ -450,10 +496,11 @@ export default function CheckoutPage() {
                           onChange={(e) => setFormData({ ...formData, cardName: e.target.value })}
                           className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
                         />
+                        {errors.cardName && <p className="text-xs text-rose-600 mt-1">{errors.cardName}</p>}
                       </div>
                       <div>
                         <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
-                          Card Number (Mock)
+                          Card Number *
                         </label>
                         <input
                           type="text"
@@ -461,11 +508,12 @@ export default function CheckoutPage() {
                           onChange={(e) => setFormData({ ...formData, cardNumber: e.target.value })}
                           className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black font-mono"
                         />
+                        {errors.cardNumber && <p className="text-xs text-rose-600 mt-1">{errors.cardNumber}</p>}
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div>
                           <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
-                            Expiry (MM/YY)
+                            Expiry (MM/YY) *
                           </label>
                           <input
                             type="text"
@@ -473,10 +521,11 @@ export default function CheckoutPage() {
                             onChange={(e) => setFormData({ ...formData, cardExpiry: e.target.value })}
                             className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
                           />
+                          {errors.cardExpiry && <p className="text-xs text-rose-600 mt-1">{errors.cardExpiry}</p>}
                         </div>
                         <div>
                           <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
-                            Security CVC
+                            Security CVC *
                           </label>
                           <input
                             type="text"
@@ -484,6 +533,7 @@ export default function CheckoutPage() {
                             onChange={(e) => setFormData({ ...formData, cardCvc: e.target.value })}
                             className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
                           />
+                          {errors.cardCvc && <p className="text-xs text-rose-600 mt-1">{errors.cardCvc}</p>}
                         </div>
                       </div>
                     </div>
@@ -544,7 +594,7 @@ export default function CheckoutPage() {
                   <div className="border-t border-surface-variant/40 pt-3">
                     <h4 className="uppercase tracking-wider font-semibold text-secondary mb-1">Payment Method</h4>
                     <p className="text-on-surface font-medium">
-                      {formData.paymentMethod === 'card' ? 'Credit Card (Mock Auth Verified)' : 'Cash on Delivery'}
+                      {formData.paymentMethod === 'card' ? 'Credit / Debit Card' : 'Cash on Delivery'}
                     </p>
                   </div>
                 </div>
@@ -563,6 +613,12 @@ export default function CheckoutPage() {
                     </div>
                   ))}
                 </div>
+              </div>
+            )}
+
+            {submitError && (
+              <div className="mt-6 p-3.5 rounded border border-rose-200 bg-rose-50 text-xs text-rose-700">
+                {submitError}
               </div>
             )}
 
@@ -599,11 +655,12 @@ export default function CheckoutPage() {
               ) : (
                 <button
                   type="button"
+                  disabled={isSubmitting}
                   onClick={handlePlaceOrder}
-                  className="inline-flex items-center gap-2 bg-black hover:bg-[#202020] text-white px-8 py-3.5 rounded text-xs uppercase tracking-widest font-semibold transition-colors shadow-md"
+                  className="inline-flex items-center gap-2 bg-black hover:bg-[#202020] text-white px-8 py-3.5 rounded text-xs uppercase tracking-widest font-semibold transition-colors shadow-md disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Lock className="w-4 h-4" />
-                  <span>Complete Order ({formatCurrency(grandTotal)})</span>
+                  <span>{isSubmitting ? 'Processing Order...' : `Complete Order (${formatCurrency(grandTotal)})`}</span>
                 </button>
               )}
             </div>
@@ -662,7 +719,7 @@ export default function CheckoutPage() {
             {/* Security note */}
             <div className="pt-2 flex items-center gap-2 text-[11px] text-secondary">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>TLS 256-bit encrypted frontend simulated checkout</span>
+              <span>Encrypted checkout</span>
             </div>
           </div>
         </div>

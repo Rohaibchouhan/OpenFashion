@@ -18,11 +18,17 @@ import { productsApi } from '@/lib/api/products';
 import { useCatalogStore } from '@/store/catalog-store';
 import { useCartStore } from '@/store/cart-store';
 import { useWishlist } from '@/hooks/use-wishlist';
-import { useToastStore } from '@/store/toast-store';
 import PriceDisplay from '@/components/products/PriceDisplay';
 import ProductGrid from '@/components/products/ProductGrid';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import SizeGuideModal from '@/components/common/SizeGuideModal';
+import {
+  findActiveVariant,
+  getVariantStock,
+  isColorAvailable,
+  isSizeAvailable,
+  getInitialSelection,
+} from '@/lib/utils/product-variants';
 import { Product } from '@/types/product';
 import { CartItem } from '@/types/cart';
 
@@ -35,14 +41,13 @@ interface ProductDetailPageProps {
 export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = params;
   const router = useRouter();
-  const { getProductBySlug, getRelatedProducts, fetchCatalog, isLoaded } = useCatalogStore();
+  const { products, getProductBySlug, getRelatedProducts, fetchCatalog, isLoaded } = useCatalogStore();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
 
   const { addItem } = useCartStore();
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const { addToast } = useToastStore();
 
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
@@ -50,6 +55,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const [quantity, setQuantity] = useState(1);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'details' | 'shipping'>('details');
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
 
   useEffect(() => {
     let isMounted = true;
@@ -59,19 +65,19 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
         const res = await productsApi.getProduct(slug);
         if (isMounted && res.product) {
           setProduct(res.product);
-          if (res.product.colors && res.product.colors.length > 0) {
-            setSelectedColor(res.product.colors[0].name);
-          }
-          if (res.product.sizes && res.product.sizes.length > 0) {
-            setSelectedSize(res.product.sizes[0]);
-          }
+          const initial = getInitialSelection(res.product);
+          setSelectedColor(initial.color);
+          setSelectedSize(initial.size);
+          setQuantity(1);
         }
       } catch {
         const found = getProductBySlug(slug);
         if (isMounted && found) {
           setProduct(found);
-          if (found.colors && found.colors.length > 0) setSelectedColor(found.colors[0].name);
-          if (found.sizes && found.sizes.length > 0) setSelectedSize(found.sizes[0]);
+          const initial = getInitialSelection(found);
+          setSelectedColor(initial.color);
+          setSelectedSize(initial.size);
+          setQuantity(1);
         }
       } finally {
         if (isMounted) setLoading(false);
@@ -82,12 +88,16 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     return () => { isMounted = false; };
   }, [slug, isLoaded, fetchCatalog, getProductBySlug]);
 
-  // Track Recently Viewed in localStorage
+  // Track & load Recently Viewed in localStorage
   useEffect(() => {
     if (!product) return;
     try {
       const stored = JSON.parse(localStorage.getItem('velora_recently_viewed') || '[]');
-      const updated = [product.id, ...stored.filter((id: string) => id !== product.id)].slice(0, 4);
+      const deduped = Array.isArray(stored)
+        ? stored.filter((id: unknown): id is string => typeof id === 'string' && id !== product.id)
+        : [];
+      setRecentlyViewedIds(deduped.slice(0, 4));
+      const updated = [product.id, ...deduped].slice(0, 5);
       localStorage.setItem('velora_recently_viewed', JSON.stringify(updated));
     } catch {
       // Ignore localStorage errors
@@ -110,27 +120,23 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   }
 
   // Dynamic variation matching
-  const activeVariant = product.variants?.find((v) => {
-    const matchColor = !selectedColor || v.color === selectedColor;
-    const matchSize = !selectedSize || v.size === selectedSize;
-    return matchColor && matchSize;
-  }) || product.variants?.[0];
-
+  const activeVariant = findActiveVariant(product, selectedColor, selectedSize);
   const currentPrice = activeVariant?.price ?? product.price;
   const currentOriginalPrice = activeVariant?.originalPrice ?? product.originalPrice;
-  const currentStock = activeVariant?.stock ?? product.stock ?? 10;
+  const currentStock = getVariantStock(product, activeVariant);
   const inStock = currentStock > 0;
   const currentSku = activeVariant?.sku || product.defaultSku || `VEL-${product.id}`;
 
   const relatedProducts = getRelatedProducts(product, 4);
+  const recentlyViewedProducts = recentlyViewedIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is Product => p !== undefined && p.id !== product.id);
   const isWishlisted = isInWishlist(product.id);
 
   const handleAddToCart = () => {
-    if (!inStock) {
-      addToast('Selected variation is currently out of stock.', 'error');
-      return;
-    }
+    if (!inStock) return;
 
+    const safeQuantity = Math.min(quantity, currentStock);
     const cartItem: CartItem = {
       id: product.id,
       slug: product.slug,
@@ -141,15 +147,15 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       color: selectedColor || undefined,
       size: selectedSize || undefined,
       sku: currentSku,
-      quantity,
+      quantity: safeQuantity,
       stock: currentStock,
     };
 
     addItem(cartItem);
-    addToast(`Added ${quantity}x "${product.name}" to your bag`, 'success');
   };
 
   const handleBuyNow = () => {
+    if (!inStock) return;
     handleAddToCart();
     router.push('/checkout');
   };
@@ -212,10 +218,28 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
           {/* Details & Purchasing Column (5 cols on Desktop) */}
           <div className="lg:col-span-5 flex flex-col justify-start">
             <div className="border-b border-surface-variant/70 pb-6 mb-6">
-              <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-secondary font-medium mb-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-wider text-secondary font-medium mb-2">
+                {(product as Product & { brand?: string }).brand && (
+                  <>
+                    <span className="text-on-surface font-semibold">
+                      {(product as Product & { brand?: string }).brand}
+                    </span>
+                    <span>•</span>
+                  </>
+                )}
                 <span>{product.categoryName || product.category}</span>
-                <span>•</span>
-                <span>{product.gender}</span>
+                {product.subcategory && (
+                  <>
+                    <span>•</span>
+                    <span>{product.subcategory.replace(/^(men|women|footwear|accessories)-/, '').replace(/-/g, ' ')}</span>
+                  </>
+                )}
+                {product.gender && (
+                  <>
+                    <span>•</span>
+                    <span>{product.gender}</span>
+                  </>
+                )}
               </div>
 
               <h1 className="font-serif text-3xl sm:text-4xl text-on-surface font-normal tracking-tight mb-3">
@@ -223,13 +247,17 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               </h1>
 
               {/* Rating and Reviews */}
-              <div className="flex items-center gap-3 text-xs text-secondary mb-4">
-                <div className="flex items-center gap-1 text-amber-500">
-                  <Star className="w-4 h-4 fill-current" />
-                  <span className="font-semibold text-on-surface">{product.rating ?? 5.0}</span>
-                </div>
-                <span>•</span>
-                <span className="text-secondary">{product.reviewsCount ?? (product as any).reviewCount ?? 12} Patron Reviews</span>
+              <div className="flex flex-wrap items-center gap-3 text-xs text-secondary mb-4">
+                {(product.rating ?? 0) > 0 && (
+                  <>
+                    <div className="flex items-center gap-1 text-amber-500">
+                      <Star className="w-4 h-4 fill-current" />
+                      <span className="font-semibold text-on-surface">{product.rating}</span>
+                    </div>
+                    <span>•</span>
+                  </>
+                )}
+                <span className="text-secondary">{product.reviewsCount ?? (product as { reviewCount?: number }).reviewCount ?? 0} Patron Reviews</span>
                 <span>•</span>
                 <span className="font-mono text-secondary">SKU: {currentSku}</span>
               </div>
@@ -245,9 +273,26 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               </div>
 
               {/* Short Description */}
-              <p className="text-xs sm:text-sm text-secondary font-light leading-relaxed">
-                {product.description}
-              </p>
+              {product.description && (
+                <p className="text-xs sm:text-sm text-secondary font-light leading-relaxed">
+                  {product.description}
+                </p>
+              )}
+
+              {(product.material || product.fit) && (
+                <div className="mt-4 pt-3 border-t border-surface-variant/40 flex flex-wrap gap-x-6 gap-y-1.5 text-xs text-secondary">
+                  {product.material && (
+                    <span>
+                      <strong className="font-medium text-on-surface">Material:</strong> {product.material}
+                    </span>
+                  )}
+                  {product.fit && (
+                    <span>
+                      <strong className="font-medium text-on-surface">Fit:</strong> {product.fit}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Variations 1: Color */}
@@ -259,36 +304,48 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                     <span className="text-secondary font-normal capitalize">{selectedColor}</span>
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
-                  {product.colors.map((c) => (
-                    <button
-                      key={c.name}
-                      onClick={() => {
-                        setSelectedColor(c.name);
-                        if (c.image) {
-                          const foundIndex = product.images.indexOf(c.image);
-                          if (foundIndex >= 0) setActiveImageIndex(foundIndex);
-                        }
-                      }}
-                      title={c.name}
-                      className={`group relative w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                        selectedColor === c.name
-                          ? 'ring-2 ring-black ring-offset-2'
-                          : 'hover:scale-110 opacity-80'
-                      }`}
-                      style={{ backgroundColor: c.hex }}
-                    >
-                      {selectedColor === c.name && (
-                        <Check
-                          className={`w-4 h-4 ${
-                            c.hex.toLowerCase() === '#ffffff' || c.hex.toLowerCase() === '#fffff0'
-                              ? 'text-black'
-                              : 'text-white'
-                          }`}
-                        />
-                      )}
-                    </button>
-                  ))}
+                <div className="flex flex-wrap items-center gap-3">
+                  {product.colors.map((c) => {
+                    const available = isColorAvailable(product, c.name);
+                    return (
+                      <button
+                        key={c.name}
+                        type="button"
+                        disabled={!available}
+                        onClick={() => {
+                          setSelectedColor(c.name);
+                          if (c.image) {
+                            const foundIndex = product.images.indexOf(c.image);
+                            if (foundIndex >= 0) setActiveImageIndex(foundIndex);
+                          }
+                          if (selectedSize && !isSizeAvailable(product, selectedSize, c.name)) {
+                            const nextSize = product.sizes?.find((sz) => isSizeAvailable(product, sz, c.name));
+                            if (nextSize) setSelectedSize(nextSize);
+                          }
+                          setQuantity(1);
+                        }}
+                        title={available ? c.name : `${c.name} (Out of stock)`}
+                        className={`group relative w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+                          selectedColor === c.name
+                            ? 'ring-2 ring-black ring-offset-2'
+                            : available
+                            ? 'hover:scale-110 opacity-85'
+                            : 'opacity-30 cursor-not-allowed'
+                        }`}
+                        style={{ backgroundColor: c.hex }}
+                      >
+                        {selectedColor === c.name && (
+                          <Check
+                            className={`w-4 h-4 ${
+                              c.hex.toLowerCase() === '#ffffff' || c.hex.toLowerCase() === '#fffff0'
+                                ? 'text-black'
+                                : 'text-white'
+                            }`}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -301,6 +358,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                     Select Size
                   </span>
                   <button
+                    type="button"
                     onClick={() => setIsSizeGuideOpen(true)}
                     className="flex items-center gap-1 text-secondary hover:text-black font-medium underline transition-colors"
                   >
@@ -309,19 +367,29 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {product.sizes.map((s) => (
-                    <button
-                      key={s}
-                      onClick={() => setSelectedSize(s)}
-                      className={`px-4 py-2 text-xs font-medium rounded border transition-colors ${
-                        selectedSize === s
-                          ? 'bg-primary text-white border-primary'
-                          : 'bg-white text-on-surface border-surface-variant hover:border-black'
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
+                  {product.sizes.map((s) => {
+                    const available = isSizeAvailable(product, s, selectedColor);
+                    return (
+                      <button
+                        key={s}
+                        type="button"
+                        disabled={!available}
+                        onClick={() => {
+                          setSelectedSize(s);
+                          setQuantity(1);
+                        }}
+                        className={`min-h-[40px] px-4 py-2 text-xs font-medium rounded border transition-colors ${
+                          selectedSize === s
+                            ? 'bg-primary text-white border-primary'
+                            : available
+                            ? 'bg-white text-on-surface border-surface-variant hover:border-black'
+                            : 'bg-surface-container-low text-secondary/50 border-surface-variant/50 line-through cursor-not-allowed'
+                        }`}
+                      >
+                        {s}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -335,7 +403,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               />
               <span className={inStock ? 'text-emerald-700 font-medium' : 'text-rose-700 font-medium'}>
                 {inStock
-                  ? `In Stock (${currentStock} pieces available at atelier)`
+                  ? `In Stock (${currentStock} pieces available)`
                   : 'Currently Out of Stock'}
               </span>
             </div>
@@ -346,6 +414,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 {/* Quantity */}
                 <div className="flex items-center border border-surface-variant rounded bg-white">
                   <button
+                    type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     className="px-3.5 py-3 text-secondary hover:text-black transition-colors"
                   >
@@ -353,8 +422,10 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   </button>
                   <span className="px-2 text-sm font-medium w-10 text-center">{quantity}</span>
                   <button
+                    type="button"
+                    disabled={!inStock || quantity >= currentStock}
                     onClick={() => setQuantity((q) => Math.min(currentStock, q + 1))}
-                    className="px-3.5 py-3 text-secondary hover:text-black transition-colors"
+                    className="px-3.5 py-3 text-secondary hover:text-black transition-colors disabled:opacity-40"
                   >
                     +
                   </button>
@@ -372,11 +443,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
                 {/* Wishlist */}
                 <button
-                  onClick={() => {
-                    const added = toggleWishlist(product);
-                    if (added) addToast(`Added "${product.name}" to wishlist`, 'success');
-                    else addToast(`Removed "${product.name}" from wishlist`, 'info');
-                  }}
+                  onClick={() => toggleWishlist(product)}
                   className={`p-3.5 rounded border transition-colors ${
                     isWishlisted
                       ? 'bg-primary text-white border-primary'
@@ -437,11 +504,27 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               </div>
 
               {activeTab === 'details' ? (
-                <ul className="space-y-2 text-xs text-secondary font-light list-disc pl-4 leading-relaxed">
-                  {product.details?.map((detail, idx) => (
-                    <li key={idx}>{detail}</li>
-                  ))}
-                </ul>
+                <div className="space-y-4">
+                  {product.details && product.details.length > 0 && (
+                    <ul className="space-y-2 text-xs text-secondary font-light list-disc pl-4 leading-relaxed">
+                      {product.details.map((detail, idx) => (
+                        <li key={idx}>{detail}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {product.care && product.care.length > 0 && (
+                    <div>
+                      <h4 className="text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                        Care Instructions
+                      </h4>
+                      <ul className="space-y-1.5 text-xs text-secondary font-light list-disc pl-4 leading-relaxed">
+                        {product.care.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
               ) : (
                 <div className="text-xs text-secondary font-light space-y-2 leading-relaxed">
                   <p>
@@ -462,51 +545,97 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             <div>
               <span className="text-xs uppercase tracking-widest text-secondary font-medium">Patron Feedback</span>
               <h3 className="font-serif text-2xl sm:text-3xl text-on-surface font-normal mt-1">
-                Verified Reviews ({product.reviewsCount ?? (product as any).reviewCount ?? 12})
+                Verified Reviews ({product.reviewsCount ?? (product as { reviewCount?: number }).reviewCount ?? 0})
               </h3>
             </div>
-            <div className="flex items-center gap-2 mt-4 sm:mt-0 text-amber-500">
-              <div className="flex">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-current" />
-                ))}
+            {(product.reviewsCount ?? (product as { reviewCount?: number }).reviewCount ?? 0) > 0 && (
+              <div className="flex items-center gap-2 mt-4 sm:mt-0 text-amber-500">
+                <div className="flex">
+                  {[...Array(5)].map((_, i) => (
+                    <Star key={i} className="w-4 h-4 fill-current" />
+                  ))}
+                </div>
+                <span className="text-sm font-semibold text-on-surface">{product.rating ?? 0} / 5.0</span>
               </div>
-              <span className="text-sm font-semibold text-on-surface">{product.rating ?? 5.0} / 5.0</span>
-            </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white p-6 rounded border border-surface-variant/40 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-on-surface">Harrison B. • Verified Buyer</span>
-                <span className="text-secondary">2 weeks ago</span>
-              </div>
-              <div className="flex text-amber-500">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                ))}
-              </div>
-              <p className="text-xs text-secondary font-light leading-relaxed">
-                Exceptional fit and fabric tactile feel. The tailoring holds its shape all day without creasing. Truly luxury quality.
-              </p>
-            </div>
+          {(() => {
+            const reviews = (product as {
+              reviews?: Array<{
+                id?: string | number;
+                authorName?: string;
+                rating?: number;
+                title?: string;
+                content?: string;
+                isVerifiedPurchase?: boolean;
+                createdAt?: string;
+              }>;
+            }).reviews;
 
-            <div className="bg-white p-6 rounded border border-surface-variant/40 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-on-surface">Mireille D. • Verified Buyer</span>
-                <span className="text-secondary">1 month ago</span>
-              </div>
-              <div className="flex text-amber-500">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-current" />
+            if (!reviews || reviews.length === 0) {
+              return (
+                <div className="bg-white p-8 rounded border border-surface-variant/40 text-center">
+                  <p className="text-sm text-secondary font-light">No reviews yet</p>
+                </div>
+              );
+            }
+
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {reviews.map((review, idx) => (
+                  <div key={review.id ?? idx} className="bg-white p-6 rounded border border-surface-variant/40 space-y-3">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-on-surface">
+                        {review.authorName || 'Customer'}
+                        {review.isVerifiedPurchase ? ' • Verified Buyer' : ''}
+                      </span>
+                      {review.createdAt && (
+                        <span className="text-secondary">
+                          {new Date(review.createdAt).toLocaleDateString()}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex text-amber-500">
+                      {[...Array(Math.max(0, Math.min(5, Math.round(review.rating ?? 5))))].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-current" />
+                      ))}
+                    </div>
+                    {review.title && (
+                      <h4 className="text-xs font-semibold text-on-surface">{review.title}</h4>
+                    )}
+                    {review.content && (
+                      <p className="text-xs text-secondary font-light leading-relaxed">
+                        {review.content}
+                      </p>
+                    )}
+                  </div>
                 ))}
               </div>
-              <p className="text-xs text-secondary font-light leading-relaxed">
-                The attention to detail on the seams and buttons is rare in modern fashion. Sizing advice was completely accurate.
-              </p>
-            </div>
-          </div>
+            );
+          })()}
         </section>
+
+        {/* Recently Viewed Products */}
+        {recentlyViewedProducts.length > 0 && (
+          <section className="my-16 pt-12 border-t border-surface-variant">
+            <div className="flex justify-between items-end mb-8">
+              <div>
+                <span className="text-xs uppercase tracking-widest text-secondary font-medium">Your History</span>
+                <h3 className="font-serif text-2xl sm:text-3xl text-on-surface font-normal mt-1">
+                  Recently Viewed
+                </h3>
+              </div>
+              <Link
+                href="/shop"
+                className="text-xs font-semibold uppercase tracking-widest text-primary hover:text-secondary underline"
+              >
+                Explore All
+              </Link>
+            </div>
+            <ProductGrid products={recentlyViewedProducts} />
+          </section>
+        )}
 
         {/* Related Products */}
         <section className="my-16 pt-12 border-t border-surface-variant">
@@ -529,7 +658,12 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       </div>
 
       {/* Size Guide Modal */}
-      <SizeGuideModal isOpen={isSizeGuideOpen} onClose={() => setIsSizeGuideOpen(false)} />
+      <SizeGuideModal
+        isOpen={isSizeGuideOpen}
+        onClose={() => setIsSizeGuideOpen(false)}
+        category={product.category}
+        gender={product.gender}
+      />
     </div>
   );
 }

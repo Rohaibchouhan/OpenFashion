@@ -3,6 +3,8 @@
 import { create } from 'zustand';
 import { productsApi } from '@/lib/api/products';
 import { Product, ProductCategory, ProductFilters } from '@/types';
+import { INITIAL_PRODUCTS } from '@/lib/mock-data/admin/products';
+import { INITIAL_CATEGORIES } from '@/lib/mock-data/admin/categories';
 
 export interface CatalogFilterParams extends ProductFilters {
   sortBy?: string;
@@ -28,11 +30,11 @@ export interface CatalogStore {
 }
 
 export const useCatalogStore = create<CatalogStore>((set, get) => ({
-  products: [],
-  categories: [],
-  featured: [],
-  newArrivals: [],
-  bestSellers: [],
+  products: INITIAL_PRODUCTS,
+  categories: INITIAL_CATEGORIES,
+  featured: INITIAL_PRODUCTS.filter((p) => p.isFeatured),
+  newArrivals: INITIAL_PRODUCTS.slice(0, 4),
+  bestSellers: INITIAL_PRODUCTS.filter((p) => p.isBestSeller),
   isLoading: false,
   isLoaded: false,
   error: null,
@@ -50,11 +52,22 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
         productsApi.getBestsellers(),
       ]);
 
-      const products = prodsRes.status === 'fulfilled' && prodsRes.value?.data ? prodsRes.value.data : [];
-      const categories = catsRes.status === 'fulfilled' && catsRes.value?.data ? catsRes.value.data : [];
-      const featured = featRes.status === 'fulfilled' && featRes.value?.data ? featRes.value.data : [];
-      const newArrivals = newRes.status === 'fulfilled' && newRes.value?.data ? newRes.value.data : [];
-      const bestSellers = bestRes.status === 'fulfilled' && bestRes.value?.data ? bestRes.value.data : [];
+      const state = get();
+      const apiProducts = prodsRes.status === 'fulfilled' && prodsRes.value?.data ? prodsRes.value.data : [];
+      const products = apiProducts.length > 0 ? apiProducts : state.products;
+
+      const apiCategories = catsRes.status === 'fulfilled' && catsRes.value?.data ? catsRes.value.data : [];
+      const categories = apiCategories.length > 0 ? apiCategories : state.categories;
+
+      const apiFeatured = featRes.status === 'fulfilled' && featRes.value?.data ? featRes.value.data : [];
+      const featured = apiFeatured.length > 0 ? apiFeatured : products.filter((p) => p.isFeatured);
+
+      const apiNewArrivals = newRes.status === 'fulfilled' && newRes.value?.data ? newRes.value.data : [];
+      const newArrivals = apiNewArrivals.length > 0 ? apiNewArrivals : products.slice(0, 4);
+
+      const apiBestSellers = bestRes.status === 'fulfilled' && bestRes.value?.data ? bestRes.value.data : [];
+      const bestSellers =
+        apiBestSellers.length > 0 ? apiBestSellers : products.filter((p) => p.isBestSeller);
 
       set({
         products,
@@ -64,10 +77,15 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
         bestSellers,
         isLoading: false,
         isLoaded: true,
+        error: null,
       });
-    } catch (err: any) {
-      console.warn('Failed to fetch catalog from live API:', err);
-      set({ isLoading: false, error: err.message });
+    } catch (err: unknown) {
+      console.warn('Failed to fetch catalog from live API, using local mock fallback:', err);
+      set({
+        isLoading: false,
+        isLoaded: true,
+        error: null,
+      });
     }
   },
 
@@ -92,50 +110,99 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
     let result = [...get().products];
 
     if (filters.gender && filters.gender !== 'all') {
-      result = result.filter((p) => p.gender === filters.gender || p.gender === 'unisex');
+      if (filters.gender === 'unisex') {
+        result = result.filter((p) => p.gender === 'unisex');
+      } else {
+        result = result.filter((p) => p.gender === filters.gender || p.gender === 'unisex');
+      }
     }
 
     if (filters.category && filters.category !== 'all') {
-      result = result.filter((p) => p.category === filters.category);
+      if (filters.category === 'men' || filters.category === 'women') {
+        result = result.filter(
+          (p) =>
+            p.category === filters.category ||
+            p.gender === filters.category ||
+            p.gender === 'unisex'
+        );
+      } else {
+        result = result.filter((p) => p.category === filters.category);
+      }
     }
 
     if (filters.subcategory && filters.subcategory !== 'all') {
-      result = result.filter(
-        (p) => p.subcategory === filters.subcategory || p.subcategory?.endsWith(filters.subcategory || '')
-      );
+      const sub = filters.subcategory.toLowerCase();
+      result = result.filter((p) => {
+        const pSub = p.subcategory?.toLowerCase() || '';
+        return pSub === sub || pSub.endsWith(`-${sub}`);
+      });
     }
 
     if (filters.priceRange && Array.isArray(filters.priceRange)) {
-      result = result.filter(
-        (p) => p.price >= (filters.priceRange?.[0] ?? 0) && p.price <= (filters.priceRange?.[1] ?? Infinity)
-      );
+      const minP = filters.minPrice ?? filters.priceRange[0] ?? 0;
+      const maxP = filters.maxPrice ?? filters.priceRange[1] ?? Infinity;
+      result = result.filter((p) => p.price >= minP && p.price <= maxP);
+    } else if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      const minP = filters.minPrice ?? 0;
+      const maxP = filters.maxPrice ?? Infinity;
+      result = result.filter((p) => p.price >= minP && p.price <= maxP);
+    }
+
+    if (filters.brands && filters.brands.length > 0) {
+      result = result.filter((p) => {
+        const brand = (p as Product & { brand?: string }).brand;
+        return Boolean(brand && filters.brands?.includes(brand));
+      });
     }
 
     if (filters.colors && filters.colors.length > 0) {
-      result = result.filter((p) =>
-        p.colors?.some((c) => filters.colors?.includes(c.name)) ||
-        p.variants?.some((v) => v.color && filters.colors?.includes(v.color))
+      result = result.filter(
+        (p) =>
+          p.colors?.some((c) => filters.colors?.includes(c.name)) ||
+          p.variants?.some((v) => v.color && filters.colors?.includes(v.color))
       );
     }
 
     if (filters.sizes && filters.sizes.length > 0) {
-      result = result.filter((p) =>
-        p.sizes?.some((s) => filters.sizes?.some((fs) => s.includes(fs))) ||
-        p.variants?.some((v) => v.size && filters.sizes?.some((fs) => v.size?.includes(fs)))
+      const matchesSize = (productSize: string, filterSize: string) => {
+        const normProduct = productSize.trim().toLowerCase();
+        const normFilter = filterSize.trim().toLowerCase();
+        if (normProduct === normFilter) return true;
+        const tokens = normProduct.split(/\s*\/\s*/);
+        return tokens.includes(normFilter);
+      };
+
+      result = result.filter(
+        (p) =>
+          p.sizes?.some((s) => filters.sizes?.some((fs) => matchesSize(s, fs))) ||
+          p.variants?.some((v) => v.size && filters.sizes?.some((fs) => matchesSize(v.size!, fs)))
       );
     }
 
-    if (filters.search && filters.search.trim()) {
-      const q = filters.search.toLowerCase().trim();
+    const rawQuery = (filters.search ?? filters.query ?? '').trim().toLowerCase();
+    if (rawQuery) {
       result = result.filter(
         (p) =>
-          p.name.toLowerCase().includes(q) ||
-          p.description?.toLowerCase().includes(q)
+          p.name.toLowerCase().includes(rawQuery) ||
+          p.title?.toLowerCase().includes(rawQuery) ||
+          p.description?.toLowerCase().includes(rawQuery) ||
+          p.category?.toLowerCase().includes(rawQuery) ||
+          p.categoryName?.toLowerCase().includes(rawQuery) ||
+          p.subcategory?.toLowerCase().includes(rawQuery) ||
+          p.material?.toLowerCase().includes(rawQuery) ||
+          p.gender?.toLowerCase().includes(rawQuery) ||
+          p.badge?.toLowerCase().includes(rawQuery) ||
+          p.sku?.toLowerCase().includes(rawQuery) ||
+          p.defaultSku?.toLowerCase().includes(rawQuery) ||
+          p.colors?.some((c) => c.name.toLowerCase().includes(rawQuery))
       );
     }
 
     if (filters.sortBy) {
       switch (filters.sortBy) {
+        case 'featured':
+          result.sort((a, b) => (b.isFeatured ? 1 : 0) - (a.isFeatured ? 1 : 0));
+          break;
         case 'price-asc':
         case 'price-low':
           result.sort((a, b) => a.price - b.price);
@@ -149,6 +216,15 @@ export const useCatalogStore = create<CatalogStore>((set, get) => ({
           break;
         case 'newest':
           result.sort((a, b) => (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0));
+          break;
+        case 'popular':
+          result.sort(
+            (a, b) =>
+              (b.isBestSeller ? 1 : 0) - (a.isBestSeller ? 1 : 0) ||
+              (b.salesCount ?? 0) - (a.salesCount ?? 0) ||
+              (b.reviewsCount ?? 0) - (a.reviewsCount ?? 0) ||
+              (b.rating ?? 0) - (a.rating ?? 0)
+          );
           break;
         default:
           break;

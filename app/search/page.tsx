@@ -2,20 +2,25 @@
 
 import { useState, useMemo, useEffect, Suspense, FormEvent } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Search, X, SlidersHorizontal } from 'lucide-react';
 import { useProducts } from '@/hooks/use-products';
 import ProductGrid from '@/components/products/ProductGrid';
 import ProductFilters, { FilterState } from '@/components/products/ProductFilters';
+import ActiveFilterChips from '@/components/products/ActiveFilterChips';
+import SortSelect from '@/components/products/SortSelect';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 function SearchPageContent() {
-  const { searchProducts } = useProducts();
+  const { searchProducts, isLoading, isLoaded, error, refetch } = useProducts();
   const searchParams = useSearchParams();
   const queryParam = searchParams.get('q') || '';
   const router = useRouter();
 
   const [searchQuery, setSearchQuery] = useState(queryParam);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 12;
   const [recentSearches, setRecentSearches] = useState(['Wool Coat', 'Silk Blouse', 'Loafers', 'Cashmere']);
 
   const [filters, setFilters] = useState<FilterState>({
@@ -32,12 +37,22 @@ function SearchPageContent() {
     setSearchQuery(queryParam);
   }, [queryParam]);
 
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, filters]);
+
   const searchResults = useMemo(() => {
     return searchProducts({
-      query: searchQuery,
+      search: searchQuery,
       ...filters,
     });
   }, [searchQuery, filters, searchProducts]);
+
+  const totalPages = Math.ceil(searchResults.length / itemsPerPage);
+  const paginatedResults = searchResults.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -133,19 +148,11 @@ function SearchPageContent() {
             {searchQuery ? ` for "${searchQuery}"` : ''}
           </span>
 
-          <div className="flex items-center gap-2 ml-auto">
-            <span className="text-secondary hidden sm:inline">Sort:</span>
-            <select
-              value={filters.sortBy}
-              onChange={(e) => setFilters((prev) => ({ ...prev, sortBy: e.target.value }))}
-              className="bg-white border border-surface-variant text-xs font-medium rounded px-3 py-2 text-on-surface focus:outline-none focus:border-black cursor-pointer"
-            >
-              <option value="featured">Featured Edit</option>
-              <option value="newest">Newest</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="popular">Popularity</option>
-            </select>
+          <div className="ml-auto">
+            <SortSelect
+              value={filters.sortBy || 'featured'}
+              onChange={(val) => setFilters((prev) => ({ ...prev, sortBy: val }))}
+            />
           </div>
         </div>
 
@@ -161,14 +168,86 @@ function SearchPageContent() {
           </aside>
 
           <main className="lg:col-span-3">
-            <ProductGrid
-              products={searchResults}
-              emptyMessage={
-                searchQuery
-                  ? `No pieces found matching "${searchQuery}". Please verify spelling or try exploring another category.`
-                  : 'Start typing above to search the VELORA catalogue.'
-              }
+            <ActiveFilterChips
+              filters={filters}
+              setFilters={setFilters}
+              onReset={handleResetFilters}
             />
+            {isLoading && !isLoaded ? (
+              <div className="py-16 text-center text-sm text-secondary font-light">
+                Loading products...
+              </div>
+            ) : error && searchResults.length === 0 ? (
+              <div className="py-16 text-center space-y-4 bg-white rounded border border-surface-variant/40 p-8">
+                <p className="text-sm text-secondary font-light">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="px-5 py-2.5 bg-primary text-white text-xs uppercase tracking-wider font-medium rounded hover:bg-[#252525] transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : searchResults.length === 0 ? (
+              <div className="py-16 text-center space-y-4 bg-white rounded border border-surface-variant/40 p-8">
+                <p className="text-sm text-secondary font-light">
+                  {searchQuery
+                    ? `No products found matching "${searchQuery}". Try adjusting your search or clearing filters.`
+                    : 'No products match your selected filters.'}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        router.push('/search');
+                      }}
+                      className="px-5 py-2.5 border border-surface-variant hover:border-black text-xs uppercase tracking-wider font-medium rounded transition-colors"
+                    >
+                      Clear Search
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-5 py-2.5 border border-surface-variant hover:border-black text-xs uppercase tracking-wider font-medium rounded transition-colors"
+                  >
+                    Reset Filters
+                  </button>
+                  <Link
+                    href="/shop"
+                    className="px-5 py-2.5 bg-primary text-white text-xs uppercase tracking-wider font-medium rounded hover:bg-[#252525] transition-colors"
+                  >
+                    Continue Shopping
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <>
+                <ProductGrid products={paginatedResults} />
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 pt-16 pb-8">
+                    {[...Array(totalPages)].map((_, i) => (
+                      <button
+                        key={i}
+                        onClick={() => {
+                          setCurrentPage(i + 1);
+                          window.scrollTo({ top: 300, behavior: 'smooth' });
+                        }}
+                        className={`w-9 h-9 rounded text-xs font-medium transition-colors ${
+                          currentPage === i + 1
+                            ? 'bg-primary text-white'
+                            : 'bg-white border border-surface-variant text-on-surface hover:border-black'
+                        }`}
+                      >
+                        {i + 1}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
           </main>
         </div>
       </div>

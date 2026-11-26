@@ -33,18 +33,7 @@ export default function AnnouncementBar() {
           >
             Help & FAQ
           </Link>
-          <span className="text-surface-variant">|</span>
-          <div className="relative flex items-center">
-            <select
-              aria-label="Currency"
-              defaultValue="USD"
-              className="bg-transparent text-[11px] font-medium uppercase tracking-wider text-on-secondary-fixed border-0 cursor-pointer pr-3 focus:ring-0 focus:outline-none appearance-none"
-            >
-              <option value="USD">USD ($)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
-            </select>
-          </div>
+
         </div>
       </div>
     </div>

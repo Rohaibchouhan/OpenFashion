@@ -49,21 +49,18 @@ export default function AdminInventoryPage() {
   });
 
   const handleExportCSV = () => {
-    triggerToast('Generating Inventory Valuation Report (.csv)...');
-    setTimeout(() => {
-      let csv = 'SKU,Product Name,Category,Gender,Total Stock,Reserved Stock,Available Stock,Unit Price,Valuation,Status\n';
-      filteredItems.forEach((item) => {
-        csv += `"${item.sku}","${item.productName}","${item.category}","${item.gender}",${item.totalStock},${item.reservedStock},${item.availableStock},${item.unitPrice},${item.totalValuation},"${item.status}"\n`;
-      });
-      const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `velora_inventory_report_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      triggerToast('Inventory report downloaded.');
-    }, 500);
+    let csv = 'SKU,Product Name,Category,Gender,Total Stock,Reserved Stock,Available Stock,Unit Price,Valuation,Status\n';
+    filteredItems.forEach((item) => {
+      csv += `"${item.sku}","${item.productName}","${item.category}","${item.gender}",${item.totalStock},${item.reservedStock},${item.availableStock},${item.unitPrice},${item.totalValuation},"${item.status}"\n`;
+    });
+    const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `velora_inventory_report_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    triggerToast('Inventory report (.csv) downloaded.');
   };
 
   const toggleExpand = (id: string) => {

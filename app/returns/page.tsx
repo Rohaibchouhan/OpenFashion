@@ -1,13 +1,61 @@
+'use client';
+
+import { useState, FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { checkoutApi } from '@/lib/api/checkout';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 export default function ReturnsPage() {
+  const [formData, setFormData] = useState({
+    orderNumber: '',
+    email: '',
+    itemName: '',
+    reason: 'size',
+    notes: '',
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (!formData.orderNumber.trim()) errs.orderNumber = 'Order reference is required';
+    if (!formData.email.trim() || !formData.email.includes('@')) errs.email = 'Valid email is required';
+    if (!formData.itemName.trim()) errs.itemName = 'Item name is required';
+    setErrors(errs);
+    if (Object.keys(errs).length > 0 || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await checkoutApi.submitReturn({
+        orderNumber: formData.orderNumber.trim(),
+        email: formData.email.trim(),
+        itemName: formData.itemName.trim(),
+        reason: formData.reason,
+        notes: formData.notes.trim(),
+      });
+      if (res && res.success === false) {
+        setSubmitError(res.message || 'Unable to submit return request.');
+        return;
+      }
+      setSubmitted(true);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to submit return request right now.';
+      setSubmitError(msg || 'Unable to submit return request right now.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   const steps = [
     {
       num: '01',
       title: 'Submit Digital Request',
-      description: 'Enter your order reference (e.g. VEL-89421) in your account portal to initiate returns or specify a replacement size.',
+      description: 'Enter your order reference in your account portal to initiate returns or specify a replacement size.',
     },
     {
       num: '02',
@@ -84,6 +132,127 @@ export default function ReturnsPage() {
               <strong>Original Packaging:</strong> Please return garments inside their original linen garment covers, boxes, and cedar dust bags.
             </li>
           </ul>
+        </div>
+
+        {/* Return Request Form */}
+        <div className="bg-white rounded-lg border border-surface-variant/50 p-8 shadow-xs mb-12">
+          <h2 className="font-serif text-2xl font-normal text-on-surface mb-2">
+            Submit a Return Request
+          </h2>
+          <p className="text-xs text-secondary font-light mb-6">
+            Provide your order reference and item details to initiate a return or size exchange.
+          </p>
+
+          {submitted ? (
+            <div className="p-6 bg-emerald-50 border border-emerald-200 rounded text-center space-y-3">
+              <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
+              <h3 className="font-serif text-lg text-on-surface">Return Request Received</h3>
+              <p className="text-xs text-secondary max-w-md mx-auto">
+                Your return request for order <span className="font-mono text-on-surface">{formData.orderNumber}</span> has been submitted.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSubmitted(false);
+                  setFormData({ orderNumber: '', email: '', itemName: '', reason: 'size', notes: '' });
+                }}
+                className="text-xs uppercase tracking-wider font-semibold underline text-primary"
+              >
+                Submit Another Request
+              </button>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              {submitError && (
+                <div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700">
+                  {submitError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    Order Reference *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.orderNumber}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, orderNumber: e.target.value }))}
+                    placeholder="Your order number"
+                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black font-mono"
+                  />
+                  {errors.orderNumber && <p className="text-rose-600 mt-1">{errors.orderNumber}</p>}
+                </div>
+
+                <div>
+                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    value={formData.email}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                    placeholder="name@domain.com"
+                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                  />
+                  {errors.email && <p className="text-rose-600 mt-1">{errors.email}</p>}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    Item Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.itemName}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, itemName: e.target.value }))}
+                    placeholder="Product name"
+                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                  />
+                  {errors.itemName && <p className="text-rose-600 mt-1">{errors.itemName}</p>}
+                </div>
+
+                <div>
+                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    Reason
+                  </label>
+                  <select
+                    value={formData.reason}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, reason: e.target.value }))}
+                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black cursor-pointer"
+                  >
+                    <option value="size">Size / Fit Exchange</option>
+                    <option value="damaged">Damaged or Defective</option>
+                    <option value="not_as_expected">Not as Expected</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                  Additional Details
+                </label>
+                <textarea
+                  rows={3}
+                  value={formData.notes}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, notes: e.target.value }))}
+                  placeholder="Optional details about your return or preferred exchange size"
+                  className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-primary hover:bg-[#252525] text-white px-6 py-3 rounded uppercase tracking-widest font-semibold transition-colors disabled:opacity-60"
+              >
+                {isSubmitting ? 'Submitting Request...' : 'Submit Return Request'}
+              </button>
+            </form>
+          )}
         </div>
 
         {/* Contact CTA */}

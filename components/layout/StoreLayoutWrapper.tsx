@@ -6,7 +6,6 @@ import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import CartDrawer from '@/components/cart/CartDrawer';
 import QuickViewModal from '@/components/common/QuickViewModal';
-import ToastContainer from '@/components/common/ToastContainer';
 import { useCatalogStore } from '@/store/catalog-store';
 
 export interface StoreLayoutWrapperProps {
@@ -34,7 +33,6 @@ export default function StoreLayoutWrapper({ children }: StoreLayoutWrapperProps
       <main className="flex-1">{children}</main>
       <CartDrawer />
       <QuickViewModal />
-      <ToastContainer />
       <Footer />
     </>
   );

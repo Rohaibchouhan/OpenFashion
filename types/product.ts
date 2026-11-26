@@ -8,6 +8,7 @@ export interface ProductVariant {
   id?: string | number;
   sku?: string;
   color?: string;
+  colorHex?: string;
   size?: string;
   price?: number;
   originalPrice?: number;
@@ -20,6 +21,7 @@ export interface ProductCategory {
   id: string;
   name: string;
   slug: string;
+  parentCategory?: string;
   description?: string;
   image?: string;
   itemCount?: number;
@@ -39,7 +41,9 @@ export interface Product {
   slug: string;
   name: string;
   title?: string;
+  brand?: string;
   price: number;
+  salePrice?: number;
   originalPrice?: number;
   discount?: number | null;
   category: string;
@@ -54,6 +58,9 @@ export interface Product {
   care?: string[];
   fit?: string;
   material?: string;
+  pattern?: string;
+  season?: string;
+  createdAt?: string;
   badge?: string | null;
   isFeatured?: boolean;
   isNewArrival?: boolean;
@@ -84,6 +91,7 @@ export interface ProductFilters {
   priceRange?: [number, number];
   colors?: string[];
   sizes?: string[];
+  brands?: string[];
   sort?: string;
   search?: string;
   inStockOnly?: boolean;

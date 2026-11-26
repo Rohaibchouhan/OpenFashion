@@ -2,7 +2,6 @@
 
 import { Heart } from 'lucide-react';
 import { useWishlist } from '@/hooks/use-wishlist';
-import { useToastStore } from '@/store/toast-store';
 import { Product } from '@/types';
 
 export interface WishlistButtonProps {
@@ -17,18 +16,12 @@ export default function WishlistButton({
   iconClassName = 'w-5 h-5',
 }: WishlistButtonProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
-  const { addToast } = useToastStore();
   const inWishlist = isInWishlist(product.id);
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const added = toggleWishlist(product);
-    if (added) {
-      addToast(`Added "${product.name}" to your wishlist`, 'success');
-    } else {
-      addToast(`Removed "${product.name}" from your wishlist`, 'info');
-    }
+    toggleWishlist(product);
   };
 
   return (

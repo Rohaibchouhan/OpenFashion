@@ -1,11 +1,15 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import Image from 'next/image';
-import { SlidersHorizontal, ChevronDown, Grid, List } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { SlidersHorizontal, Grid, List } from 'lucide-react';
 import { useCatalogStore } from '@/store/catalog-store';
 import ProductGrid from '@/components/products/ProductGrid';
 import ProductFilters, { FilterState } from '@/components/products/ProductFilters';
+import ActiveFilterChips from '@/components/products/ActiveFilterChips';
+import SortSelect from '@/components/products/SortSelect';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 interface CategoryPageProps {
@@ -14,9 +18,11 @@ interface CategoryPageProps {
   };
 }
 
-export default function CategoryPage({ params }: CategoryPageProps) {
-  const { slug } = params;
-  const { categories, products, isLoaded, isLoading, fetchCatalog } = useCatalogStore();
+function CategoryPageContent({ slug }: { slug: string }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlSubcategory = searchParams.get('subcategory') || 'all';
+  const { categories, isLoaded, isLoading, error, fetchCatalog, searchProducts } = useCatalogStore();
 
   useEffect(() => {
     if (!isLoaded && !isLoading) {
@@ -35,53 +41,43 @@ export default function CategoryPage({ params }: CategoryPageProps) {
     subcategories: [] as Array<{ id: string; name: string; slug: string }>,
   };
 
-  const [activeSubcategory, setActiveSubcategory] = useState('all');
+  const [activeSubcategory, setActiveSubcategory] = useState(urlSubcategory);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
 
   const [filters, setFilters] = useState<FilterState>({
     gender: slug === 'men' ? 'men' : slug === 'women' ? 'women' : 'all',
     category: slug,
-    subcategory: 'all',
+    subcategory: urlSubcategory,
     priceRange: [0, 1500],
     sizes: [],
     colors: [],
     sortBy: 'featured',
   });
 
+  useEffect(() => {
+    setActiveSubcategory(urlSubcategory);
+    setFilters((prev) => ({
+      ...prev,
+      gender: slug === 'men' ? 'men' : slug === 'women' ? 'women' : prev.gender,
+      category: slug,
+      subcategory: urlSubcategory,
+    }));
+  }, [slug, urlSubcategory]);
+
+  const handleSubcategoryChange = (subSlug: string) => {
+    setActiveSubcategory(subSlug);
+    setFilters((prev) => ({ ...prev, subcategory: subSlug }));
+    const nextUrl = subSlug === 'all' ? `/categories/${slug}` : `/categories/${slug}?subcategory=${encodeURIComponent(subSlug)}`;
+    router.replace(nextUrl, { scroll: false });
+  };
+
   const categoryProducts = useMemo(() => {
-    return products.filter((p) => {
-      // Must match category
-      if (p.category !== slug) return false;
-
-      // Subcategory filter
-      if (activeSubcategory !== 'all' && p.subcategory !== activeSubcategory) return false;
-
-      // Price filter
-      const [minP, maxP] = filters.priceRange || [0, 1500];
-      if (p.price < minP || p.price > maxP) return false;
-
-      // Color filter
-      if (filters.colors && filters.colors.length > 0 && p.colors) {
-        const hasColor = p.colors.some((c) => filters.colors!.includes(c.name));
-        if (!hasColor) return false;
-      }
-
-      // Size filter
-      if (filters.sizes && filters.sizes.length > 0 && p.sizes) {
-        const hasSize = p.sizes.some((s) => filters.sizes!.some((fs) => s.includes(fs)));
-        if (!hasSize) return false;
-      }
-
-      return true;
-    }).sort((a, b) => {
-      if (filters.sortBy === 'price-low') return a.price - b.price;
-      if (filters.sortBy === 'price-high') return b.price - a.price;
-      if (filters.sortBy === 'newest') return (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0);
-      if (filters.sortBy === 'popular') return (b.rating || 0) * (b.reviewsCount || 0) - (a.rating || 0) * (a.reviewsCount || 0);
-      return 0;
+    return searchProducts({
+      ...filters,
+      subcategory: activeSubcategory,
     });
-  }, [slug, activeSubcategory, filters, products]);
+  }, [activeSubcategory, filters, searchProducts]);
 
   const handleResetFilters = () => {
     setActiveSubcategory('all');
@@ -94,6 +90,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
       colors: [],
       sortBy: 'featured',
     });
+    router.replace(`/categories/${slug}`, { scroll: false });
   };
 
   const subcategoriesList = (category.subcategories || []) as Array<{ id: string; name: string; slug: string }>;
@@ -143,7 +140,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
         {/* Subcategory Pills Navigation */}
         <div className="flex items-center gap-2 overflow-x-auto pb-4 mb-8 pt-2 scrollbar-none">
           <button
-            onClick={() => setActiveSubcategory('all')}
+            onClick={() => handleSubcategoryChange('all')}
             className={`px-4 py-2 rounded text-xs uppercase tracking-wider font-medium whitespace-nowrap transition-colors ${
               activeSubcategory === 'all'
                 ? 'bg-primary text-white'
@@ -155,7 +152,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           {subcategoriesList.map((sub) => (
             <button
               key={sub.id}
-              onClick={() => setActiveSubcategory(sub.slug)}
+              onClick={() => handleSubcategoryChange(sub.slug)}
               className={`px-4 py-2 rounded text-xs uppercase tracking-wider font-medium whitespace-nowrap transition-colors ${
                 activeSubcategory === sub.slug
                   ? 'bg-primary text-white'
@@ -182,20 +179,11 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           </span>
 
           <div className="flex items-center gap-4 ml-auto">
-            <div className="relative">
-              <select
-                value={filters.sortBy}
-                onChange={(e) => setFilters((prev) => ({ ...prev, sortBy: e.target.value }))}
-                className="bg-white border border-surface-variant text-xs font-medium rounded px-3 py-2 pr-8 text-on-surface focus:outline-none focus:border-black appearance-none cursor-pointer"
-              >
-                <option value="featured">Featured Edit</option>
-                <option value="newest">Newest Arrivals</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="popular">Customer Acclaim</option>
-              </select>
-              <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-secondary" />
-            </div>
+            <SortSelect
+              value={filters.sortBy || 'featured'}
+              onChange={(val) => setFilters((prev) => ({ ...prev, sortBy: val }))}
+              showLabel={false}
+            />
 
             <div className="hidden sm:flex items-center border border-surface-variant rounded bg-white overflow-hidden">
               <button
@@ -230,11 +218,56 @@ export default function CategoryPage({ params }: CategoryPageProps) {
           </aside>
 
           <main className="lg:col-span-3">
-            <ProductGrid
-              products={categoryProducts}
-              viewMode={viewMode}
-              emptyMessage={`No ${(category as { shortName?: string }).shortName || category.name} pieces match your selected filters.`}
+            <ActiveFilterChips
+              filters={filters}
+              setFilters={setFilters}
+              onReset={handleResetFilters}
+              defaultCategory={slug}
+              defaultGender={slug === 'men' ? 'men' : slug === 'women' ? 'women' : 'all'}
             />
+            {isLoading && !isLoaded ? (
+              <div className="py-16 text-center text-sm text-secondary font-light">
+                Loading collection...
+              </div>
+            ) : error && categoryProducts.length === 0 ? (
+              <div className="py-16 text-center space-y-4 bg-white rounded border border-surface-variant/40 p-8">
+                <p className="text-sm text-secondary font-light">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchCatalog()}
+                  className="px-5 py-2.5 bg-primary text-white text-xs uppercase tracking-wider font-medium rounded hover:bg-[#252525] transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : categoryProducts.length === 0 ? (
+              <div className="py-16 text-center space-y-4 bg-white rounded border border-surface-variant/40 p-8">
+                <p className="text-sm text-secondary font-light">
+                  No {(category as { shortName?: string }).shortName || category.name} pieces match your selected filters.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={handleResetFilters}
+                    className="px-5 py-2.5 border border-surface-variant hover:border-black text-xs uppercase tracking-wider font-medium rounded transition-colors"
+                  >
+                    Reset Filters
+                  </button>
+                  <Link
+                    href="/shop"
+                    className="px-5 py-2.5 bg-primary text-white text-xs uppercase tracking-wider font-medium rounded hover:bg-[#252525] transition-colors"
+                  >
+                    Continue Shopping
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <ProductGrid
+                products={categoryProducts}
+                viewMode={viewMode}
+                emptyMessage={`No ${(category as { shortName?: string }).shortName || category.name} pieces match your selected filters.`}
+              />
+            )}
           </main>
         </div>
       </div>
@@ -261,5 +294,13 @@ export default function CategoryPage({ params }: CategoryPageProps) {
         </div>
       )}
     </div>
+  );
+}
+
+export default function CategoryPage({ params }: CategoryPageProps) {
+  return (
+    <Suspense fallback={<div className="min-h-screen py-20 text-center text-xs text-secondary">Loading Collection...</div>}>
+      <CategoryPageContent slug={params.slug} />
+    </Suspense>
   );
 }

@@ -12,6 +12,8 @@ export interface UseProductsReturn {
   newArrivals: Product[];
   bestSellers: Product[];
   isLoading: boolean;
+  isLoaded: boolean;
+  error: string | null;
   getProductBySlug: (slug: string) => Product | null;
   getProductById: (id: string) => Product | null;
   getRelatedProducts: (product: Product, limit?: number) => Product[];
@@ -28,6 +30,7 @@ export function useProducts(filterParams?: CatalogFilterParams): UseProductsRetu
     bestSellers,
     isLoading,
     isLoaded,
+    error,
     fetchCatalog,
     getProductBySlug,
     getProductById,
@@ -54,6 +57,8 @@ export function useProducts(filterParams?: CatalogFilterParams): UseProductsRetu
     newArrivals,
     bestSellers,
     isLoading,
+    isLoaded,
+    error,
     getProductBySlug,
     getProductById,
     getRelatedProducts,

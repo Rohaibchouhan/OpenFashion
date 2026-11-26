@@ -40,54 +40,55 @@ interface OrderConfirmationData {
 
 export default function OrderConfirmationPage() {
   const [order, setOrder] = useState<OrderConfirmationData | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem('velora_last_order');
       if (stored) {
         setOrder(JSON.parse(stored));
-      } else {
-        // Fallback default sample order
-        setOrder({
-          orderNumber: 'VEL-89421',
-          orderDate: new Date().toISOString(),
-          customer: {
-            fullName: 'Elena Vance',
-            email: 'elena.vance@example.com',
-            phone: '+1 (555) 234-5678',
-          },
-          shippingAddress: {
-            street: '742 Evergreen Terrace, Apt 4B',
-            city: 'New York',
-            postalCode: '10001',
-            country: 'United States',
-          },
-          shippingMethod: 'DHL Express Luxury Freight',
-          paymentMethod: 'Credit Card (Mock Auth Verified)',
-          subtotal: 580,
-          discount: 87,
-          shipping: 0,
-          total: 493,
-          items: [
-            {
-              id: 'prod-01',
-              name: 'Structured Double-Breasted Wool Coat',
-              price: 580,
-              quantity: 1,
-              color: 'Camel',
-              size: '48 / M',
-              image:
-                'https://lh3.googleusercontent.com/aida-public/AB6AXuB0PeWF34qbvg5m6bOB09UQx61iMvtP2ywEjvV-mgHkc8Y743EtKyCgPvbQcWUdjqpZEHH5nuWwHpHvH-OdzGg9c5EiG7Rod35M6kbDOWejt0p8XN65HPa2dM7LKODlWXKtAJnoDTzLt4Q2pEha0jK6mHsbXd9j6c_C5svDd5L25h5PzMXhMJgqY9p1XQj9xxCs__PLd3qhKI_ZszDNvXjn6B5EXpOUAPYmG9Duwz4Q',
-            },
-          ],
-        });
       }
     } catch {
       // Ignore
+    } finally {
+      setIsLoaded(true);
     }
   }, []);
 
-  if (!order) return null;
+  if (!isLoaded) return null;
+
+  if (!order) {
+    return (
+      <div className="w-full bg-surface min-h-[70vh] py-12">
+        <div className="w-full max-w-2xl mx-auto px-5 md:px-10 text-center space-y-6">
+          <Breadcrumbs items={[{ label: 'Order Confirmation' }]} />
+          <div className="bg-white rounded-lg border border-surface-variant/60 p-8 sm:p-12 shadow-xs space-y-4">
+            <h1 className="font-serif text-2xl sm:text-3xl font-normal text-on-surface">
+              No Order Confirmation Found
+            </h1>
+            <p className="text-sm text-secondary font-light max-w-md mx-auto">
+              We could not find a recent order confirmation in this session. You can view your order history in your account or continue shopping.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-2 bg-primary hover:bg-[#252525] text-white px-6 py-3 rounded text-xs uppercase tracking-widest font-semibold transition-colors"
+              >
+                <span>Continue Shopping</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/account"
+                className="inline-flex items-center gap-2 border border-surface-variant hover:border-black text-on-surface px-6 py-3 rounded text-xs uppercase tracking-widest font-semibold transition-colors"
+              >
+                <span>View Account</span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full bg-surface min-h-screen py-8">

@@ -1,15 +1,17 @@
 'use client';
 
-import { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { SlidersHorizontal, Grid, List, ChevronDown } from 'lucide-react';
+import { SlidersHorizontal, Grid, List } from 'lucide-react';
 import ProductGrid from '@/components/products/ProductGrid';
 import ProductFilters, { FilterState } from '@/components/products/ProductFilters';
+import ActiveFilterChips from '@/components/products/ActiveFilterChips';
+import SortSelect from '@/components/products/SortSelect';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import { useProducts } from '@/hooks/use-products';
 
 function ShopContent() {
-  const { searchProducts } = useProducts();
+  const { searchProducts, isLoading, isLoaded, error, refetch } = useProducts();
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const initialFilter = searchParams.get('filter') || 'all';
@@ -28,6 +30,18 @@ function ShopContent() {
     colors: [],
     sortBy: initialFilter === 'sale' ? 'price-low' : initialFilter === 'new' ? 'newest' : 'featured',
   });
+
+  useEffect(() => {
+    setFilters((prev) => ({
+      ...prev,
+      category: initialCategory,
+      sortBy: initialFilter === 'sale' ? 'price-low' : initialFilter === 'new' ? 'newest' : prev.sortBy,
+    }));
+  }, [initialCategory, initialFilter]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filters, initialFilter]);
 
   const filteredProducts = useMemo(() => {
     let result = searchProducts(filters);
@@ -73,9 +87,6 @@ function ShopContent() {
                 All Collections
               </h1>
             </div>
-            <p className="text-xs sm:text-sm text-secondary font-light max-w-sm">
-              Discover {filteredProducts.length} meticulously engineered pieces, tailored from virgin wools, pure silk, and Italian leather.
-            </p>
           </div>
         </div>
 
@@ -99,23 +110,10 @@ function ShopContent() {
           {/* Right Toolbar Controls */}
           <div className="flex items-center gap-4 ml-auto">
             {/* Sort Select */}
-            <div className="flex items-center gap-2">
-              <span className="text-secondary hidden sm:inline">Sort By:</span>
-              <div className="relative">
-                <select
-                  value={filters.sortBy}
-                  onChange={(e) => setFilters((prev) => ({ ...prev, sortBy: e.target.value }))}
-                  className="bg-white border border-surface-variant text-xs font-medium rounded px-3 py-2 pr-8 text-on-surface focus:outline-none focus:border-black appearance-none cursor-pointer"
-                >
-                  <option value="featured">Featured Edit</option>
-                  <option value="newest">Newest Arrivals</option>
-                  <option value="price-low">Price: Low to High</option>
-                  <option value="price-high">Price: High to Low</option>
-                  <option value="popular">Customer Acclaim</option>
-                </select>
-                <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-secondary" />
-              </div>
-            </div>
+            <SortSelect
+              value={filters.sortBy || 'featured'}
+              onChange={(val) => setFilters((prev) => ({ ...prev, sortBy: val }))}
+            />
 
             {/* View Grid/List Mode */}
             <div className="hidden sm:flex items-center border border-surface-variant rounded bg-white overflow-hidden">
@@ -155,11 +153,46 @@ function ShopContent() {
 
           {/* Product Grid Area */}
           <main className="lg:col-span-3">
-            <ProductGrid
-              products={paginatedProducts}
-              viewMode={viewMode}
-              emptyMessage="No pieces match your selected refinements. Try resetting your filters."
+            <ActiveFilterChips
+              filters={filters}
+              setFilters={setFilters}
+              onReset={handleResetFilters}
             />
+            {isLoading && !isLoaded ? (
+              <div className="py-16 text-center text-sm text-secondary font-light">
+                Loading collections...
+              </div>
+            ) : error && filteredProducts.length === 0 ? (
+              <div className="py-16 text-center space-y-4 bg-white rounded border border-surface-variant/40 p-8">
+                <p className="text-sm text-secondary font-light">{error}</p>
+                <button
+                  type="button"
+                  onClick={() => refetch()}
+                  className="px-5 py-2.5 bg-primary text-white text-xs uppercase tracking-wider font-medium rounded hover:bg-[#252525] transition-colors"
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : paginatedProducts.length === 0 ? (
+              <div className="py-16 text-center space-y-4 bg-white rounded border border-surface-variant/40 p-8">
+                <p className="text-sm text-secondary font-light">
+                  No pieces match your selected filters.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="px-5 py-2.5 bg-primary text-white text-xs uppercase tracking-wider font-medium rounded hover:bg-[#252525] transition-colors"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            ) : (
+              <ProductGrid
+                products={paginatedProducts}
+                viewMode={viewMode}
+                emptyMessage="No pieces match your selected refinements. Try resetting your filters."
+              />
+            )}
 
             {/* Pagination */}
             {totalPages > 1 && (

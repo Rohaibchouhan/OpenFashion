@@ -5,7 +5,6 @@ import SeasonalPromoSection from '@/components/home/SeasonalPromoSection';
 import GenderCampaignsSection from '@/components/home/GenderCampaignsSection';
 import WhyChooseVelora from '@/components/home/WhyChooseVelora';
 import TestimonialsSection from '@/components/home/TestimonialsSection';
-import NewsletterSection from '@/components/home/NewsletterSection';
 
 export default function HomePage() {
   return (
@@ -30,9 +29,6 @@ export default function HomePage() {
 
       {/* 7. Client Testimonials */}
       <TestimonialsSection />
-
-      {/* 8. Newsletter Subscription Banner */}
-      <NewsletterSection />
     </div>
   );
 }

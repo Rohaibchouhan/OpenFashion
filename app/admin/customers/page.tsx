@@ -39,21 +39,18 @@ function CustomersContent() {
   });
 
   const handleExportCSV = () => {
-    triggerToast('Exporting Customer Directory (.csv)...');
-    setTimeout(() => {
-      let csv = 'Customer ID,Name,Email,Phone,Tier,Total Spend,Orders Count,Last Order\n';
-      filtered.forEach((c) => {
-        csv += `"${c.id}","${c.name}","${c.email}","${c.phone}","${c.tier}","${c.lifetimeSpend}",${c.ordersCount},"${c.lastOrderDate}"\n`;
-      });
-      const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `velora_customers_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      triggerToast('Customer roster downloaded.');
-    }, 500);
+    let csv = 'Customer ID,Name,Email,Phone,Tier,Total Spend,Orders Count,Last Order\n';
+    filtered.forEach((c) => {
+      csv += `"${c.id}","${c.name}","${c.email}","${c.phone || ''}","${c.tier || ''}","${c.lifetimeSpend || ''}",${c.ordersCount ?? c.totalOrders},"${c.lastOrderDate || ''}"\n`;
+    });
+    const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `velora_customers_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    triggerToast('Customer roster (.csv) downloaded.');
   };
 
   const vipCount = customers.filter((c) => c.tier === 'VIP').length;

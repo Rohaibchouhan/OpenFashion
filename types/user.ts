@@ -1,14 +1,33 @@
 export type UserRole =
   | 'Super Admin'
   | 'Store Admin'
-  | 'Manager'
-  | 'Order Manager'
+  | 'Store Manager'
   | 'Product Manager'
+  | 'Order Manager'
+  | 'Inventory Manager'
   | 'Customer Support'
-  | 'customer'
+  | 'Marketing Manager'
   | string;
 
-export type UserStatus = 'Active' | 'Inactive' | 'Invited' | string;
+export type UserStatus = 'Active' | 'Inactive' | string;
+
+export interface ModulePermission {
+  view: boolean;
+  create: boolean;
+  edit: boolean;
+  delete: boolean;
+}
+
+export type RolePermissionMap = Record<string, ModulePermission>;
+
+export interface UserRoleDefinition {
+  id: string;
+  name: string;
+  description: string;
+  badgeColor: string;
+  isSystem?: boolean;
+  permissions: RolePermissionMap;
+}
 
 export interface UserActivity {
   id: string;
@@ -40,8 +59,22 @@ export interface User {
   lastActive?: string;
   avatar?: string | null;
   activityHistory?: UserActivity[];
-  permissions?: Record<string, { view: boolean; create: boolean; edit: boolean; delete: boolean }>;
+  permissions?: RolePermissionMap;
   addresses?: UserAddress[];
+}
+
+export interface CustomerAddress {
+  street: string;
+  city: string;
+  postcode?: string;
+  postalCode?: string;
+  country: string;
+}
+
+export interface CustomerPreferences {
+  preferredGender?: string;
+  preferredSizes?: string;
+  emailSubscribed?: boolean;
 }
 
 export interface Customer {
@@ -49,20 +82,21 @@ export interface Customer {
   name: string;
   email: string;
   phone?: string;
-  tier?: string;
-  tierLabel?: string;
-  initials?: string;
-  registeredDate?: string;
-  lifetimeSpend?: string;
-  lifetimeSpendRaw?: number;
-  ordersCount?: number;
   totalOrders: number;
   totalSpent: number;
   lastOrderDate?: string;
   status: 'Active' | 'VIP' | 'Inactive' | string;
   notes?: string;
   addresses?: UserAddress[];
-  shippingAddress?: { street?: string; city?: string; postcode?: string; country?: string };
-  billingAddress?: { street?: string; city?: string; postcode?: string; country?: string };
-  preferences?: { preferredGender?: string; preferredSizes?: string; emailSubscribed?: boolean };
+  tier?: 'VIP' | 'Regular' | string;
+  tierLabel?: string;
+  initials?: string;
+  lifetimeSpend?: string | number;
+  lifetimeSpendRaw?: number;
+  ordersCount?: number;
+  registeredDate?: string;
+  shippingAddress?: CustomerAddress;
+  billingAddress?: CustomerAddress;
+  preferences?: CustomerPreferences;
 }
+

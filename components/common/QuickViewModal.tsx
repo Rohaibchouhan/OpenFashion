@@ -6,14 +6,19 @@ import Link from 'next/link';
 import { X, Check, Star, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useQuickViewStore } from '@/store/quickview-store';
 import { useCartStore } from '@/store/cart-store';
-import { useToastStore } from '@/store/toast-store';
 import WishlistButton from '@/components/products/WishlistButton';
 import PriceDisplay from '@/components/products/PriceDisplay';
+import {
+  findActiveVariant,
+  getVariantStock,
+  isColorAvailable,
+  isSizeAvailable,
+  getInitialSelection,
+} from '@/lib/utils/product-variants';
 
 export default function QuickViewModal() {
   const { isOpen, product, closeQuickView } = useQuickViewStore();
   const { addItem } = useCartStore();
-  const { addToast } = useToastStore();
 
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -22,8 +27,9 @@ export default function QuickViewModal() {
 
   useEffect(() => {
     if (product) {
-      setSelectedColor(product.colors && product.colors.length > 0 ? product.colors[0].name : null);
-      setSelectedSize(product.sizes && product.sizes.length > 0 ? product.sizes[0] : null);
+      const initial = getInitialSelection(product);
+      setSelectedColor(initial.color);
+      setSelectedSize(initial.size);
       setActiveImageIndex(0);
       setQuantity(1);
     }
@@ -31,24 +37,15 @@ export default function QuickViewModal() {
 
   if (!isOpen || !product) return null;
 
-  // Find active variant if any
-  const activeVariant =
-    product.variants?.find((v) => {
-      const matchColor = !selectedColor || v.color === selectedColor;
-      const matchSize = !selectedSize || v.size === selectedSize;
-      return matchColor && matchSize;
-    }) || product.variants?.[0];
-
+  const activeVariant = findActiveVariant(product, selectedColor, selectedSize);
   const currentPrice = activeVariant?.price ?? product.price;
   const currentOriginalPrice = activeVariant?.originalPrice ?? product.originalPrice;
-  const inStock = activeVariant ? (activeVariant.stock ?? 0) > 0 : true;
+  const currentStock = getVariantStock(product, activeVariant);
+  const inStock = currentStock > 0;
   const currentSku = activeVariant?.sku ?? product.defaultSku ?? `VEL-${product.id}`;
 
   const handleAddToCart = () => {
-    if (!inStock) {
-      addToast('This variation is currently out of stock.', 'error');
-      return;
-    }
+    if (!inStock) return;
 
     const cartItem = {
       id: product.id,
@@ -57,22 +54,21 @@ export default function QuickViewModal() {
       price: currentPrice,
       originalPrice: currentOriginalPrice,
       image: product.images[activeImageIndex] || product.images[0],
-      color: selectedColor,
-      size: selectedSize,
+      color: selectedColor || undefined,
+      size: selectedSize || undefined,
       sku: currentSku,
-      quantity,
-      stock: activeVariant?.stock || 20,
+      quantity: Math.min(quantity, currentStock),
+      stock: currentStock,
     };
 
     addItem(cartItem);
-    addToast(`Added ${quantity}x "${product.name}" to cart!`, 'success');
     closeQuickView();
   };
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 md:p-6 animate-fade-in">
       <div
-        className="relative bg-[#FAF8F5] w-full max-w-4xl rounded-lg shadow-2xl overflow-hidden border border-surface-variant my-8"
+        className="relative bg-[#FAF8F5] w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-lg shadow-2xl border border-surface-variant my-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -172,29 +168,47 @@ export default function QuickViewModal() {
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">
-                    {product.colors.map((c) => (
-                      <button
-                        key={c.name}
-                        onClick={() => setSelectedColor(c.name)}
-                        className={`group relative w-7 h-7 rounded-full flex items-center justify-center transition-all ${
-                          selectedColor === c.name
-                            ? 'ring-2 ring-black ring-offset-2'
-                            : 'hover:scale-110 opacity-90'
-                        }`}
-                        title={c.name}
-                        style={{ backgroundColor: c.hex }}
-                      >
-                        {selectedColor === c.name && (
-                          <Check
-                            className={`w-3.5 h-3.5 ${
-                              c.hex.toLowerCase() === '#ffffff' || c.hex.toLowerCase() === '#fffff0'
-                                ? 'text-black'
-                                : 'text-white'
-                            }`}
-                          />
-                        )}
-                      </button>
-                    ))}
+                    {product.colors.map((c) => {
+                      const available = isColorAvailable(product, c.name);
+                      return (
+                        <button
+                          key={c.name}
+                          type="button"
+                          disabled={!available}
+                          onClick={() => {
+                            setSelectedColor(c.name);
+                            if (c.image) {
+                              const foundIndex = product.images.indexOf(c.image);
+                              if (foundIndex >= 0) setActiveImageIndex(foundIndex);
+                            }
+                            if (selectedSize && !isSizeAvailable(product, selectedSize, c.name)) {
+                              const nextSize = product.sizes?.find((sz) => isSizeAvailable(product, sz, c.name));
+                              if (nextSize) setSelectedSize(nextSize);
+                            }
+                            setQuantity(1);
+                          }}
+                          className={`group relative w-7 h-7 rounded-full flex items-center justify-center transition-all ${
+                            selectedColor === c.name
+                              ? 'ring-2 ring-black ring-offset-2'
+                              : available
+                              ? 'hover:scale-110 opacity-90'
+                              : 'opacity-30 cursor-not-allowed'
+                          }`}
+                          title={available ? c.name : `${c.name} (Out of stock)`}
+                          style={{ backgroundColor: c.hex }}
+                        >
+                          {selectedColor === c.name && (
+                            <Check
+                              className={`w-3.5 h-3.5 ${
+                                c.hex.toLowerCase() === '#ffffff' || c.hex.toLowerCase() === '#fffff0'
+                                  ? 'text-black'
+                                  : 'text-white'
+                              }`}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -208,19 +222,29 @@ export default function QuickViewModal() {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {product.sizes.map((s) => (
-                      <button
-                        key={s}
-                        onClick={() => setSelectedSize(s)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
-                          selectedSize === s
-                            ? 'bg-primary text-white border-primary'
-                            : 'bg-white text-on-surface border-surface-variant hover:border-black'
-                        }`}
-                      >
-                        {s}
-                      </button>
-                    ))}
+                    {product.sizes.map((s) => {
+                      const available = isSizeAvailable(product, s, selectedColor);
+                      return (
+                        <button
+                          key={s}
+                          type="button"
+                          disabled={!available}
+                          onClick={() => {
+                            setSelectedSize(s);
+                            setQuantity(1);
+                          }}
+                          className={`px-3 py-1.5 text-xs font-medium rounded border transition-colors ${
+                            selectedSize === s
+                              ? 'bg-primary text-white border-primary'
+                              : available
+                              ? 'bg-white text-on-surface border-surface-variant hover:border-black'
+                              : 'bg-surface-container-low text-secondary/50 border-surface-variant/50 line-through cursor-not-allowed'
+                          }`}
+                        >
+                          {s}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -233,7 +257,9 @@ export default function QuickViewModal() {
                   }`}
                 />
                 <span className={inStock ? 'text-emerald-700' : 'text-rose-700'}>
-                  {inStock ? 'In Stock — Ready for complimentary dispatch' : 'Out of stock in this selection'}
+                  {inStock
+                    ? `In Stock (${currentStock} available)`
+                    : 'Out of stock in this selection'}
                 </span>
               </div>
             </div>
@@ -244,6 +270,7 @@ export default function QuickViewModal() {
                 {/* Quantity */}
                 <div className="flex items-center border border-surface-variant rounded bg-white">
                   <button
+                    type="button"
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     className="px-3 py-2 text-secondary hover:text-black transition-colors"
                   >
@@ -251,8 +278,10 @@ export default function QuickViewModal() {
                   </button>
                   <span className="px-2 text-sm font-medium w-8 text-center">{quantity}</span>
                   <button
-                    onClick={() => setQuantity((q) => q + 1)}
-                    className="px-3 py-2 text-secondary hover:text-black transition-colors"
+                    type="button"
+                    disabled={!inStock || quantity >= currentStock}
+                    onClick={() => setQuantity((q) => Math.min(currentStock, q + 1))}
+                    className="px-3 py-2 text-secondary hover:text-black transition-colors disabled:opacity-40"
                   >
                     +
                   </button>

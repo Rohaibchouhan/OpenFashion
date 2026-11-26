@@ -1,197 +1,298 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle2 } from 'lucide-react';
-import { useToastStore } from '@/store/toast-store';
+import Link from 'next/link';
+import { HelpCircle, Package, RotateCcw, Truck, ArrowRight } from 'lucide-react';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
-export default function ContactPage() {
-  const { addToast } = useToastStore();
+const SUBJECT_OPTIONS = [
+  'Order Status',
+  'Shipping & Delivery',
+  'Returns & Exchanges',
+  'Refunds',
+  'Product Information',
+  'Size & Fit',
+  'Payment Issues',
+  'Account Issues',
+  'Other',
+];
 
+export default function ContactPage() {
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
-    subject: 'Bespoke Sizing Consultation',
+    orderNumber: '',
+    subject: 'Order Status',
     message: '',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [validatedSubmission, setValidatedSubmission] = useState(false);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
 
-    if (!formData.fullName.trim()) errs.fullName = 'Please enter your full name';
-    if (!formData.email.trim() || !formData.email.includes('@')) errs.email = 'Valid email is required';
-    if (!formData.message.trim() || formData.message.length < 10) errs.message = 'Message must be at least 10 characters';
+    if (!formData.fullName.trim()) {
+      errs.fullName = 'Full name is required';
+    }
+    if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      errs.email = 'Please enter a valid email address';
+    }
+    if (!formData.subject.trim()) {
+      errs.subject = 'Please select a subject';
+    }
+    if (!formData.message.trim() || formData.message.trim().length < 10) {
+      errs.message = 'Please enter a message (at least 10 characters)';
+    }
 
+    setErrors(errs);
     if (Object.keys(errs).length > 0) {
-      setErrors(errs);
+      setValidatedSubmission(false);
       return;
     }
 
-    setSubmitted(true);
-    addToast('Your inquiry has been relayed to the private styling concierge.', 'success');
+    setValidatedSubmission(true);
   };
 
   return (
     <div className="w-full bg-surface min-h-screen py-8">
       <div className="w-full px-5 md:px-10 lg:px-16">
-        <Breadcrumbs items={[{ label: 'Client Concierge & Contact' }]} />
+        <Breadcrumbs items={[{ label: 'Contact Us' }]} />
 
-        {/* Header */}
-        <div className="py-8 border-b border-surface-variant/70 mb-12 max-w-4xl mx-auto text-center">
-          <span className="text-xs uppercase tracking-[0.25em] text-secondary font-medium block mb-2">
-            Private Client Relations
-          </span>
+        {/* Page Header */}
+        <div className="py-8 border-b border-surface-variant/70 mb-12 max-w-5xl mx-auto text-center">
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-normal text-on-surface tracking-tight">
-            Contact Atelier Concierge
+            Contact Us
           </h1>
-          <p className="text-xs sm:text-sm text-secondary font-light mt-3 max-w-md mx-auto leading-relaxed">
-            Whether inquiring about tailored bespoke fittings, archive availability, or shipping logistics, our advisors are at your service.
+          <p className="text-xs sm:text-sm text-secondary font-light mt-3 max-w-xl mx-auto leading-relaxed">
+            Have a question or need help with your order? We&apos;re here to help. Send us a message and our support team will assist you.
           </p>
         </div>
 
-        {/* Content Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-5xl mx-auto mb-16 items-start">
-          {/* Contact Details (5 cols) */}
+        {/* Main Content */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 max-w-5xl mx-auto mb-16 items-start">
+          {/* Contact Form (Primary Focus - 7 cols) */}
+          <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-lg border border-surface-variant/60">
+            <h2 className="font-serif text-xl font-medium text-on-surface mb-6">
+              Send Us a Message
+            </h2>
+
+            {validatedSubmission && (
+              <div className="mb-6 p-4 rounded border border-surface-variant bg-surface-container-low text-xs text-on-surface space-y-2">
+                <p className="font-medium">
+                  Your message details have been validated, {formData.fullName}.
+                </p>
+                <p className="text-secondary font-light leading-relaxed">
+                  Online contact form submission is not yet connected to a backend support service. For order or return actions, you can use the support links on this page.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setValidatedSubmission(false);
+                    setFormData({
+                      fullName: '',
+                      email: '',
+                      orderNumber: '',
+                      subject: 'Order Status',
+                      message: '',
+                    });
+                  }}
+                  className="text-xs font-semibold underline text-primary hover:text-secondary"
+                >
+                  Clear Form
+                </button>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
+              <div>
+                <label htmlFor="contact-full-name" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                  Full Name *
+                </label>
+                <input
+                  id="contact-full-name"
+                  type="text"
+                  required
+                  value={formData.fullName}
+                  onChange={(e) => {
+                    setFormData({ ...formData, fullName: e.target.value });
+                    if (errors.fullName) setErrors((prev) => ({ ...prev, fullName: '' }));
+                  }}
+                  placeholder="Your full name"
+                  className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                />
+                {errors.fullName && <p className="text-rose-600 text-[11px] mt-1">{errors.fullName}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="contact-email" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                  Email Address *
+                </label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  required
+                  value={formData.email}
+                  onChange={(e) => {
+                    setFormData({ ...formData, email: e.target.value });
+                    if (errors.email) setErrors((prev) => ({ ...prev, email: '' }));
+                  }}
+                  placeholder="name@domain.com"
+                  className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                />
+                {errors.email && <p className="text-rose-600 text-[11px] mt-1">{errors.email}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="contact-order-number" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                  Order Number <span className="text-secondary font-normal normal-case">(Optional)</span>
+                </label>
+                <input
+                  id="contact-order-number"
+                  type="text"
+                  value={formData.orderNumber}
+                  onChange={(e) => setFormData({ ...formData, orderNumber: e.target.value })}
+                  placeholder="Enter your order number if applicable"
+                  className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="contact-subject" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                  Subject *
+                </label>
+                <select
+                  id="contact-subject"
+                  required
+                  value={formData.subject}
+                  onChange={(e) => {
+                    setFormData({ ...formData, subject: e.target.value });
+                    if (errors.subject) setErrors((prev) => ({ ...prev, subject: '' }));
+                  }}
+                  className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black cursor-pointer"
+                >
+                  {SUBJECT_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+                {errors.subject && <p className="text-rose-600 text-[11px] mt-1">{errors.subject}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="contact-message" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                  Message *
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={5}
+                  required
+                  value={formData.message}
+                  onChange={(e) => {
+                    setFormData({ ...formData, message: e.target.value });
+                    if (errors.message) setErrors((prev) => ({ ...prev, message: '' }));
+                  }}
+                  placeholder="How can we help you?"
+                  className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black leading-relaxed"
+                />
+                {errors.message && <p className="text-rose-600 text-[11px] mt-1">{errors.message}</p>}
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-primary hover:bg-[#252525] text-white py-3.5 rounded text-xs uppercase tracking-widest font-semibold transition-colors"
+              >
+                Send Message
+              </button>
+            </form>
+          </div>
+
+          {/* Support Information Section (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="bg-white p-6 sm:p-8 rounded-lg border border-surface-variant/50 shadow-xs space-y-6 text-xs">
-              <h3 className="font-serif text-lg font-medium text-on-surface border-b border-surface-variant/60 pb-3">
-                Concierge Desks
-              </h3>
+            <div className="bg-white p-6 sm:p-8 rounded-lg border border-surface-variant/60 space-y-6 text-xs">
+              <h2 className="font-serif text-xl font-medium text-on-surface border-b border-surface-variant/60 pb-3">
+                Support Information
+              </h2>
 
               <div className="flex items-start gap-3.5">
-                <Mail className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-semibold text-on-surface uppercase tracking-wider">Electronic Inquiries</p>
-                  <p className="text-secondary font-light">concierge@velora-couture.com</p>
-                  <p className="text-secondary font-light">patronage@velora-couture.com</p>
+                <HelpCircle className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-on-surface uppercase tracking-wider">Customer Support</h3>
+                  <p className="text-secondary font-light leading-relaxed">
+                    Find answers to common questions about sizing, product care, and shopping with VELORA.
+                  </p>
+                  <Link
+                    href="/faq"
+                    className="inline-flex items-center gap-1 font-medium text-on-surface hover:text-secondary underline pt-0.5"
+                  >
+                    <span>Visit Help &amp; FAQ</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
                 </div>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <Phone className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-semibold text-on-surface uppercase tracking-wider">Direct Hotline</p>
-                  <p className="text-secondary font-light">+1 (800) 835-6721 (North America)</p>
-                  <p className="text-secondary font-light">+44 20 7946 0912 (Europe & Global)</p>
+                <Package className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-on-surface uppercase tracking-wider">Order Assistance</h3>
+                  <p className="text-secondary font-light leading-relaxed">
+                    Check your order status or review your recent purchases in your account.
+                  </p>
+                  <div className="flex flex-wrap gap-4 pt-0.5">
+                    <Link
+                      href="/track-order"
+                      className="inline-flex items-center gap-1 font-medium text-on-surface hover:text-secondary underline"
+                    >
+                      <span>Track Order</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                    <Link
+                      href="/account"
+                      className="inline-flex items-center gap-1 font-medium text-on-surface hover:text-secondary underline"
+                    >
+                      <span>Order History</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                  </div>
                 </div>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <Clock className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-semibold text-on-surface uppercase tracking-wider">Operating Hours</p>
-                  <p className="text-secondary font-light">Monday – Friday: 8:00 AM – 9:00 PM EST</p>
-                  <p className="text-secondary font-light">Saturday: 10:00 AM – 6:00 PM EST</p>
+                <RotateCcw className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-on-surface uppercase tracking-wider">Returns &amp; Exchanges</h3>
+                  <p className="text-secondary font-light leading-relaxed">
+                    Review our 30-day return policy or submit a return request for an eligible order.
+                  </p>
+                  <Link
+                    href="/returns"
+                    className="inline-flex items-center gap-1 font-medium text-on-surface hover:text-secondary underline pt-0.5"
+                  >
+                    <span>Returns &amp; Exchanges</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
                 </div>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <MapPin className="w-4 h-4 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <p className="font-semibold text-on-surface uppercase tracking-wider">Flagship Salons</p>
-                  <p className="text-secondary font-light">Via Montenapoleone 18, Milan</p>
-                  <p className="text-secondary font-light">742 Madison Avenue, New York</p>
-                  <p className="text-secondary font-light">14 Bond Street, London</p>
+                <Truck className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <div className="space-y-1">
+                  <h3 className="font-semibold text-on-surface uppercase tracking-wider">Shipping Information</h3>
+                  <p className="text-secondary font-light leading-relaxed">
+                    View delivery timelines, shipping rates, and international shipping details.
+                  </p>
+                  <Link
+                    href="/shipping-policy"
+                    className="inline-flex items-center gap-1 font-medium text-on-surface hover:text-secondary underline pt-0.5"
+                  >
+                    <span>Shipping Policy</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
                 </div>
               </div>
             </div>
-          </div>
-
-          {/* Form (7 cols) */}
-          <div className="lg:col-span-7 bg-white p-6 sm:p-8 rounded-lg border border-surface-variant/50 shadow-xs">
-            {submitted ? (
-              <div className="text-center py-12 space-y-4">
-                <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-                  <CheckCircle2 className="w-8 h-8" />
-                </div>
-                <h3 className="font-serif text-2xl text-on-surface font-medium">Inquiry Received</h3>
-                <p className="text-xs text-secondary max-w-sm mx-auto font-light leading-relaxed">
-                  Thank you, <strong>{formData.fullName}</strong>. A dedicated sartorial advisor will respond within 4 business hours.
-                </p>
-                <button
-                  onClick={() => {
-                    setSubmitted(false);
-                    setFormData({ fullName: '', email: '', subject: 'General Inquiry', message: '' });
-                  }}
-                  className="bg-primary text-white text-xs uppercase tracking-wider px-6 py-2.5 rounded font-medium"
-                >
-                  Submit Another Inquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4 text-xs">
-                <div>
-                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
-                    Your Full Name
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.fullName}
-                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                    placeholder="e.g. Elena Vance"
-                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
-                  />
-                  {errors.fullName && <p className="text-rose-600 text-[11px] mt-1">{errors.fullName}</p>}
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    placeholder="elena.vance@example.com"
-                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
-                  />
-                  {errors.email && <p className="text-rose-600 text-[11px] mt-1">{errors.email}</p>}
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
-                    Inquiry Topic
-                  </label>
-                  <select
-                    value={formData.subject}
-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black cursor-pointer"
-                  >
-                    <option value="Bespoke Sizing Consultation">Bespoke Sizing & Fit Consultation</option>
-                    <option value="Consignment & Tracking Inquiry">Consignment & Tracking Inquiry</option>
-                    <option value="Returns & Exchanges Assistance">Returns & Exchanges Assistance</option>
-                    <option value="Private Salon Appointment">Private Salon Appointment Booking</option>
-                    <option value="Corporate & VIP Gifting">Corporate & VIP Gifting</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
-                    Your Message
-                  </label>
-                  <textarea
-                    rows={5}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder="Please provide specifics regarding garment SKU, sizing questions, or order reference..."
-                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black leading-relaxed"
-                  />
-                  {errors.message && <p className="text-rose-600 text-[11px] mt-1">{errors.message}</p>}
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-primary hover:bg-[#252525] text-white py-3.5 rounded uppercase tracking-widest font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 mt-4"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>Transmit Inquiry to Concierge</span>
-                </button>
-              </form>
-            )}
           </div>
         </div>
       </div>

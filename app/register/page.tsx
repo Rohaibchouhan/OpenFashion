@@ -4,12 +4,10 @@ import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, User, Mail, Phone, Lock } from 'lucide-react';
-import { useToastStore } from '@/store/toast-store';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { addToast } = useToastStore();
 
   const [formData, setFormData] = useState({
     fullName: '',
@@ -50,7 +48,6 @@ export default function RegisterPage() {
       return;
     }
 
-    addToast(`Account established for ${formData.fullName}. Welcome to VELORA.`, 'success');
     router.push('/account');
   };
 

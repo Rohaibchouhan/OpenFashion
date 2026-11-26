@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
 import { useAdminStore } from '@/store/admin-store';
 import {
   Menu,
@@ -11,7 +12,6 @@ import {
   Check,
   User,
   ShieldCheck,
-  Download,
   PackagePlus,
   Tag,
   Receipt,
@@ -30,7 +30,6 @@ export default function AdminHeader() {
     notifications,
     markNotificationRead,
     markAllNotificationsRead,
-    triggerToast,
   } = useAdminStore();
 
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
@@ -59,27 +58,6 @@ export default function AdminHeader() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
-
-  const handleExportCSV = () => {
-    setIsQuickActionsOpen(false);
-    triggerToast('Generating Orders Export (.csv)...');
-    setTimeout(() => {
-      const csvContent =
-        'data:text/csv;charset=utf-8,Order ID,Customer,Status,Items,Amount\n' +
-        'VEL-8942,Elena Rostova,Processing,Double-Faced Wool Coat,$1364.00\n' +
-        'VEL-8941,Julian Sterling,Processing,Silk-Wool Tuxedo Blazer,$2700.00\n' +
-        'VEL-8940,Claire de la Tour,Shipped,Plissé Evening Gown,$2079.00\n' +
-        'VEL-8939,Marcus Vance,Pending,Calfskin Chelsea Boot,$918.80\n';
-      const encodedUri = encodeURI(csvContent);
-      const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `velora_orders_export_${Date.now()}.csv`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      triggerToast('Orders (.csv) downloaded successfully.');
-    }, 600);
-  };
 
   return (
     <header
@@ -205,14 +183,6 @@ export default function AdminHeader() {
                 <Tag className="w-4 h-4 text-secondary" />
                 <span>Create Discount Code</span>
               </button>
-              <div className="h-px bg-border-subtle my-1" />
-              <button
-                onClick={handleExportCSV}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-primary hover:bg-surface-low"
-              >
-                <Download className="w-4 h-4 text-secondary" />
-                <span>Export Orders (.csv)</span>
-              </button>
             </div>
           )}
         </div>
@@ -252,28 +222,34 @@ export default function AdminHeader() {
               </div>
 
               <div className="max-h-80 overflow-y-auto divide-y divide-border-subtle">
-                {notifications.map((item: any) => (
-                  <div
-                    key={item.id}
-                    onClick={() => markNotificationRead(item.id)}
-                    className={`p-3 text-left hover:bg-surface-low cursor-pointer transition-colors ${
-                      item.unread ? 'bg-gold-light/20' : ''
-                    }`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-gold">
-                        {item.category || item.type || 'Alert'}
-                      </span>
-                      <span className="text-[10.5px] text-tertiary">{item.timestamp}</span>
+                {notifications.length > 0 ? (
+                  notifications.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => markNotificationRead(item.id)}
+                      className={`p-3 text-left hover:bg-surface-low cursor-pointer transition-colors ${
+                        item.unread ? 'bg-gold-light/20' : ''
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-gold">
+                          {item.type || 'Alert'}
+                        </span>
+                        <span className="text-[10.5px] text-tertiary">{item.timestamp}</span>
+                      </div>
+                      <div className="text-[13px] font-medium text-primary mt-0.5">
+                        {item.title}
+                      </div>
+                      <p className="text-[12px] text-secondary mt-0.5 leading-snug">
+                        {item.message}
+                      </p>
                     </div>
-                    <div className="text-[13px] font-medium text-primary mt-0.5">
-                      {item.title}
-                    </div>
-                    <p className="text-[12px] text-secondary mt-0.5 leading-snug">
-                      {item.description || item.message}
-                    </p>
+                  ))
+                ) : (
+                  <div className="p-6 text-center text-[12.5px] text-tertiary">
+                    No notifications at this time.
                   </div>
-                ))}
+                )}
               </div>
 
               <div className="p-2.5 bg-surface-low border-t border-border-subtle text-center">
@@ -310,32 +286,26 @@ export default function AdminHeader() {
                   <ShieldCheck className="w-3 h-3" /> Full Access
                 </div>
               </div>
-              <a
+              <Link
                 href="/admin/users"
                 onClick={() => setIsUserMenuOpen(false)}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-primary hover:bg-surface-low"
               >
                 <ShieldCheck className="w-4 h-4 text-secondary" />
-                <span>User Management</span>
-              </a>
-              <a
+                <span>Users &amp; Roles</span>
+              </Link>
+              <Link
                 href="/admin/settings"
                 onClick={() => setIsUserMenuOpen(false)}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-primary hover:bg-surface-low"
               >
                 <User className="w-4 h-4 text-secondary" />
                 <span>Store Settings</span>
-              </a>
+              </Link>
               <div className="h-px bg-border-subtle my-1" />
-              <button
-                onClick={() => {
-                  setIsUserMenuOpen(false);
-                  triggerToast('Session secured. Logged in as Store Admin.');
-                }}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-secondary hover:text-primary hover:bg-surface-low"
-              >
-                <span>Switch Account / Sign out</span>
-              </button>
+              <div className="px-3 py-1.5 text-[11px] text-tertiary">
+                Frontend Demo Session
+              </div>
             </div>
           )}
         </div>

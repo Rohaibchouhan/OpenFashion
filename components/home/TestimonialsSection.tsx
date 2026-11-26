@@ -98,7 +98,7 @@ export default function TestimonialsSection() {
                     {t.role} • {t.location}
                   </p>
                   <p className="text-[10px] text-emerald-800 font-medium mt-0.5">
-                    Verified Purchase: {t.purchasedItem}
+                    {t.purchasedItem}
                   </p>
                 </div>
               </div>

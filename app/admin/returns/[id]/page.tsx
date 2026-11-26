@@ -46,7 +46,7 @@ export default function ReturnDetailsPage() {
     return (
       <div className="py-16 text-center space-y-4">
         <h2 className="font-serif text-[24px] text-primary">Return Record Not Found</h2>
-        <p className="text-secondary text-[14px]">No commission matching ID #{returnId} was located.</p>
+        <p className="text-secondary text-[14px]">No return request matching ID #{returnId} was located.</p>
         <Link
           href="/admin/returns"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-[13px] font-semibold"

@@ -16,7 +16,6 @@ import {
   Check,
 } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
-import { useToastStore } from '@/store/toast-store';
 import { formatCurrency } from '@/lib/utils/format';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
@@ -39,20 +38,25 @@ export default function CartPage() {
     itemCount,
   } = useCart();
 
-  const { addToast } = useToastStore();
   const [promoCodeInput, setPromoCodeInput] = useState('');
   const [promoError, setPromoError] = useState('');
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
 
   const handleApplyPromo = async (e: FormEvent) => {
     e.preventDefault();
-    if (!promoCodeInput.trim()) return;
-    const res = await applyPromo(promoCodeInput);
-    if (res.success) {
-      addToast(res.message, 'success');
-      setPromoCodeInput('');
-      setPromoError('');
-    } else {
-      setPromoError(res.message);
+    if (!promoCodeInput.trim() || isApplyingPromo) return;
+    setIsApplyingPromo(true);
+    setPromoError('');
+    try {
+      const res = await applyPromo(promoCodeInput);
+      if (res.success) {
+        setPromoCodeInput('');
+        setPromoError('');
+      } else {
+        setPromoError(res.message);
+      }
+    } finally {
+      setIsApplyingPromo(false);
     }
   };
 
@@ -153,30 +157,33 @@ export default function CartPage() {
                             {item.quantity}
                           </span>
                           <button
+                            type="button"
+                            disabled={item.stock !== undefined && item.quantity >= item.stock}
                             onClick={() => updateQuantity(item.itemKey || item.id, item.quantity + 1)}
-                            className="px-3 py-1.5 text-secondary hover:text-black transition-colors"
+                            className="px-3 py-1.5 text-secondary hover:text-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                            aria-label="Increase quantity"
                           >
                             <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
 
+                        {item.stock !== undefined && item.quantity >= item.stock && (
+                          <span className="text-[11px] text-amber-700 font-medium">
+                            Max available stock ({item.stock})
+                          </span>
+                        )}
+
                         {/* Action buttons */}
                         <div className="flex items-center gap-4 text-xs text-secondary">
                           <button
-                            onClick={() => {
-                              saveForLater(item.itemKey || item.id);
-                              addToast(`Saved "${item.name}" for later`, 'info');
-                            }}
+                            onClick={() => saveForLater(item.itemKey || item.id)}
                             className="hover:text-black flex items-center gap-1.5 transition-colors"
                           >
                             <Bookmark className="w-3.5 h-3.5" />
                             <span>Save For Later</span>
                           </button>
                           <button
-                            onClick={() => {
-                              removeItem(item.itemKey || item.id);
-                              addToast(`Removed "${item.name}" from bag`, 'info');
-                            }}
+                            onClick={() => removeItem(item.itemKey || item.id)}
                             className="hover:text-rose-600 flex items-center gap-1.5 transition-colors"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -209,10 +216,7 @@ export default function CartPage() {
                         </div>
                         <div className="flex items-center gap-3">
                           <button
-                            onClick={() => {
-                              moveToCart(item.itemKey || item.id);
-                              addToast(`Moved "${item.name}" back to bag`, 'success');
-                            }}
+                            onClick={() => moveToCart(item.itemKey || item.id)}
                             className="bg-primary text-white text-xs px-3.5 py-1.5 rounded uppercase tracking-wider font-medium hover:bg-[#252525]"
                           >
                             Move to Bag
@@ -261,20 +265,20 @@ export default function CartPage() {
                       <div className="flex gap-2">
                         <input
                           type="text"
-                          placeholder="PROMO CODE"
+                          placeholder="Enter promo code"
                           value={promoCodeInput}
                           onChange={(e) => setPromoCodeInput(e.target.value)}
                           className="flex-1 text-xs border border-surface-variant rounded px-3 py-2.5 uppercase tracking-wider bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
                         />
                         <button
                           type="submit"
-                          className="bg-surface-container-high hover:bg-black hover:text-white text-on-surface text-xs font-semibold px-4 py-2.5 rounded transition-colors"
+                          disabled={isApplyingPromo || !promoCodeInput.trim()}
+                          className="bg-surface-container-high hover:bg-black hover:text-white text-on-surface text-xs font-semibold px-4 py-2.5 rounded transition-colors disabled:opacity-50"
                         >
-                          Apply
+                          {isApplyingPromo ? 'Applying...' : 'Apply'}
                         </button>
                       </div>
                       {promoError && <p className="text-xs text-rose-600">{promoError}</p>}
-                      <p className="text-[11px] text-secondary">Try code: <strong>VELORA15</strong> for 15% off</p>
                     </form>
                   )}
                 </div>
@@ -301,6 +305,9 @@ export default function CartPage() {
                     <span>Estimated Total</span>
                     <span>{formatCurrency(total)}</span>
                   </div>
+                  <p className="text-[11px] text-secondary/80">
+                    Taxes and final shipping are calculated at checkout.
+                  </p>
                 </div>
 
                 {/* Actions */}
@@ -333,7 +340,7 @@ export default function CartPage() {
                 </div>
                 <div className="flex items-center gap-3 text-on-surface">
                   <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-                  <span>Encrypted frontend checkout simulation</span>
+                  <span>Encrypted checkout</span>
                 </div>
               </div>
             </div>

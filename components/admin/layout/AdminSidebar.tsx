@@ -9,11 +9,11 @@ import {
   Package,
   Layers,
   Archive,
+  Star,
   Users,
   RotateCcw,
   Truck,
   Tag,
-  TrendingUp,
   BarChart3,
   Sliders,
   ShieldCheck,
@@ -21,12 +21,13 @@ import {
   PanelLeftOpen,
   X,
   ExternalLink,
+  type LucideIcon,
 } from 'lucide-react';
 
 export interface NavItem {
   name: string;
   href: string;
-  icon: any;
+  icon: LucideIcon;
   dot?: boolean;
   badge?: string;
   badgeColor?: string;
@@ -37,47 +38,6 @@ export interface NavGroup {
   items: NavItem[];
 }
 
-const NAV_GROUPS: NavGroup[] = [
-  {
-    title: 'Main',
-    items: [
-      { name: 'Overview', href: '/admin', icon: LayoutDashboard, dot: true },
-      { name: 'Orders', href: '/admin/orders', icon: Receipt, badge: '14', badgeColor: 'bg-gold-light text-gold border border-gold-border' },
-      { name: 'Products', href: '/admin/products', icon: Package, badge: '128' },
-      { name: 'Categories', href: '/admin/categories', icon: Layers },
-      { name: 'Inventory', href: '/admin/inventory', icon: Archive, badge: '3', badgeColor: 'bg-accent-crimson-bg text-accent-crimson font-bold' },
-    ],
-  },
-  {
-    title: 'Customers',
-    items: [
-      { name: 'Customers', href: '/admin/customers', icon: Users, badge: '4.8k' },
-      { name: 'Returns & Refunds', href: '/admin/returns', icon: RotateCcw, badge: '2', badgeColor: 'bg-amber-50 text-amber-800' },
-    ],
-  },
-  {
-    title: 'Store Management',
-    items: [
-      { name: 'Shipping & Delivery', href: '/admin/shipping', icon: Truck },
-      { name: 'Discounts & Promotions', href: '/admin/discounts', icon: Tag, badge: '4' },
-    ],
-  },
-  {
-    title: 'Business Insights',
-    items: [
-      { name: 'Sales & Revenue', href: '/admin/sales', icon: TrendingUp },
-      { name: 'Analytics & Reports', href: '/admin/analytics', icon: BarChart3 },
-    ],
-  },
-  {
-    title: 'System',
-    items: [
-      { name: 'User Management', href: '/admin/users', icon: ShieldCheck, badge: '8', badgeColor: 'bg-gold-light text-gold border border-gold-border' },
-      { name: 'Settings', href: '/admin/settings', icon: Sliders },
-    ],
-  },
-];
-
 export default function AdminSidebar() {
   const pathname = usePathname();
   const {
@@ -85,7 +45,111 @@ export default function AdminSidebar() {
     toggleSidebarCollapse,
     isMobileSidebarOpen,
     setMobileSidebarOpen,
+    orders,
+    products,
+    inventory,
+    reviews,
+    returns,
+    customers,
+    discounts,
+    users,
   } = useAdminStore();
+
+  const pendingOrdersCount = orders.filter(
+    (o) => o.status === 'Pending' || o.status === 'Processing'
+  ).length;
+  const lowStockCount = inventory.filter(
+    (item) => item.status === 'Low Stock Alert' || item.availableStock <= item.reorderPoint
+  ).length;
+  const pendingReviewsCount = reviews.filter((r) => r.status === 'Pending').length;
+  const pendingReturnsCount = returns.filter((r) => r.status === 'Pending Review').length;
+  const activeDiscountsCount = discounts.filter((d) => d.status === 'Active').length;
+
+  const navGroups: NavGroup[] = [
+    {
+      title: 'Overview',
+      items: [
+        { name: 'Dashboard', href: '/admin', icon: LayoutDashboard, dot: true },
+      ],
+    },
+    {
+      title: 'Catalog',
+      items: [
+        {
+          name: 'Products',
+          href: '/admin/products',
+          icon: Package,
+          badge: products.length > 0 ? String(products.length) : undefined,
+        },
+        { name: 'Categories', href: '/admin/categories', icon: Layers },
+        {
+          name: 'Inventory',
+          href: '/admin/inventory',
+          icon: Archive,
+          badge: lowStockCount > 0 ? String(lowStockCount) : undefined,
+          badgeColor: 'bg-accent-crimson-bg text-accent-crimson font-bold',
+        },
+        {
+          name: 'Reviews',
+          href: '/admin/reviews',
+          icon: Star,
+          badge: pendingReviewsCount > 0 ? String(pendingReviewsCount) : undefined,
+          badgeColor: 'bg-amber-50 text-amber-800 border border-amber-200',
+        },
+      ],
+    },
+    {
+      title: 'Sales & Fulfillment',
+      items: [
+        {
+          name: 'Orders',
+          href: '/admin/orders',
+          icon: Receipt,
+          badge: pendingOrdersCount > 0 ? String(pendingOrdersCount) : undefined,
+          badgeColor: 'bg-gold-light text-gold border border-gold-border',
+        },
+        {
+          name: 'Returns',
+          href: '/admin/returns',
+          icon: RotateCcw,
+          badge: pendingReturnsCount > 0 ? String(pendingReturnsCount) : undefined,
+          badgeColor: 'bg-amber-50 text-amber-800 border border-amber-200',
+        },
+        { name: 'Shipping', href: '/admin/shipping', icon: Truck },
+      ],
+    },
+    {
+      title: 'Customers & Growth',
+      items: [
+        {
+          name: 'Customers',
+          href: '/admin/customers',
+          icon: Users,
+          badge: customers.length > 0 ? String(customers.length) : undefined,
+        },
+        {
+          name: 'Discounts',
+          href: '/admin/discounts',
+          icon: Tag,
+          badge: activeDiscountsCount > 0 ? String(activeDiscountsCount) : undefined,
+        },
+        { name: 'Analytics', href: '/admin/analytics', icon: BarChart3 },
+      ],
+    },
+    {
+      title: 'System',
+      items: [
+        {
+          name: 'Users & Roles',
+          href: '/admin/users',
+          icon: ShieldCheck,
+          badge: users.length > 0 ? String(users.length) : undefined,
+          badgeColor: 'bg-gold-light text-gold border border-gold-border',
+        },
+        { name: 'Settings', href: '/admin/settings', icon: Sliders },
+      ],
+    },
+  ];
 
   const isLinkActive = (href: string) => {
     if (href === '/admin') {
@@ -157,7 +221,7 @@ export default function AdminSidebar() {
 
         {/* Navigation Links Container */}
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
-          {NAV_GROUPS.map((group, gIdx) => (
+          {navGroups.map((group, gIdx) => (
             <div key={gIdx}>
               {!isSidebarCollapsed && (
                 <div className="text-[10px] font-bold text-tertiary tracking-wider uppercase px-3 mb-2">

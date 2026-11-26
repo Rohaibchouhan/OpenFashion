@@ -22,7 +22,7 @@ import {
   X,
   Info,
 } from 'lucide-react';
-import { PERMISSION_MODULES, USER_ROLES } from '@/lib/mock-data/admin/users';
+import { PERMISSION_MODULES } from '@/lib/mock-data/admin/users';
 
 export default function UserDetailsPage() {
   const params = useParams();
@@ -31,6 +31,8 @@ export default function UserDetailsPage() {
 
   const {
     users,
+    roles,
+    currentAdminUserId,
     openUserModal,
     toggleUserStatus,
     deleteUser,
@@ -39,6 +41,7 @@ export default function UserDetailsPage() {
   const user = users.find((u) => u.id === userId) || users[0];
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deactivateConfirmOpen, setDeactivateConfirmOpen] = useState(false);
 
   if (!user) {
     return (
@@ -55,7 +58,8 @@ export default function UserDetailsPage() {
     );
   }
 
-  const roleObj = USER_ROLES.find((r) => r.name === user.role);
+  const roleObj = roles.find((r) => r.name === user.role);
+  const isCurrentAdmin = user.id === currentAdminUserId;
 
   const handleDelete = () => {
     deleteUser(user.id);
@@ -100,8 +104,15 @@ export default function UserDetailsPage() {
           </button>
 
           <button
-            onClick={() => toggleUserStatus(user.id)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-[13px] font-semibold transition-colors shadow-2xs ${
+            disabled={isCurrentAdmin}
+            onClick={() => {
+              if (user.status === 'Active') {
+                setDeactivateConfirmOpen(true);
+              } else {
+                toggleUserStatus(user.id);
+              }
+            }}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-[13px] font-semibold transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed ${
               user.status === 'Active'
                 ? 'border-amber-200 bg-amber-50 text-amber-900 hover:bg-amber-100'
                 : 'border-emerald-200 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
@@ -121,9 +132,10 @@ export default function UserDetailsPage() {
           </button>
 
           <button
+            disabled={isCurrentAdmin}
             onClick={() => setDeleteConfirmOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-low hover:bg-accent-crimson-bg text-secondary hover:text-accent-crimson text-[13px] font-semibold border border-border-subtle transition-colors"
-            title="Delete User"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-surface-low hover:bg-accent-crimson-bg text-secondary hover:text-accent-crimson text-[13px] font-semibold border border-border-subtle transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            title={isCurrentAdmin ? 'Current signed-in administrator cannot be deleted' : 'Delete User'}
           >
             <Trash2 className="w-4 h-4" />
             <span className="hidden sm:inline">Delete</span>
@@ -269,7 +281,7 @@ export default function UserDetailsPage() {
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {PERMISSION_MODULES.map((mod) => {
-                const perms = (user.permissions as any)?.[mod.id] || {
+                const perms = user.permissions?.[mod.id] || {
                   view: false,
                   create: false,
                   edit: false,
@@ -401,6 +413,50 @@ export default function UserDetailsPage() {
           )}
         </div>
       </div>
+
+      {/* DEACTIVATE CONFIRMATION MODAL */}
+      {deactivateConfirmOpen && (
+        <div
+          onClick={() => setDeactivateConfirmOpen(false)}
+          className="fixed inset-0 bg-primary/40 backdrop-blur-xs z-50 flex items-center justify-center p-4 animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-xl shadow-2xl border border-border-subtle w-full max-w-md p-6 space-y-4 animate-in zoom-in-95 duration-150"
+          >
+            <div className="w-12 h-12 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <div className="text-center space-y-1">
+              <h3 className="font-serif text-[20px] font-medium text-primary">
+                Deactivate User Account?
+              </h3>
+              <p className="text-[13px] text-secondary leading-relaxed">
+                Deactivating <strong>{user.name}</strong> ({user.email}) will mark their account Inactive in frontend state.
+              </p>
+            </div>
+            <div className="pt-2 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setDeactivateConfirmOpen(false)}
+                className="px-4 py-2 rounded-lg border border-border-subtle hover:bg-surface-low text-[13px] font-medium text-secondary transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  toggleUserStatus(user.id);
+                  setDeactivateConfirmOpen(false);
+                }}
+                className="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[13px] font-semibold shadow-sm transition-colors"
+              >
+                Confirm Deactivate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* DELETE CONFIRMATION MODAL */}
       {deleteConfirmOpen && (
