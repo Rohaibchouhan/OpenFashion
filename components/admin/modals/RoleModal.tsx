@@ -27,6 +27,8 @@ export default function RoleModal() {
     getDefaultPermissionsForRole('Customer Support')
   );
   const [nameError, setNameError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (editingRole) {
@@ -35,6 +37,7 @@ export default function RoleModal() {
       setBadgeColor(editingRole.badgeColor);
       setPermissions(editingRole.permissions);
       setNameError('');
+      setSubmitError('');
     } else {
       const emptyPerms: RolePermissionMap = {};
       PERMISSION_MODULES.forEach((mod) => {
@@ -45,6 +48,7 @@ export default function RoleModal() {
       setBadgeColor(BADGE_OPTIONS[5].value);
       setPermissions(emptyPerms);
       setNameError('');
+      setSubmitError('');
     }
   }, [editingRole, isRoleModalOpen]);
 
@@ -99,28 +103,35 @@ export default function RoleModal() {
     return acc + Number(p.view) + Number(p.create) + Number(p.edit) + Number(p.delete);
   }, 0);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError('');
     const trimmedName = name.trim();
     if (!trimmedName) {
       setNameError('Role name is required.');
       return;
     }
     const duplicate = roles.some(
-      (r) => r.name.toLowerCase() === trimmedName.toLowerCase() && r.id !== editingRole?.id
+      (r) => r.name.toLowerCase() === trimmedName.toLowerCase() && String(r.id) !== String(editingRole?.id)
     );
     if (duplicate) {
       setNameError('A role with this name already exists.');
       return;
     }
 
-    saveRole({
+    setIsSaving(true);
+    const res = await saveRole({
       id: editingRole?.id,
       name: trimmedName,
       description: description.trim() || `Custom permissions for ${trimmedName}.`,
       badgeColor,
       permissions,
     });
+    setIsSaving(false);
+
+    if (!res.ok && res.error) {
+      setSubmitError(res.error);
+    }
   };
 
   return (
@@ -308,6 +319,12 @@ export default function RoleModal() {
             </div>
           </div>
 
+          {submitError && (
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+              {submitError}
+            </div>
+          )}
+
           <div className="pt-3 border-t border-border-subtle flex items-center justify-end gap-3 shrink-0">
             <button
               type="button"
@@ -318,10 +335,11 @@ export default function RoleModal() {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors"
+              disabled={isSaving}
+              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-60"
             >
               <Check className="w-4 h-4 text-gold" />
-              <span>{editingRole ? 'Save Role & Permissions' : 'Create Role'}</span>
+              <span>{isSaving ? 'Saving...' : editingRole ? 'Save Role & Permissions' : 'Create Role'}</span>
             </button>
           </div>
         </form>

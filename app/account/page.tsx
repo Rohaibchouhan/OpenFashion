@@ -12,9 +12,17 @@ import {
   LogOut,
   ExternalLink,
   Plus,
+  RotateCcw,
+  Bell,
+  MessageSquare,
 } from 'lucide-react';
-import { authApi, checkoutApi } from '@/lib/api';
-import { api } from '@/lib/api/client';
+import { authApi, checkoutApi, serviceApi } from '@/lib/api';
+import type {
+  CustomerExchangeRecord,
+  CustomerNotificationRecord,
+  SupportTicketRecord,
+} from '@/lib/api/service';
+import type { ReturnRequest } from '@/types';
 import { useWishlist } from '@/hooks/use-wishlist';
 import { formatCurrency, formatDate } from '@/lib/utils/format';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
@@ -40,10 +48,27 @@ interface AccountUser {
   }>;
   orders: Array<{
     id: string;
+    orderNumber?: string;
     date: string;
     status: string;
+    paymentStatus?: string;
     carrier?: string;
     trackingNumber?: string;
+    shipments?: Array<{
+      id: number | string;
+      shipmentReference: string;
+      carrier: string;
+      status: string;
+      trackingNumber?: string | null;
+      trackingUrl?: string | null;
+      estimatedDelivery?: string | null;
+      trackingEvents?: Array<{ id: number | string; status: string; location?: string | null; timestamp: string }>;
+    }>;
+    subtotal?: number;
+    discount?: number;
+    tax?: number;
+    shippingFee?: number;
+    refundedAmount?: number;
     total: number;
     items: Array<{
       id: string | number;
@@ -67,37 +92,100 @@ export default function AccountPage() {
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileFeedback, setProfileFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders', 'addresses', 'profile', 'settings'
+  const [activeTab, setActiveTab] = useState<'orders' | 'returns' | 'notifications' | 'support' | 'addresses' | 'profile' | 'settings'>('orders');
+  const [orderActionFeedback, setOrderActionFeedback] = useState<string | null>(null);
+  const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
+  const [customerReturns, setCustomerReturns] = useState<ReturnRequest[]>([]);
+  const [customerExchanges, setCustomerExchanges] = useState<CustomerExchangeRecord[]>([]);
+  const [customerNotifications, setCustomerNotifications] = useState<CustomerNotificationRecord[]>([]);
+  const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
+  const [supportTickets, setSupportTickets] = useState<SupportTicketRecord[]>([]);
+  const [serviceFeedback, setServiceFeedback] = useState<string | null>(null);
+  const [returnForm, setReturnForm] = useState({
+    orderNumber: '',
+    orderItemId: '',
+    quantity: 1,
+    reason: 'wrong_size',
+    requestedAction: 'Refund' as 'Refund' | 'Exchange' | 'Store Credit',
+    notes: '',
+  });
+  const [supportForm, setSupportForm] = useState({ orderNumber: '', subject: '', message: '' });
+  const [ticketReplies, setTicketReplies] = useState<Record<string, string>>({});
   const { items: wishlistItems } = useWishlist();
+
+  const refreshCustomerOrders = async () => {
+    const ordersRes = await checkoutApi.getOrders().catch(() => null);
+    const list = ordersRes?.data?.orders || (Array.isArray(ordersRes?.data) ? ordersRes.data : null);
+    if (list) {
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              orders: list as unknown as AccountUser['orders'],
+            }
+          : prev
+      );
+    }
+  };
+
+  const handleCustomerCancelOrder = async (orderNumber: string) => {
+    if (!window.confirm(`Cancel order ${orderNumber}?`)) return;
+    setBusyOrderId(orderNumber);
+    setOrderActionFeedback(null);
+    try {
+      await checkoutApi.cancelOrder(orderNumber, { reason: 'Requested by customer from account portal' });
+      await refreshCustomerOrders();
+      setOrderActionFeedback(`Order ${orderNumber} has been cancelled.`);
+    } catch (err: any) {
+      setOrderActionFeedback(err?.message || 'Unable to cancel this order.');
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
+
+  const handleCustomerRetryPayment = async (orderNumber: string) => {
+    setBusyOrderId(orderNumber);
+    setOrderActionFeedback(null);
+    try {
+      const res = await checkoutApi.retryPayment(orderNumber);
+      const url = res?.data?.checkoutUrl;
+      if (url) {
+        window.location.assign(url);
+      } else {
+        await refreshCustomerOrders();
+      }
+    } catch (err: any) {
+      setOrderActionFeedback(err?.message || 'Unable to initiate payment retry.');
+    } finally {
+      setBusyOrderId(null);
+    }
+  };
 
   useEffect(() => {
     async function loadAccountData() {
-      if (!api.getToken()) {
-        setIsLoading(false);
-        return;
-      }
-
       try {
-        const [meRes, ordersRes] = await Promise.allSettled([
-          authApi.getMe(),
-          checkoutApi.getOrders(),
-        ]);
-        if (ordersRes.status === 'rejected') {
-          setOrdersError('Unable to load your order history right now.');
-        }
-        if (meRes.status === 'fulfilled' && meRes.value?.user) {
-          const u = meRes.value.user;
+        const meRes = await authApi.getMe();
+        const u = meRes?.data?.user || meRes?.user;
+
+        if (u) {
+          const ordersRes = await checkoutApi.getOrders().catch(() => {
+            setOrdersError('Unable to load your order history right now.');
+            return null;
+          });
+
           const loadedUser: AccountUser = {
             name: u.name || 'Customer',
             email: u.email || '',
             membership: (u as unknown as { membership?: string }).membership || 'Member',
-            joinDate: (u as unknown as { joinDate?: string }).joinDate || '',
+            joinDate: (u as unknown as { joinDate?: string; createdAt?: string }).joinDate || '',
             avatar: (u as unknown as { avatar?: string }).avatar || '',
             phone: u.phone || '',
             addresses: (u.addresses as unknown as AccountUser['addresses']) || [],
             orders:
-              ordersRes.status === 'fulfilled' && ordersRes.value?.data
-                ? (ordersRes.value.data as unknown as AccountUser['orders'])
+              ordersRes?.data?.orders
+                ? (ordersRes.data.orders as unknown as AccountUser['orders'])
+                : Array.isArray(ordersRes?.data)
+                ? (ordersRes.data as unknown as AccountUser['orders'])
                 : [],
           };
           setUser(loadedUser);
@@ -106,9 +194,23 @@ export default function AccountPage() {
             email: loadedUser.email,
             phone: loadedUser.phone || '',
           });
+
+          const [retRes, excRes, notifRes, supRes] = await Promise.all([
+            serviceApi.getMyReturns().catch(() => null),
+            serviceApi.getMyExchanges().catch(() => null),
+            serviceApi.getNotifications().catch(() => null),
+            serviceApi.getMySupportRequests().catch(() => null),
+          ]);
+          if (retRes?.data?.returns) setCustomerReturns(retRes.data.returns);
+          if (excRes?.data?.exchanges) setCustomerExchanges(excRes.data.exchanges);
+          if (notifRes?.data?.notifications) {
+            setCustomerNotifications(notifRes.data.notifications);
+            setUnreadNotificationsCount(notifRes.data.unreadCount ?? 0);
+          }
+          if (supRes?.data?.supportRequests) setSupportTickets(supRes.data.supportRequests);
         }
       } catch {
-        // Leave user as null when unauthenticated
+        // Leave user as null when unauthenticated or session expired
       } finally {
         setIsLoading(false);
       }
@@ -272,6 +374,55 @@ export default function AccountPage() {
               <Settings className="w-4 h-4" />
               <span>Account Preferences</span>
             </button>
+
+            <button
+              onClick={() => setActiveTab('returns')}
+              className={`w-full flex items-center justify-between p-3 rounded font-medium transition-colors ${
+                activeTab === 'returns'
+                  ? 'bg-primary text-white'
+                  : 'text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <RotateCcw className="w-4 h-4" />
+                <span>Returns &amp; Exchanges</span>
+              </div>
+              <span className="text-[11px] opacity-80">{customerReturns.length + customerExchanges.length}</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('notifications')}
+              className={`w-full flex items-center justify-between p-3 rounded font-medium transition-colors ${
+                activeTab === 'notifications'
+                  ? 'bg-primary text-white'
+                  : 'text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Bell className="w-4 h-4" />
+                <span>Notifications</span>
+              </div>
+              {unreadNotificationsCount > 0 && (
+                <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-500 text-white">
+                  {unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              onClick={() => setActiveTab('support')}
+              className={`w-full flex items-center justify-between p-3 rounded font-medium transition-colors ${
+                activeTab === 'support'
+                  ? 'bg-primary text-white'
+                  : 'text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <MessageSquare className="w-4 h-4" />
+                <span>Concierge Support</span>
+              </div>
+              <span className="text-[11px] opacity-80">{supportTickets.length}</span>
+            </button>
           </aside>
 
           {/* Tab Content Body (9 cols) */}
@@ -289,6 +440,12 @@ export default function AccountPage() {
                 {ordersError && (
                   <div className="p-4 rounded border border-rose-200 bg-rose-50 text-xs text-rose-700">
                     {ordersError}
+                  </div>
+                )}
+
+                {orderActionFeedback && (
+                  <div className="p-3.5 rounded border border-surface-variant bg-surface-container-low text-xs text-on-surface">
+                    {orderActionFeedback}
                   </div>
                 )}
 
@@ -328,6 +485,11 @@ export default function AccountPage() {
                             <span className="bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium px-2.5 py-0.5 rounded text-[11px]">
                               {ord.status}
                             </span>
+                            {ord.paymentStatus && (
+                              <span className="bg-surface-container text-secondary border border-surface-variant font-medium px-2.5 py-0.5 rounded text-[11px]">
+                                Payment: {ord.paymentStatus}
+                              </span>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
@@ -375,12 +537,18 @@ export default function AccountPage() {
                           <div className="bg-surface-container-low/70 border border-surface-variant/60 rounded p-4 text-xs space-y-2">
                             <div className="flex justify-between">
                               <span className="text-secondary">Order Number</span>
-                              <span className="font-mono font-medium text-on-surface">{ord.id}</span>
+                              <span className="font-mono font-medium text-on-surface">{ord.orderNumber || ord.id}</span>
                             </div>
                             <div className="flex justify-between">
                               <span className="text-secondary">Status</span>
                               <span className="font-medium text-on-surface">{ord.status}</span>
                             </div>
+                            {ord.paymentStatus && (
+                              <div className="flex justify-between">
+                                <span className="text-secondary">Payment Status</span>
+                                <span className="font-medium text-on-surface">{ord.paymentStatus}</span>
+                              </div>
+                            )}
                             {ord.carrier && (
                               <div className="flex justify-between">
                                 <span className="text-secondary">Carrier</span>
@@ -393,9 +561,82 @@ export default function AccountPage() {
                                 <span className="font-mono font-medium text-on-surface">{ord.trackingNumber}</span>
                               </div>
                             )}
+                            {ord.shipments && ord.shipments.length > 0 && (
+                              <div className="pt-2 border-t border-surface-variant/40 space-y-1.5">
+                                <div className="text-[11px] font-semibold uppercase tracking-wider text-secondary">
+                                  Shipments ({ord.shipments.length})
+                                </div>
+                                {ord.shipments.map((shp) => (
+                                  <div key={shp.id} className="bg-white/80 border border-surface-variant/50 rounded p-2.5 space-y-1">
+                                    <div className="flex justify-between items-center">
+                                      <span className="font-mono font-medium text-on-surface">{shp.shipmentReference}</span>
+                                      <span className="text-[11px] font-semibold text-emerald-800">{shp.status}</span>
+                                    </div>
+                                    <div className="text-[11px] text-secondary flex flex-wrap justify-between gap-2">
+                                      <span>{shp.carrier}{shp.trackingNumber ? ` • ${shp.trackingNumber}` : ''}</span>
+                                      {shp.trackingUrl && (
+                                        <a
+                                          href={shp.trackingUrl}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          className="underline font-semibold text-black"
+                                        >
+                                          Track Package
+                                        </a>
+                                      )}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            {(ord.refundedAmount ?? 0) > 0 && (
+                              <div className="flex justify-between text-rose-700">
+                                <span>Refunded Amount</span>
+                                <span>-{formatCurrency(ord.refundedAmount ?? 0)}</span>
+                              </div>
+                            )}
                             <div className="flex justify-between pt-2 border-t border-surface-variant/50">
                               <span className="font-medium text-on-surface">Order Total</span>
                               <span className="font-serif font-semibold text-on-surface">{formatCurrency(ord.total)}</span>
+                            </div>
+                            <div className="pt-2 flex flex-wrap gap-2 justify-end">
+                              {['Pending', 'Failed', 'Cancelled'].includes(ord.paymentStatus || '') &&
+                                !['Cancelled', 'Delivered', 'Refunded'].includes(ord.status) && (
+                                  <button
+                                    type="button"
+                                    disabled={busyOrderId === (ord.orderNumber || ord.id)}
+                                    onClick={() => handleCustomerRetryPayment(ord.orderNumber || ord.id)}
+                                    className="px-3 py-1.5 rounded bg-primary text-white text-[11px] font-semibold disabled:opacity-50"
+                                  >
+                                    Complete / Retry Payment
+                                  </button>
+                                )}
+                              {['Pending', 'Awaiting Payment', 'Failed', 'Confirmed', 'Processing'].includes(ord.status) && (
+                                <button
+                                  type="button"
+                                  disabled={busyOrderId === (ord.orderNumber || ord.id)}
+                                  onClick={() => handleCustomerCancelOrder(ord.orderNumber || ord.id)}
+                                  className="px-3 py-1.5 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold disabled:opacity-50"
+                                >
+                                  Cancel Order
+                                </button>
+                              )}
+                              {ord.status === 'Delivered' && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setReturnForm((prev) => ({
+                                      ...prev,
+                                      orderNumber: ord.orderNumber || ord.id,
+                                      orderItemId: ord.items[0]?.id ? String(ord.items[0].id) : '',
+                                    }));
+                                    setActiveTab('returns');
+                                  }}
+                                  className="px-3 py-1.5 rounded border border-surface-variant text-on-surface hover:border-black text-[11px] font-semibold"
+                                >
+                                  Request Return / Exchange
+                                </button>
+                              )}
                             </div>
                           </div>
                         )}
@@ -491,17 +732,17 @@ export default function AccountPage() {
                     try {
                       const res = await authApi.updateProfile({
                         name: profileForm.name.trim(),
-                        email: profileForm.email.trim(),
                         phone: profileForm.phone.trim() || undefined,
                       });
-                      if (res?.user) {
+                      const updatedUser = res?.data?.user || res?.user;
+                      if (updatedUser) {
                         setUser((prev) =>
                           prev
                             ? {
                                 ...prev,
-                                name: res.user?.name || profileForm.name.trim(),
-                                email: res.user?.email || profileForm.email.trim(),
-                                phone: res.user?.phone || profileForm.phone.trim(),
+                                name: updatedUser.name || profileForm.name.trim(),
+                                email: updatedUser.email || profileForm.email.trim(),
+                                phone: updatedUser.phone || profileForm.phone.trim(),
                               }
                             : prev
                         );
@@ -598,6 +839,462 @@ export default function AccountPage() {
                     <input type="checkbox" defaultChecked className="accent-black w-4 h-4" />
                   </div>
                 </div>
+              </div>
+            )}
+
+            {/* RETURNS & EXCHANGES TAB */}
+            {activeTab === 'returns' && (
+              <div className="space-y-6 text-xs">
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                  <div>
+                    <h2 className="font-serif text-xl font-medium text-on-surface">Returns &amp; Exchanges</h2>
+                    <p className="text-secondary font-light mt-0.5">
+                      Track active RMA requests, atelier inspections, reimbursements, and replacement dispatches.
+                    </p>
+                  </div>
+                  <Link
+                    href="/returns"
+                    className="px-3.5 py-2 border border-surface-variant rounded text-on-surface hover:border-black uppercase tracking-wider font-semibold text-[11px]"
+                  >
+                    Open Full Return Portal
+                  </Link>
+                </div>
+
+                {serviceFeedback && (
+                  <div className="p-3 rounded bg-surface-container-low border border-surface-variant text-on-surface">
+                    {serviceFeedback}
+                  </div>
+                )}
+
+                {/* Quick Return Initiation Form for Delivered Orders */}
+                {user.orders.some((o) => o.status === 'Delivered') && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      setServiceFeedback(null);
+                      if (!returnForm.orderNumber) {
+                        setServiceFeedback('Please choose a delivered order to submit a return.');
+                        return;
+                      }
+                      try {
+                        const res = await serviceApi.createReturn({
+                          order_number: returnForm.orderNumber,
+                          ...(returnForm.orderItemId && !Number.isNaN(Number(returnForm.orderItemId))
+                            ? { order_item_id: Number(returnForm.orderItemId) }
+                            : {}),
+                          quantity: Math.max(1, returnForm.quantity),
+                          requested_action: returnForm.requestedAction,
+                          reason: returnForm.reason,
+                          customer_explanation: returnForm.notes.trim() || undefined,
+                        });
+                        if (res?.data?.return) {
+                          setCustomerReturns((prev) => [res.data!.return, ...prev]);
+                          setServiceFeedback(`Return request ${res.data.return.id} submitted.`);
+                          setReturnForm({
+                            orderNumber: '',
+                            orderItemId: '',
+                            quantity: 1,
+                            reason: 'wrong_size',
+                            requestedAction: 'Refund',
+                            notes: '',
+                          });
+                        }
+                      } catch (err: any) {
+                        setServiceFeedback(err?.message || 'Unable to submit return request.');
+                      }
+                    }}
+                    className="p-4 border border-surface-variant/60 rounded-lg bg-surface-container-low/40 space-y-3"
+                  >
+                    <h3 className="font-semibold text-on-surface uppercase tracking-wider text-[11px]">
+                      Initiate Return from Delivered Order
+                    </h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      <select
+                        value={returnForm.orderNumber}
+                        onChange={(e) => {
+                          const ordNo = e.target.value;
+                          const ord = user.orders.find((o) => (o.orderNumber || o.id) === ordNo);
+                          setReturnForm((prev) => ({
+                            ...prev,
+                            orderNumber: ordNo,
+                            orderItemId: ord?.items[0]?.id ? String(ord.items[0].id) : '',
+                          }));
+                        }}
+                        className="border border-surface-variant rounded p-2 bg-white"
+                      >
+                        <option value="">Select delivered order...</option>
+                        {user.orders
+                          .filter((o) => o.status === 'Delivered')
+                          .map((o) => (
+                            <option key={o.orderNumber || o.id} value={o.orderNumber || o.id}>
+                              {o.orderNumber || o.id} ({formatCurrency(o.total)})
+                            </option>
+                          ))}
+                      </select>
+
+                      <select
+                        value={returnForm.orderItemId}
+                        onChange={(e) => setReturnForm((prev) => ({ ...prev, orderItemId: e.target.value }))}
+                        className="border border-surface-variant rounded p-2 bg-white"
+                      >
+                        <option value="">Select item...</option>
+                        {(user.orders.find((o) => (o.orderNumber || o.id) === returnForm.orderNumber)?.items || []).map((it) => (
+                          <option key={it.id} value={String(it.id)}>
+                            {it.name} (x{it.quantity})
+                          </option>
+                        ))}
+                      </select>
+
+                      <select
+                        value={returnForm.reason}
+                        onChange={(e) => setReturnForm((prev) => ({ ...prev, reason: e.target.value }))}
+                        className="border border-surface-variant rounded p-2 bg-white"
+                      >
+                        <option value="wrong_size">Wrong Size / Fit</option>
+                        <option value="damaged">Damaged Item</option>
+                        <option value="defective">Defective</option>
+                        <option value="not_as_described">Not as Described</option>
+                        <option value="wrong_product">Wrong Product</option>
+                        <option value="changed_mind">Changed Mind</option>
+                      </select>
+
+                      <select
+                        value={returnForm.requestedAction}
+                        onChange={(e) =>
+                          setReturnForm((prev) => ({
+                            ...prev,
+                            requestedAction: e.target.value as 'Refund' | 'Exchange' | 'Store Credit',
+                          }))
+                        }
+                        className="border border-surface-variant rounded p-2 bg-white"
+                      >
+                        <option value="Refund">Refund</option>
+                        <option value="Exchange">Exchange</option>
+                        <option value="Store Credit">Store Credit</option>
+                      </select>
+                    </div>
+                    <div className="flex flex-col sm:flex-row gap-3">
+                      <input
+                        type="text"
+                        value={returnForm.notes}
+                        onChange={(e) => setReturnForm((prev) => ({ ...prev, notes: e.target.value }))}
+                        placeholder="Optional return details or desired exchange size..."
+                        className="flex-1 border border-surface-variant rounded p-2 bg-white"
+                      />
+                      <button
+                        type="submit"
+                        className="px-4 py-2 bg-primary text-white rounded uppercase tracking-wider font-semibold"
+                      >
+                        Submit Return
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {/* Returns List */}
+                <div className="space-y-3">
+                  <h3 className="font-semibold text-on-surface uppercase tracking-wider text-[11px]">
+                    Return Requests ({customerReturns.length})
+                  </h3>
+                  {customerReturns.length === 0 ? (
+                    <div className="border border-surface-variant/60 rounded p-6 text-center text-secondary">
+                      No return requests on record.
+                    </div>
+                  ) : (
+                    customerReturns.map((ret) => (
+                      <div key={ret.id} className="border border-surface-variant/60 rounded-lg p-4 space-y-2">
+                        <div className="flex flex-wrap justify-between items-center gap-2">
+                          <div>
+                            <span className="font-mono font-semibold text-on-surface">{ret.id}</span>
+                            <span className="text-secondary ml-2">Order {ret.orderNumber || ret.orderId}</span>
+                          </div>
+                          <span className="px-2 py-0.5 rounded bg-surface-container font-medium text-on-surface">
+                            {ret.status}
+                          </span>
+                        </div>
+                        <p className="text-secondary">
+                          {ret.productName} • Qty {ret.quantity ?? 1} • Action: {ret.requestedAction || 'Refund'} • Amount: {ret.refundAmount}
+                        </p>
+                        {ret.returnShippingPaidBy && (
+                          <p className="text-[11px] text-secondary">
+                            Return shipping responsibility: {ret.returnShippingPaidBy}
+                          </p>
+                        )}
+                        {['Requested', 'Under Review', 'Approved', 'Awaiting Shipment'].includes(ret.status) && (
+                          <div className="pt-1">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const res = await serviceApi.cancelReturn(ret.id, 'Cancelled by customer');
+                                  if (res?.data?.return) {
+                                    setCustomerReturns((prev) =>
+                                      prev.map((r) => (r.id === ret.id ? res.data!.return : r))
+                                    );
+                                    setServiceFeedback(`Return ${ret.id} cancelled.`);
+                                  }
+                                } catch (err: any) {
+                                  setServiceFeedback(err?.message || 'Unable to cancel return.');
+                                }
+                              }}
+                              className="px-3 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold"
+                            >
+                              Cancel Request
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Exchanges List */}
+                <div className="space-y-3 pt-2 border-t border-surface-variant/50">
+                  <h3 className="font-semibold text-on-surface uppercase tracking-wider text-[11px]">
+                    Exchange Requests ({customerExchanges.length})
+                  </h3>
+                  {customerExchanges.length === 0 ? (
+                    <div className="border border-surface-variant/60 rounded p-6 text-center text-secondary">
+                      No exchange requests yet.
+                    </div>
+                  ) : (
+                    customerExchanges.map((ex) => (
+                      <div key={ex.id} className="border border-surface-variant/60 rounded-lg p-4 space-y-1.5">
+                        <div className="flex flex-wrap justify-between items-center gap-2">
+                          <span className="font-mono font-semibold text-on-surface">{ex.id}</span>
+                          <span className="px-2 py-0.5 rounded bg-surface-container font-medium text-on-surface">
+                            {ex.status}
+                          </span>
+                        </div>
+                        <p className="text-secondary">
+                          Original: {ex.originalItem.title || 'Item'} &rarr; Replacement: {ex.replacementItem.title || ex.replacementItem.productId}{' '}
+                          ({ex.replacementItem.size || ex.replacementItem.color || ex.replacementItem.sku || 'Standard'})
+                        </p>
+                        {ex.priceDifference !== 0 && (
+                          <p className="text-[11px] text-amber-700">
+                            Price difference flagged: {formatCurrency(Math.abs(ex.priceDifference))} ({ex.priceDifference > 0 ? 'higher priced replacement' : 'credit balance'})
+                          </p>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* NOTIFICATIONS TAB */}
+            {activeTab === 'notifications' && (
+              <div className="space-y-6 text-xs">
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                  <div>
+                    <h2 className="font-serif text-xl font-medium text-on-surface">Notifications</h2>
+                    <p className="text-secondary font-light mt-0.5">
+                      Order, shipping, return, refund, and concierge updates.
+                    </p>
+                  </div>
+                  {unreadNotificationsCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await serviceApi.markAllNotificationsRead().catch(() => null);
+                        setCustomerNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+                        setUnreadNotificationsCount(0);
+                      }}
+                      className="px-3.5 py-2 border border-surface-variant rounded text-on-surface hover:border-black uppercase tracking-wider font-semibold text-[11px]"
+                    >
+                      Mark All Read
+                    </button>
+                  )}
+                </div>
+
+                {customerNotifications.length === 0 ? (
+                  <div className="border border-surface-variant/60 rounded p-8 text-center text-secondary">
+                    You have no notifications yet.
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {customerNotifications.map((notif) => (
+                      <div
+                        key={notif.id}
+                        className={`p-4 rounded-lg border flex justify-between items-start gap-4 ${
+                          notif.unread ? 'border-amber-300 bg-amber-50/40' : 'border-surface-variant/60 bg-white'
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            {notif.unread && <span className="w-2 h-2 rounded-full bg-amber-500" />}
+                            <h4 className="font-semibold text-on-surface">{notif.title}</h4>
+                            {notif.orderNumber && (
+                              <span className="font-mono text-[11px] text-secondary">({notif.orderNumber})</span>
+                            )}
+                          </div>
+                          <p className="text-secondary">{notif.message}</p>
+                          <p className="text-[11px] text-secondary">{notif.timestamp}</p>
+                        </div>
+                        {notif.unread && (
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await serviceApi.markNotificationRead(notif.id).catch(() => null);
+                              setCustomerNotifications((prev) =>
+                                prev.map((n) => (n.id === notif.id ? { ...n, unread: false } : n))
+                              );
+                              setUnreadNotificationsCount((c) => Math.max(0, c - 1));
+                            }}
+                            className="px-2.5 py-1 border border-surface-variant rounded text-[11px] font-medium hover:border-black shrink-0"
+                          >
+                            Mark Read
+                          </button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* CONCIERGE SUPPORT TICKETS TAB */}
+            {activeTab === 'support' && (
+              <div className="space-y-6 text-xs">
+                <div>
+                  <h2 className="font-serif text-xl font-medium text-on-surface">Concierge Support</h2>
+                  <p className="text-secondary font-light mt-0.5">
+                    Create a service ticket or reply directly to our client relations team.
+                  </p>
+                </div>
+
+                {serviceFeedback && (
+                  <div className="p-3 rounded bg-surface-container-low border border-surface-variant text-on-surface">
+                    {serviceFeedback}
+                  </div>
+                )}
+
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setServiceFeedback(null);
+                    if (!supportForm.subject.trim() || supportForm.message.trim().length < 5) {
+                      setServiceFeedback('Please provide both a subject and message.');
+                      return;
+                    }
+                    try {
+                      const res = await serviceApi.createSupportRequest({
+                        name: user.name,
+                        email: user.email,
+                        order_number: supportForm.orderNumber.trim() || undefined,
+                        subject: supportForm.subject.trim(),
+                        message: supportForm.message.trim(),
+                      });
+                      if (res?.data?.supportRequest) {
+                        setSupportTickets((prev) => [res.data!.supportRequest, ...prev]);
+                        setSupportForm({ orderNumber: '', subject: '', message: '' });
+                        setServiceFeedback(`Support ticket ${res.data.supportRequest.ticketReference} opened.`);
+                      }
+                    } catch (err: any) {
+                      setServiceFeedback(err?.message || 'Unable to create support ticket.');
+                    }
+                  }}
+                  className="p-4 border border-surface-variant/60 rounded-lg bg-surface-container-low/40 space-y-3"
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      value={supportForm.subject}
+                      onChange={(e) => setSupportForm((prev) => ({ ...prev, subject: e.target.value }))}
+                      placeholder="Subject (e.g. Sizing question or Order follow-up)"
+                      className="border border-surface-variant rounded p-2.5 bg-white"
+                    />
+                    <input
+                      type="text"
+                      value={supportForm.orderNumber}
+                      onChange={(e) => setSupportForm((prev) => ({ ...prev, orderNumber: e.target.value }))}
+                      placeholder="Related Order # (Optional)"
+                      className="border border-surface-variant rounded p-2.5 bg-white"
+                    />
+                  </div>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <input
+                      type="text"
+                      value={supportForm.message}
+                      onChange={(e) => setSupportForm((prev) => ({ ...prev, message: e.target.value }))}
+                      placeholder="Describe how our concierge can assist..."
+                      className="flex-1 border border-surface-variant rounded p-2.5 bg-white"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2.5 bg-primary text-white rounded uppercase tracking-wider font-semibold"
+                    >
+                      Open Ticket
+                    </button>
+                  </div>
+                </form>
+
+                {supportTickets.length === 0 ? (
+                  <div className="border border-surface-variant/60 rounded p-8 text-center text-secondary">
+                    No support tickets open.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {supportTickets.map((ticket) => (
+                      <div key={ticket.id} className="border border-surface-variant/60 rounded-lg p-4 space-y-3">
+                        <div className="flex flex-wrap justify-between items-center gap-2">
+                          <div>
+                            <span className="font-mono font-semibold text-on-surface">{ticket.ticketReference}</span>
+                            <span className="ml-2 font-medium text-on-surface">{ticket.subject}</span>
+                          </div>
+                          <span className="px-2 py-0.5 rounded bg-surface-container font-medium text-on-surface">
+                            {ticket.status}
+                          </span>
+                        </div>
+                        <p className="text-secondary">{ticket.message}</p>
+                        {ticket.responses && ticket.responses.length > 0 && (
+                          <div className="space-y-2 pl-3 border-l-2 border-surface-variant">
+                            {ticket.responses.map((resp) => (
+                              <div key={resp.id} className="text-[11px]">
+                                <span className="font-semibold text-on-surface">
+                                  {resp.senderName} ({resp.senderType === 'staff' ? 'Atelier Concierge' : 'You'}):
+                                </span>{' '}
+                                <span className="text-secondary">{resp.message}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        <div className="flex gap-2 pt-1">
+                          <input
+                            type="text"
+                            value={ticketReplies[String(ticket.id)] || ''}
+                            onChange={(e) =>
+                              setTicketReplies((prev) => ({ ...prev, [String(ticket.id)]: e.target.value }))
+                            }
+                            placeholder="Write a reply..."
+                            className="flex-1 border border-surface-variant rounded p-2 bg-surface-container-low focus:bg-white"
+                          />
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const msg = (ticketReplies[String(ticket.id)] || '').trim();
+                              if (!msg) return;
+                              try {
+                                const res = await serviceApi.replySupportRequest(ticket.id, msg);
+                                if (res?.data?.supportRequest) {
+                                  setSupportTickets((prev) =>
+                                    prev.map((t) => (String(t.id) === String(ticket.id) ? res.data!.supportRequest : t))
+                                  );
+                                  setTicketReplies((prev) => ({ ...prev, [String(ticket.id)]: '' }));
+                                }
+                              } catch (err: any) {
+                                setServiceFeedback(err?.message || 'Unable to send reply.');
+                              }
+                            }}
+                            className="px-3.5 py-2 bg-primary text-white rounded font-semibold"
+                          >
+                            Reply
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </main>

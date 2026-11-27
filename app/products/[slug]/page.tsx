@@ -15,6 +15,7 @@ import {
   Ruler,
 } from 'lucide-react';
 import { productsApi } from '@/lib/api/products';
+import { serviceApi } from '@/lib/api/service';
 import { useCatalogStore } from '@/store/catalog-store';
 import { useCartStore } from '@/store/cart-store';
 import { useWishlist } from '@/hooks/use-wishlist';
@@ -44,6 +45,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { products, getProductBySlug, getRelatedProducts, fetchCatalog, isLoaded } = useCatalogStore();
 
   const [product, setProduct] = useState<Product | null>(null);
+  const [apiRelated, setApiRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
 
   const { addItem } = useCartStore();
@@ -56,6 +58,20 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'details' | 'shipping'>('details');
   const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
+  const [liveReviews, setLiveReviews] = useState<Array<{
+    id?: string | number;
+    authorName?: string;
+    rating?: number;
+    title?: string;
+    content?: string;
+    isVerifiedPurchase?: boolean;
+    createdAt?: string;
+  }> | null>(null);
+  const [reviewStats, setReviewStats] = useState<{ averageRating: number; totalReviews: number } | null>(null);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewForm, setReviewForm] = useState({ rating: 5, title: '', content: '' });
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -63,9 +79,12 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       setLoading(true);
       try {
         const res = await productsApi.getProduct(slug);
-        if (isMounted && res.product) {
-          setProduct(res.product);
-          const initial = getInitialSelection(res.product);
+        const fetchedProduct = res?.data?.product || res?.product;
+        const fetchedRelated = res?.data?.relatedProducts || [];
+        if (isMounted && fetchedProduct) {
+          setProduct(fetchedProduct);
+          setApiRelated(fetchedRelated);
+          const initial = getInitialSelection(fetchedProduct);
           setSelectedColor(initial.color);
           setSelectedSize(initial.size);
           setQuantity(1);
@@ -85,6 +104,20 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     }
     fetchProduct();
     if (!isLoaded) fetchCatalog();
+    serviceApi
+      .getProductReviews(slug)
+      .then((res) => {
+        if (!isMounted) return;
+        if (res?.data?.reviews) {
+          setLiveReviews(res.data.reviews);
+        }
+        if (res?.data?.stats) {
+          setReviewStats(res.data.stats);
+        }
+      })
+      .catch(() => {
+        // Keep embedded product reviews fallback
+      });
     return () => { isMounted = false; };
   }, [slug, isLoaded, fetchCatalog, getProductBySlug]);
 
@@ -127,18 +160,20 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const inStock = currentStock > 0;
   const currentSku = activeVariant?.sku || product.defaultSku || `VEL-${product.id}`;
 
-  const relatedProducts = getRelatedProducts(product, 4);
+  const relatedProducts = apiRelated.length > 0 ? apiRelated : getRelatedProducts(product, 4);
   const recentlyViewedProducts = recentlyViewedIds
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is Product => p !== undefined && p.id !== product.id);
   const isWishlisted = isInWishlist(product.id);
 
-  const handleAddToCart = () => {
-    if (!inStock) return;
+  const handleAddToCart = async (): Promise<boolean> => {
+    if (!inStock) return false;
 
     const safeQuantity = Math.min(quantity, currentStock);
     const cartItem: CartItem = {
       id: product.id,
+      productId: product.id,
+      variantId: activeVariant?.id ? Number(activeVariant.id) : null,
       slug: product.slug,
       name: product.name,
       price: currentPrice,
@@ -151,13 +186,15 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       stock: currentStock,
     };
 
-    addItem(cartItem);
+    return await addItem(cartItem);
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
     if (!inStock) return;
-    handleAddToCart();
-    router.push('/checkout');
+    const added = await handleAddToCart();
+    if (added) {
+      router.push('/checkout');
+    }
   };
 
   return (
@@ -541,27 +578,148 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
 
         {/* Customer Reviews Section */}
         <section className="my-16 pt-12 border-t border-surface-variant">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-8 gap-4">
             <div>
               <span className="text-xs uppercase tracking-widest text-secondary font-medium">Patron Feedback</span>
               <h3 className="font-serif text-2xl sm:text-3xl text-on-surface font-normal mt-1">
-                Verified Reviews ({product.reviewsCount ?? (product as { reviewCount?: number }).reviewCount ?? 0})
+                Verified Reviews ({reviewStats?.totalReviews ?? product.reviewsCount ?? (product as { reviewCount?: number }).reviewCount ?? 0})
               </h3>
             </div>
-            {(product.reviewsCount ?? (product as { reviewCount?: number }).reviewCount ?? 0) > 0 && (
-              <div className="flex items-center gap-2 mt-4 sm:mt-0 text-amber-500">
-                <div className="flex">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-4 h-4 fill-current" />
-                  ))}
+            <div className="flex items-center gap-4">
+              {(reviewStats?.totalReviews ?? product.reviewsCount ?? (product as { reviewCount?: number }).reviewCount ?? 0) > 0 && (
+                <div className="flex items-center gap-2 text-amber-500">
+                  <div className="flex">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-current" />
+                    ))}
+                  </div>
+                  <span className="text-sm font-semibold text-on-surface">
+                    {reviewStats?.averageRating ?? product.rating ?? 0} / 5.0
+                  </span>
                 </div>
-                <span className="text-sm font-semibold text-on-surface">{product.rating ?? 0} / 5.0</span>
-              </div>
-            )}
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setShowReviewForm((prev) => !prev);
+                  setReviewFeedback(null);
+                }}
+                className="px-4 py-2 border border-surface-variant rounded text-xs font-medium uppercase tracking-wider text-on-surface hover:border-black transition-colors"
+              >
+                {showReviewForm ? 'Close Review Form' : 'Write a Review'}
+              </button>
+            </div>
           </div>
 
+          {reviewFeedback && (
+            <div
+              className={`mb-6 p-3.5 rounded text-xs ${
+                reviewFeedback.type === 'success'
+                  ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                  : 'bg-rose-50 border border-rose-200 text-rose-700'
+              }`}
+            >
+              {reviewFeedback.message}
+            </div>
+          )}
+
+          {showReviewForm && (
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (reviewSubmitting) return;
+                if (reviewForm.content.trim().length < 10) {
+                  setReviewFeedback({ type: 'error', message: 'Please write at least 10 characters for your review.' });
+                  return;
+                }
+                setReviewSubmitting(true);
+                setReviewFeedback(null);
+                try {
+                  const res = await serviceApi.submitProductReview(slug, {
+                    rating: reviewForm.rating,
+                    title: reviewForm.title.trim() || undefined,
+                    content: reviewForm.content.trim(),
+                  });
+                  const statusLabel = res?.data?.review?.status;
+                  setReviewFeedback({
+                    type: 'success',
+                    message:
+                      statusLabel === 'Published'
+                        ? 'Thank you — your verified review has been published.'
+                        : 'Thank you — your review has been submitted for concierge moderation.',
+                  });
+                  setReviewForm({ rating: 5, title: '', content: '' });
+                  setShowReviewForm(false);
+                  const refreshed = await serviceApi.getProductReviews(slug).catch(() => null);
+                  if (refreshed?.data?.reviews) setLiveReviews(refreshed.data.reviews);
+                  if (refreshed?.data?.stats) setReviewStats(refreshed.data.stats);
+                } catch (err: unknown) {
+                  const status = (err as { status?: number })?.status;
+                  if (status === 401) {
+                    setReviewFeedback({ type: 'error', message: 'Please sign in to submit a verified customer review.' });
+                  } else {
+                    const msg = err instanceof Error ? err.message : 'Unable to submit review right now.';
+                    setReviewFeedback({ type: 'error', message: msg });
+                  }
+                } finally {
+                  setReviewSubmitting(false);
+                }
+              }}
+              className="mb-8 bg-white p-6 rounded border border-surface-variant/60 space-y-4 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="font-semibold uppercase tracking-wider text-on-surface">Rate this piece</span>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      onClick={() => setReviewForm((prev) => ({ ...prev, rating: star }))}
+                      className={`p-1 ${star <= reviewForm.rating ? 'text-amber-500' : 'text-gray-300'}`}
+                      aria-label={`Rate ${star} stars`}
+                    >
+                      <Star className="w-4 h-4 fill-current" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                  Headline (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={reviewForm.title}
+                  onChange={(e) => setReviewForm((prev) => ({ ...prev, title: e.target.value }))}
+                  placeholder="Impeccable drape and tailoring"
+                  className="w-full border border-surface-variant rounded p-2.5 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                />
+              </div>
+              <div>
+                <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                  Your Review *
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={reviewForm.content}
+                  onChange={(e) => setReviewForm((prev) => ({ ...prev, content: e.target.value }))}
+                  placeholder="Share fabric weight, fit notes, and craftsmanship..."
+                  className="w-full border border-surface-variant rounded p-2.5 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={reviewSubmitting}
+                className="bg-primary text-white px-5 py-2.5 rounded uppercase tracking-wider font-semibold disabled:opacity-50"
+              >
+                {reviewSubmitting ? 'Submitting...' : 'Submit Review'}
+              </button>
+            </form>
+          )}
+
           {(() => {
-            const reviews = (product as {
+            const reviews = (liveReviews ?? (product as {
               reviews?: Array<{
                 id?: string | number;
                 authorName?: string;
@@ -571,7 +729,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 isVerifiedPurchase?: boolean;
                 createdAt?: string;
               }>;
-            }).reviews;
+            }).reviews);
 
             if (!reviews || reviews.length === 0) {
               return (

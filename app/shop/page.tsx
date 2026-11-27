@@ -9,6 +9,8 @@ import ActiveFilterChips from '@/components/products/ActiveFilterChips';
 import SortSelect from '@/components/products/SortSelect';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import { useProducts } from '@/hooks/use-products';
+import { productsApi } from '@/lib/api/products';
+import { Product } from '@/types';
 
 function ShopContent() {
   const { searchProducts, isLoading, isLoaded, error, refetch } = useProducts();
@@ -19,6 +21,12 @@ function ShopContent() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [apiState, setApiState] = useState<{
+    items: Product[] | null;
+    total: number;
+    lastPage: number;
+    loading: boolean;
+  }>({ items: null, total: 0, lastPage: 1, loading: false });
   const itemsPerPage = 12;
 
   const [filters, setFilters] = useState<FilterState>({
@@ -43,6 +51,41 @@ function ShopContent() {
     setCurrentPage(1);
   }, [filters, initialFilter]);
 
+  useEffect(() => {
+    let cancelled = false;
+    setApiState((prev) => ({ ...prev, loading: true }));
+
+    productsApi
+      .getProducts({
+        category: filters.category,
+        subcategory: filters.subcategory,
+        gender: filters.gender,
+        priceRange: filters.priceRange,
+        colors: filters.colors,
+        sizes: filters.sizes,
+        sort: filters.sortBy || 'featured',
+        sale: initialFilter === 'sale',
+        newArrival: initialFilter === 'new',
+        page: currentPage,
+        per_page: itemsPerPage,
+      })
+      .then((res) => {
+        if (cancelled) return;
+        const items = Array.isArray(res?.data) ? res.data : [];
+        const total = Number(res?.meta?.total ?? items.length);
+        const lastPage = Number(res?.meta?.last_page ?? 1);
+        setApiState({ items, total, lastPage: Math.max(1, lastPage), loading: false });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setApiState((prev) => ({ ...prev, items: null, loading: false }));
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [filters, initialFilter, currentPage]);
+
   const filteredProducts = useMemo(() => {
     let result = searchProducts(filters);
     if (initialFilter === 'sale') {
@@ -51,11 +94,17 @@ function ShopContent() {
     return result;
   }, [filters, initialFilter, searchProducts]);
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
-  const paginatedProducts = filteredProducts.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const usingLiveApi = apiState.items !== null;
+  const totalCount = usingLiveApi ? apiState.total : filteredProducts.length;
+  const totalPages = usingLiveApi
+    ? apiState.lastPage
+    : Math.ceil(filteredProducts.length / itemsPerPage);
+  const paginatedProducts = usingLiveApi
+    ? (apiState.items as Product[])
+    : filteredProducts.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+      );
 
   const handleResetFilters = () => {
     setFilters({
@@ -104,7 +153,7 @@ function ShopContent() {
           {/* Product Count (Desktop) */}
           <span className="hidden lg:inline text-secondary font-light">
             Showing <strong className="text-black font-medium">{paginatedProducts.length}</strong> of{' '}
-            <strong className="text-black font-medium">{filteredProducts.length}</strong> styles
+            <strong className="text-black font-medium">{totalCount}</strong> styles
           </span>
 
           {/* Right Toolbar Controls */}
@@ -147,7 +196,7 @@ function ShopContent() {
               filters={filters}
               setFilters={setFilters as any}
               onReset={handleResetFilters}
-              totalCount={filteredProducts.length}
+              totalCount={totalCount}
             />
           </aside>
 
@@ -232,7 +281,7 @@ function ShopContent() {
                 filters={filters}
                 setFilters={setFilters as any}
                 onReset={handleResetFilters}
-                totalCount={filteredProducts.length}
+                totalCount={totalCount}
                 isMobile={true}
                 onCloseMobile={() => setIsMobileFilterOpen(false)}
               />

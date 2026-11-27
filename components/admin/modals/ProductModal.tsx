@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, ChangeEvent } from 'react';
 import { useAdminStore } from '@/store/admin-store';
-import { X, Plus, Trash2, Check, ArrowUp, ArrowDown } from 'lucide-react';
+import { adminApi } from '@/lib/api/admin';
+import { X, Plus, Trash2, Check, ArrowUp, ArrowDown, Upload } from 'lucide-react';
 import { Product, ProductVariant } from '@/types';
 
 type ModalTab = 'basic' | 'pricing' | 'attributes' | 'images' | 'variants';
@@ -36,6 +37,8 @@ export default function ProductModal() {
 
   const [images, setImages] = useState<string[]>([]);
   const [newImageUrl, setNewImageUrl] = useState('');
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
 
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [stock, setStock] = useState<string>('0');
@@ -44,11 +47,15 @@ export default function ProductModal() {
   const [isBestSeller, setIsBestSeller] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     setActiveTab('basic');
     setErrors({});
+    setSubmitError('');
     setNewImageUrl('');
+    setPendingFiles([]);
     if (editingProduct) {
       setName(editingProduct.name || editingProduct.title || '');
       setSku(editingProduct.sku || editingProduct.defaultSku || '');
@@ -59,8 +66,8 @@ export default function ProductModal() {
       setSubcategory(editingProduct.subcategory || '');
       setGender((editingProduct.gender || 'men').toLowerCase());
 
-      setPrice(String(editingProduct.price ?? 0));
-      setSalePrice(editingProduct.salePrice !== undefined ? String(editingProduct.salePrice) : '');
+      setPrice(String(editingProduct.regularPrice ?? editingProduct.price ?? 0));
+      setSalePrice(editingProduct.salePrice !== undefined && editingProduct.salePrice !== null ? String(editingProduct.salePrice) : '');
       setCompareAtPrice(
         editingProduct.compareAtPrice !== undefined
           ? String(editingProduct.compareAtPrice)
@@ -151,6 +158,34 @@ export default function ProductModal() {
     setNewImageUrl('');
   };
 
+  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (editingProduct) {
+      setIsUploadingImage(true);
+      setSubmitError('');
+      try {
+        const fd = new FormData();
+        fd.append('image', file);
+        const res = await adminApi.uploadProductImage(editingProduct.id, fd);
+        const uploadedUrl = res?.data?.image?.url;
+        if (uploadedUrl) {
+          setImages((prev) => [...prev, uploadedUrl]);
+        }
+      } catch (err: any) {
+        setSubmitError(err?.message || 'Unable to upload product image.');
+      } finally {
+        setIsUploadingImage(false);
+      }
+    } else {
+      const previewUrl = URL.createObjectURL(file);
+      setPendingFiles((prev) => [...prev, file]);
+      setImages((prev) => [...prev, previewUrl]);
+    }
+  };
+
   const moveImage = (idx: number, dir: -1 | 1) => {
     const nextIdx = idx + dir;
     if (nextIdx < 0 || nextIdx >= images.length) return;
@@ -175,9 +210,10 @@ export default function ProductModal() {
     ]);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
+    setSubmitError('');
     const numPrice = parseFloat(price);
     const numSalePrice = salePrice.trim() ? parseFloat(salePrice) : undefined;
     const numCompareAt = compareAtPrice.trim() ? parseFloat(compareAtPrice) : undefined;
@@ -191,7 +227,7 @@ export default function ProductModal() {
     } else if (numSalePrice !== undefined && !Number.isNaN(numPrice) && numSalePrice > numPrice) {
       errs.salePrice = 'Sale price cannot exceed regular price';
     }
-    if (images.length === 0) errs.images = 'At least one product image URL is required';
+    if (images.length === 0 && pendingFiles.length === 0) errs.images = 'At least one product image or upload is required';
     if (!isAccessories && variants.length === 0) {
       errs.variants = 'At least one variant is required';
     }
@@ -229,7 +265,7 @@ export default function ProductModal() {
         ? `${(((effectivePrice - numCost) / effectivePrice) * 100).toFixed(1)}%`
         : editingProduct?.margin;
 
-    const savedData: Partial<Product> & { title?: string } = {
+    const savedData: Partial<Product> & { title?: string; pendingImageFiles?: File[] } = {
       name: name.trim(),
       title: name.trim(),
       sku: sku.trim(),
@@ -242,6 +278,7 @@ export default function ProductModal() {
       subcategory: subcategory.trim() || undefined,
       gender,
       price: effectivePrice,
+      regularPrice: numPrice,
       salePrice: numSalePrice,
       originalPrice,
       compareAtPrice: numCompareAt,
@@ -257,6 +294,7 @@ export default function ProductModal() {
         .filter(Boolean),
       images,
       image: images[0],
+      pendingImageFiles: pendingFiles,
       variants,
       colors: uniqueColors,
       sizes: uniqueSizes,
@@ -267,7 +305,12 @@ export default function ProductModal() {
       createdAt: editingProduct?.createdAt || new Date().toISOString(),
     };
 
-    saveProduct(savedData);
+    setIsSaving(true);
+    const res = await saveProduct(savedData);
+    setIsSaving(false);
+    if (!res.ok && res.error) {
+      setSubmitError(res.error);
+    }
   };
 
   const tabs: Array<{ id: ModalTab; label: string }> = [
@@ -576,13 +619,13 @@ export default function ProductModal() {
           {/* TAB 4: IMAGES */}
           {activeTab === 'images' && (
             <div className="space-y-4">
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <input
                   type="url"
                   value={newImageUrl}
                   onChange={(e) => setNewImageUrl(e.target.value)}
                   placeholder="Paste product image URL (https://...)"
-                  className="flex-1 border border-border-subtle rounded-lg px-3 py-2 bg-surface-low focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="flex-1 min-w-[200px] border border-border-subtle rounded-lg px-3 py-2 bg-surface-low focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
                 />
                 <button
                   type="button"
@@ -590,8 +633,19 @@ export default function ProductModal() {
                   className="px-4 py-2 rounded-lg bg-primary text-white text-[12px] font-semibold flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Add Image</span>
+                  <span>Add URL</span>
                 </button>
+                <label className="px-4 py-2 rounded-lg border border-border-subtle bg-white hover:bg-surface-low text-primary text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5 text-gold" />
+                  <span>{isUploadingImage ? 'Uploading...' : 'Upload File'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={isUploadingImage}
+                    onChange={handleFileUpload}
+                    className="hidden"
+                  />
+                </label>
               </div>
               {errors.images && <p className="text-accent-crimson text-[11px]">{errors.images}</p>}
 
@@ -690,6 +744,25 @@ export default function ProductModal() {
                   <span>Best Seller</span>
                 </label>
               </div>
+
+              {/* Variantless / Default Stock Input */}
+              {variants.length === 0 && (
+                <div className="p-4 rounded-xl bg-surface-low border border-border-subtle">
+                  <label className="text-[12px] font-bold text-tertiary uppercase tracking-wider block mb-2">
+                    Product Stock Quantity (No Variants)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={stock}
+                    onChange={(e) => setStock(e.target.value)}
+                    className="w-40 border border-border-subtle rounded-lg px-3 py-1.5 bg-white font-medium text-[13px]"
+                  />
+                  <p className="text-[11px] text-tertiary mt-1">
+                    Authoritative inventory tracking will automatically bind this quantity to the product SKU.
+                  </p>
+                </div>
+              )}
 
               {/* Variants */}
               <div>
@@ -803,6 +876,12 @@ export default function ProductModal() {
             </div>
           )}
 
+          {submitError && (
+            <div className="p-3 rounded-lg border border-accent-crimson/30 bg-accent-crimson-bg text-accent-crimson text-[12px]">
+              {submitError}
+            </div>
+          )}
+
           {/* Action buttons */}
           <div className="pt-4 border-t border-border-subtle flex justify-end gap-3">
             <button
@@ -814,10 +893,11 @@ export default function ProductModal() {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm"
+              disabled={isSaving}
+              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm disabled:opacity-60"
             >
               <Check className="w-4 h-4 text-gold" />
-              <span>{editingProduct ? 'Save Changes' : 'Create Product'}</span>
+              <span>{isSaving ? 'Saving...' : editingProduct ? 'Save Changes' : 'Create Product'}</span>
             </button>
           </div>
         </form>

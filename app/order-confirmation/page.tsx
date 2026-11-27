@@ -23,9 +23,13 @@ interface OrderConfirmationData {
   };
   shippingMethod?: string;
   paymentMethod?: string;
+  paymentStatus?: string;
+  checkoutStatus?: string;
+  reservationExpiresAt?: string | null;
   subtotal: number;
   discount: number;
   shipping: number;
+  tax?: number;
   total: number;
   items?: Array<{
     id: string | number;
@@ -152,7 +156,9 @@ export default function OrderConfirmationPage() {
               <p className="text-secondary font-light mt-1">
                 <span className="font-medium text-on-surface">Payment:</span> {order.paymentMethod}
               </p>
-              <p className="text-emerald-700 font-medium mt-1">Status: Paid / Authorized</p>
+              <p className="text-amber-700 font-medium mt-1">
+                Status: {order.paymentStatus === 'Paid' ? 'Paid / Authorized' : 'Pending Payment Confirmation'}
+              </p>
             </div>
           </div>
 
@@ -201,6 +207,12 @@ export default function OrderConfirmationPage() {
                 {order.shipping === 0 ? 'Complimentary' : formatCurrency(order.shipping)}
               </span>
             </div>
+            {order.tax !== undefined && order.tax > 0 && (
+              <div className="flex justify-between">
+                <span>Tax:</span>
+                <span className="text-on-surface font-medium">{formatCurrency(order.tax)}</span>
+              </div>
+            )}
             <div className="flex justify-between text-base font-serif font-medium text-on-surface pt-2 border-t border-surface-variant/70">
               <span>Total:</span>
               <span>{formatCurrency(order.total)}</span>

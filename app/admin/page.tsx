@@ -46,7 +46,14 @@ export default function AdminOverviewPage() {
   const pendingReturnsCount = returns.filter((r) => r.status === 'Pending Review').length;
   const pendingReviewsCount = reviews.filter((r) => r.status === 'Pending').length;
   const lowStockItems = inventory.filter(
-    (item) => item.status === 'Low Stock Alert' || item.availableStock <= item.reorderPoint
+    (item) =>
+      item.stockStatus === 'low_stock' ||
+      item.stockStatus === 'critical_stock' ||
+      item.stockStatus === 'out_of_stock' ||
+      item.status === 'Low Stock Alert' ||
+      item.status === 'Critical Stock' ||
+      item.status === 'Out of Stock' ||
+      item.availableStock <= (item.lowStockThreshold ?? item.reorderPoint)
   );
 
   return (

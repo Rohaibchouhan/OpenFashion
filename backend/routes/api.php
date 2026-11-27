@@ -26,6 +26,9 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// --- Versioned API v1 Foundation ---
+Route::prefix('v1')->middleware('throttle:api')->group(base_path('routes/api_v1.php'));
+
 // --- 1. Customer & Staff Authentication ---
 Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);

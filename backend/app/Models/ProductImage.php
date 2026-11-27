@@ -12,7 +12,12 @@ class ProductImage extends Model
 
     protected $fillable = [
         'product_id',
+        'variant_id',
         'image_url',
+        'disk',
+        'path',
+        'mime_type',
+        'size_bytes',
         'color_code',
         'sort_order',
         'is_primary',
@@ -21,10 +26,16 @@ class ProductImage extends Model
     protected $casts = [
         'is_primary' => 'boolean',
         'sort_order' => 'integer',
+        'size_bytes' => 'integer',
     ];
 
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class, 'variant_id');
     }
 }

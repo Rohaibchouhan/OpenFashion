@@ -25,10 +25,11 @@ type SortOption = 'newest' | 'oldest' | 'highest' | 'lowest';
 
 const PAGE_SIZE = 5;
 
-const STATUS_BADGE_MAP: Record<AdminReviewStatus, string> = {
+const STATUS_BADGE_MAP: Record<string, string> = {
   Published: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   Pending: 'bg-amber-50 text-amber-700 border-amber-200',
   Rejected: 'bg-red-50 text-red-700 border-red-200',
+  Hidden: 'bg-surface-highest text-secondary border-border-default',
 };
 
 export default function AdminReviewsPage() {
@@ -86,7 +87,7 @@ export default function AdminReviewsPage() {
 
       if (query) {
         const haystack = [
-          review.id,
+          String(review.id),
           review.customerName,
           review.customerEmail || '',
           review.productName,
@@ -524,7 +525,7 @@ export default function AdminReviewsPage() {
                       <div className="inline-flex items-center justify-end gap-1">
                         <button
                           type="button"
-                          onClick={() => openReviewDrawer(review.id)}
+                          onClick={() => openReviewDrawer(String(review.id))}
                           title="View Review Details"
                           className="p-1.5 rounded-lg text-text-secondary hover:text-primary hover:bg-surface-subtle transition-colors"
                         >

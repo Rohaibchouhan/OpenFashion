@@ -25,6 +25,7 @@ export interface ApiResponse<T = unknown> {
   meta?: {
     total?: number;
     page?: number;
+    current_page?: number;
     per_page?: number;
     last_page?: number;
   };
@@ -49,4 +50,5 @@ export interface RequestOptions {
   headers?: Record<string, string>;
   body?: BodyInit | Record<string, unknown> | null;
   params?: Record<string, string | number | boolean | undefined>;
+  useV1?: boolean;
 }

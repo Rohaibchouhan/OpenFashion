@@ -16,10 +16,11 @@ import {
 import { useAdminStore } from '@/store/admin-store';
 import { AdminReviewStatus } from '@/types';
 
-const STATUS_STYLES: Record<AdminReviewStatus, string> = {
+const STATUS_STYLES: Record<string, string> = {
   Published: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   Pending: 'bg-amber-50 text-amber-700 border-amber-200',
   Rejected: 'bg-red-50 text-red-700 border-red-200',
+  Hidden: 'bg-surface-highest text-secondary border-border-default',
 };
 
 export default function ReviewDrawer() {
@@ -44,7 +45,7 @@ export default function ReviewDrawer() {
 
   if (!isReviewDrawerOpen || !selectedReviewId) return null;
 
-  const review = reviews.find((r) => r.id === selectedReviewId);
+  const review = reviews.find((r) => String(r.id) === String(selectedReviewId));
   if (!review) return null;
 
   const initials = review.customerName
@@ -54,27 +55,35 @@ export default function ReviewDrawer() {
     .slice(0, 2)
     .toUpperCase();
 
-  const handleApprove = () => {
-    updateReviewStatus(review.id, 'Published');
+  const handleApprove = async () => {
+    const res = await updateReviewStatus(review.id, 'Published');
     setConfirmAction(null);
-    setInlineNotice('Review approved and published.');
+    if (!res || res.ok !== false) {
+      setInlineNotice('Review approved and published.');
+    }
   };
 
-  const handleConfirmReject = () => {
-    updateReviewStatus(review.id, 'Rejected', rejectionNote.trim() || undefined);
+  const handleHide = async () => {
+    await updateReviewStatus(review.id, 'Hidden', 'Hidden from storefront by moderator');
+    setConfirmAction(null);
+    setInlineNotice('Review hidden from public storefront.');
+  };
+
+  const handleConfirmReject = async () => {
+    await updateReviewStatus(review.id, 'Rejected', rejectionNote.trim() || undefined);
     setConfirmAction(null);
     setRejectionNote('');
     setInlineNotice('Review marked as rejected.');
   };
 
-  const handleRestore = () => {
-    updateReviewStatus(review.id, 'Pending');
+  const handleRestore = async () => {
+    await updateReviewStatus(review.id, 'Pending');
     setConfirmAction(null);
     setInlineNotice('Review restored to pending queue.');
   };
 
-  const handleConfirmDelete = () => {
-    deleteReview(review.id);
+  const handleConfirmDelete = async () => {
+    await deleteReview(review.id);
     setConfirmAction(null);
   };
 
@@ -359,6 +368,16 @@ export default function ReviewDrawer() {
               >
                 <XCircle className="w-4 h-4" />
                 Reject
+              </button>
+            )}
+
+            {review.status !== 'Hidden' && (
+              <button
+                type="button"
+                onClick={handleHide}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-border-default bg-white text-secondary hover:bg-surface-subtle transition-colors"
+              >
+                Hide
               </button>
             )}
 

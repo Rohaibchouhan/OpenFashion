@@ -186,9 +186,9 @@ export default function AdminUsersPage() {
     }
   };
 
-  const confirmDeleteRole = () => {
+  const confirmDeleteRole = async () => {
     if (deleteRoleDialog.role) {
-      const res = deleteRole(deleteRoleDialog.role.id);
+      const res = await deleteRole(deleteRoleDialog.role.id);
       if (!res.ok && res.error) {
         setRoleError(res.error);
       } else {

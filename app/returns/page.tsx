@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { checkoutApi } from '@/lib/api/checkout';
+import { serviceApi } from '@/lib/api/service';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 export default function ReturnsPage() {
@@ -11,13 +12,16 @@ export default function ReturnsPage() {
     orderNumber: '',
     email: '',
     itemName: '',
-    reason: 'size',
+    quantity: 1,
+    requestedAction: 'Refund' as 'Refund' | 'Exchange' | 'Store Credit',
+    reason: 'wrong_size',
     notes: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [createdReturnId, setCreatedReturnId] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -31,21 +35,63 @@ export default function ReturnsPage() {
     setIsSubmitting(true);
     setSubmitError(null);
     try {
-      const res = await checkoutApi.submitReturn({
-        orderNumber: formData.orderNumber.trim(),
-        email: formData.email.trim(),
-        itemName: formData.itemName.trim(),
+      const orderNumber = formData.orderNumber.trim();
+      let matchedOrderItemId: number | undefined;
+      let matchedSku: string | undefined;
+
+      // Resolve authoritative order item ID / SKU when order is accessible
+      try {
+        const ordRes = await checkoutApi.getOrder(orderNumber, { email: formData.email.trim() });
+        const orderItems = (ordRes?.data?.order as unknown as {
+          items?: Array<{ id?: number | string; name?: string; sku?: string }>;
+        })?.items;
+        if (Array.isArray(orderItems) && orderItems.length > 0) {
+          const needle = formData.itemName.trim().toLowerCase();
+          const match =
+            orderItems.find(
+              (it) =>
+                it.name?.toLowerCase().includes(needle) ||
+                it.sku?.toLowerCase() === needle
+            ) || (orderItems.length === 1 ? orderItems[0] : undefined);
+          if (match) {
+            if (match.id && !Number.isNaN(Number(match.id))) {
+              matchedOrderItemId = Number(match.id);
+            }
+            if (match.sku) {
+              matchedSku = match.sku;
+            }
+          }
+        }
+      } catch {
+        // Proceed cleanly to v1 return endpoint validation
+      }
+
+      const res = await serviceApi.createReturn({
+        order_number: orderNumber,
+        ...(matchedOrderItemId ? { order_item_id: matchedOrderItemId } : {}),
+        ...(matchedSku ? { sku: matchedSku } : {}),
+        quantity: Math.max(1, Number(formData.quantity) || 1),
+        requested_action: formData.requestedAction,
         reason: formData.reason,
-        notes: formData.notes.trim(),
+        customer_explanation: formData.notes.trim()
+          ? `${formData.itemName.trim()} — ${formData.notes.trim()}`
+          : formData.itemName.trim(),
+        idempotency_key: `ret_${orderNumber}_${matchedOrderItemId || 'item'}_${Date.now()}`,
       });
       if (res && res.success === false) {
         setSubmitError(res.message || 'Unable to submit return request.');
         return;
       }
+      setCreatedReturnId(res?.data?.return?.id || null);
       setSubmitted(true);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Unable to submit return request right now.';
-      setSubmitError(msg || 'Unable to submit return request right now.');
+      const status = (err as { status?: number })?.status;
+      if (status === 401) {
+        setSubmitError('Please sign in to your VELORA account to initiate an authenticated return request.');
+      } else {
+        const msg = err instanceof Error ? err.message : 'Unable to submit return request right now.';
+        setSubmitError(msg || 'Unable to submit return request right now.');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -154,7 +200,16 @@ export default function ReturnsPage() {
                 type="button"
                 onClick={() => {
                   setSubmitted(false);
-                  setFormData({ orderNumber: '', email: '', itemName: '', reason: 'size', notes: '' });
+                  setCreatedReturnId(null);
+                  setFormData({
+                    orderNumber: '',
+                    email: '',
+                    itemName: '',
+                    quantity: 1,
+                    requestedAction: 'Refund',
+                    reason: 'wrong_size',
+                    notes: '',
+                  });
                 }}
                 className="text-xs uppercase tracking-wider font-semibold underline text-primary"
               >
@@ -223,13 +278,61 @@ export default function ReturnsPage() {
                     onChange={(e) => setFormData((prev) => ({ ...prev, reason: e.target.value }))}
                     className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black cursor-pointer"
                   >
-                    <option value="size">Size / Fit Exchange</option>
+                    <option value="wrong_size">Size / Fit Exchange</option>
                     <option value="damaged">Damaged or Defective</option>
-                    <option value="not_as_expected">Not as Expected</option>
+                    <option value="not_as_described">Not as Expected</option>
+                    <option value="wrong_product">Wrong Item Delivered</option>
+                    <option value="changed_mind">Changed Mind</option>
                     <option value="other">Other</option>
                   </select>
                 </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    Requested Resolution
+                  </label>
+                  <select
+                    value={formData.requestedAction}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        requestedAction: e.target.value as 'Refund' | 'Exchange' | 'Store Credit',
+                      }))
+                    }
+                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black cursor-pointer"
+                  >
+                    <option value="Refund">Refund to Original Payment Method</option>
+                    <option value="Exchange">Exchange for Another Variant</option>
+                    <option value="Store Credit">Store Credit</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    Quantity
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={50}
+                    value={formData.quantity}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        quantity: Math.max(1, Number(e.target.value) || 1),
+                      }))
+                    }
+                    className="w-full border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                  />
+                </div>
+              </div>
+
+              {createdReturnId && (
+                <p className="text-xs text-emerald-700 font-medium">
+                  Created return reference: {createdReturnId}
+                </p>
+              )}
 
               <div>
                 <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">

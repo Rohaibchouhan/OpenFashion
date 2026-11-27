@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
+import { authApi } from '@/lib/api';
+import { useCartStore } from '@/store/cart-store';
+import { ApiError } from '@/types';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,34 +15,66 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiError, setApiError] = useState('');
   const [showForgotModal, setShowForgotModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotError, setForgotError] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
+  const [isSendingForgot, setIsSendingForgot] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleLogin = (e: FormEvent) => {
+  const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
     if (!email || !email.includes('@')) errs.email = 'Valid email is required';
-    if (!password || password.length < 6) errs.password = 'Password must be at least 6 characters';
+    if (!password) errs.password = 'Password is required';
 
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
     }
 
-    router.push('/account');
+    setErrors({});
+    setApiError('');
+    setIsSubmitting(true);
+
+    try {
+      await authApi.login(email.trim(), password, rememberMe);
+      await useCartStore.getState().hydrateCart();
+      router.push('/account');
+    } catch (err) {
+      const apiErr = err as ApiError;
+      if (apiErr.errors) {
+        const mapped: Record<string, string> = {};
+        if (apiErr.errors.email?.[0]) mapped.email = apiErr.errors.email[0];
+        if (apiErr.errors.password?.[0]) mapped.password = apiErr.errors.password[0];
+        setErrors(mapped);
+      }
+      setApiError(apiErr.message || 'Unable to sign in. Please check your credentials.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleForgotPassword = (e: FormEvent) => {
+  const handleForgotPassword = async (e: FormEvent) => {
     e.preventDefault();
     if (!forgotEmail || !forgotEmail.includes('@')) {
       setForgotError('Please enter a valid email address.');
       return;
     }
     setForgotError('');
-    setForgotSent(true);
+    setIsSendingForgot(true);
+
+    try {
+      await authApi.forgotPassword(forgotEmail.trim());
+      setForgotSent(true);
+    } catch (err) {
+      const apiErr = err as ApiError;
+      setForgotError(apiErr.message || 'Unable to process password reset right now.');
+    } finally {
+      setIsSendingForgot(false);
+    }
   };
 
   return (
@@ -59,6 +94,11 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4 text-xs">
+            {apiError && (
+              <div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-[11px]">
+                {apiError}
+              </div>
+            )}
             <div>
               <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                 Email Address
@@ -117,9 +157,10 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="w-full bg-primary hover:bg-[#252525] text-white py-3.5 rounded uppercase tracking-widest font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 mt-4"
+              disabled={isSubmitting}
+              className="w-full bg-primary hover:bg-[#252525] text-white py-3.5 rounded uppercase tracking-widest font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 mt-4 disabled:opacity-60"
             >
-              <span>Access Account</span>
+              <span>{isSubmitting ? 'Signing In...' : 'Access Account'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
@@ -170,9 +211,10 @@ export default function LoginPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-primary text-white rounded font-medium hover:bg-[#252525]"
+                  disabled={isSendingForgot}
+                  className="px-4 py-2 bg-primary text-white rounded font-medium hover:bg-[#252525] disabled:opacity-60"
                 >
-                  Send Reset Link
+                  {isSendingForgot ? 'Sending...' : 'Send Reset Link'}
                 </button>
               </div>
             </form>

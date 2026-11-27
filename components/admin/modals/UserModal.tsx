@@ -10,7 +10,8 @@ import {
   Mail,
   Phone,
   Image as ImageIcon,
-  Info
+  Info,
+  Lock
 } from 'lucide-react';
 import {
   PERMISSION_MODULES,
@@ -26,6 +27,7 @@ export default function UserModal() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
+    password: '',
     phone: '',
     avatar: '',
     role: 'Store Admin' as UserRole,
@@ -35,6 +37,9 @@ export default function UserModal() {
 
   const [nameError, setNameError] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [submitError, setSubmitError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (editingUser) {
@@ -42,10 +47,15 @@ export default function UserModal() {
       setFormData({
         name: editingUser.name || '',
         email: editingUser.email || '',
+        password: '',
         phone: editingUser.phone || '',
         avatar: editingUser.avatar || '',
         role: (editingUser.role || 'Store Admin') as UserRole,
-        status: (editingUser.status === 'Inactive' ? 'Inactive' : 'Active') as UserStatus,
+        status: (
+          editingUser.status === 'Inactive' || editingUser.status === 'Suspended'
+            ? editingUser.status
+            : 'Active'
+        ) as UserStatus,
         permissions:
           editingUser.permissions ||
           matchedRole?.permissions ||
@@ -53,11 +63,14 @@ export default function UserModal() {
       });
       setNameError('');
       setEmailError('');
+      setPasswordError('');
+      setSubmitError('');
     } else {
       const defaultRole = roles.find((r) => r.name === 'Store Admin') || roles[0];
       setFormData({
         name: '',
         email: '',
+        password: '',
         phone: '',
         avatar: '',
         role: defaultRole?.name || 'Store Admin',
@@ -66,6 +79,8 @@ export default function UserModal() {
       });
       setNameError('');
       setEmailError('');
+      setPasswordError('');
+      setSubmitError('');
     }
   }, [editingUser, isUserModalOpen, roles]);
 
@@ -125,9 +140,10 @@ export default function UserModal() {
     return re.test(String(email).toLowerCase());
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     let hasError = false;
+    setSubmitError('');
 
     if (!formData.name.trim()) {
       setNameError('Full name is required.');
@@ -140,10 +156,15 @@ export default function UserModal() {
       hasError = true;
     } else if (
       users.some(
-        (u) => u.email.toLowerCase() === normalizedEmail && u.id !== editingUser?.id
+        (u) => u.email.toLowerCase() === normalizedEmail && String(u.id) !== String(editingUser?.id)
       )
     ) {
       setEmailError('A user with this email address already exists.');
+      hasError = true;
+    }
+
+    if (!editingUser && (!formData.password || formData.password.length < 8)) {
+      setPasswordError('Password must be at least 8 characters and include letters and numbers.');
       hasError = true;
     }
 
@@ -155,10 +176,14 @@ export default function UserModal() {
       email: normalizedEmail,
     };
 
-    if (editingUser) {
-      updateUser(editingUser.id, payload);
-    } else {
-      addUser(payload);
+    setIsSaving(true);
+    const res = editingUser
+      ? await updateUser(editingUser.id, payload)
+      : await addUser(payload);
+    setIsSaving(false);
+
+    if (!res.ok && res.error) {
+      setSubmitError(res.error);
     }
   };
 
@@ -283,6 +308,32 @@ export default function UserModal() {
                   />
                 </div>
               </div>
+
+              {!editingUser && (
+                <div className="sm:col-span-2">
+                  <label className="text-[12.5px] font-semibold text-secondary">
+                    Initial Password <span className="text-accent-crimson">*</span>
+                  </label>
+                  <div className="relative mt-1">
+                    <Lock className="w-4 h-4 text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input
+                      type="password"
+                      value={formData.password}
+                      onChange={(e) => {
+                        setFormData({ ...formData, password: e.target.value });
+                        setPasswordError('');
+                      }}
+                      placeholder="At least 8 characters (letters & numbers)"
+                      className={`w-full pl-9 pr-3 py-2 text-[13px] border rounded-lg bg-surface-low focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary text-primary ${
+                        passwordError ? 'border-accent-crimson ring-1 ring-accent-crimson' : 'border-border-subtle'
+                      }`}
+                    />
+                  </div>
+                  {passwordError && (
+                    <p className="text-[11.5px] text-accent-crimson mt-1">{passwordError}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -329,9 +380,10 @@ export default function UserModal() {
                 >
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
+                  <option value="Suspended">Suspended</option>
                 </select>
                 <p className="text-[11.5px] text-tertiary mt-1.5 leading-snug">
-                  Active users are enabled in this frontend demo. Inactive accounts are marked suspended.
+                  Inactive or suspended accounts are blocked from accessing the admin console.
                 </p>
               </div>
             </div>
@@ -443,6 +495,12 @@ export default function UserModal() {
             </div>
           </div>
 
+          {submitError && (
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">
+              {submitError}
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="pt-3 border-t border-border-subtle flex items-center justify-end gap-3 shrink-0">
             <button
@@ -454,10 +512,11 @@ export default function UserModal() {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors"
+              disabled={isSaving}
+              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm transition-colors disabled:opacity-60"
             >
               <Check className="w-4 h-4 text-gold" />
-              <span>{editingUser ? 'Save User Changes' : 'Create User'}</span>
+              <span>{isSaving ? 'Saving...' : editingUser ? 'Save User Changes' : 'Create User'}</span>
             </button>
           </div>
         </form>

@@ -18,10 +18,13 @@ class CartItem extends Model
         'color',
         'size',
         'quantity',
+        'unit_price_snapshot',
+        'currency',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
+        'unit_price_snapshot' => 'decimal:2',
     ];
 
     public function cart(): BelongsTo

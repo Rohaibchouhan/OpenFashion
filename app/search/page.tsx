@@ -10,6 +10,8 @@ import ProductFilters, { FilterState } from '@/components/products/ProductFilter
 import ActiveFilterChips from '@/components/products/ActiveFilterChips';
 import SortSelect from '@/components/products/SortSelect';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
+import { productsApi } from '@/lib/api/products';
+import { Product } from '@/types';
 
 function SearchPageContent() {
   const { searchProducts, isLoading, isLoaded, error, refetch } = useProducts();
@@ -20,6 +22,11 @@ function SearchPageContent() {
   const [searchQuery, setSearchQuery] = useState(queryParam);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [apiState, setApiState] = useState<{ items: Product[] | null; total: number; lastPage: number }>({
+    items: null,
+    total: 0,
+    lastPage: 1,
+  });
   const itemsPerPage = 12;
   const [recentSearches, setRecentSearches] = useState(['Wool Coat', 'Silk Blouse', 'Loafers', 'Cashmere']);
 
@@ -41,18 +48,55 @@ function SearchPageContent() {
     setCurrentPage(1);
   }, [searchQuery, filters]);
 
-  const searchResults = useMemo(() => {
+  useEffect(() => {
+    let cancelled = false;
+    productsApi
+      .getProducts({
+        search: searchQuery,
+        category: filters.category,
+        subcategory: filters.subcategory,
+        gender: filters.gender,
+        priceRange: filters.priceRange,
+        colors: filters.colors,
+        sizes: filters.sizes,
+        sort: filters.sortBy || 'featured',
+        page: currentPage,
+        per_page: itemsPerPage,
+      })
+      .then((res) => {
+        if (cancelled) return;
+        const items = Array.isArray(res?.data) ? res.data : [];
+        const total = Number(res?.meta?.total ?? items.length);
+        const lastPage = Number(res?.meta?.last_page ?? 1);
+        setApiState({ items, total, lastPage: Math.max(1, lastPage) });
+      })
+      .catch(() => {
+        if (!cancelled) setApiState((prev) => ({ ...prev, items: null }));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [searchQuery, filters, currentPage]);
+
+  const fallbackResults = useMemo(() => {
     return searchProducts({
       search: searchQuery,
       ...filters,
     });
   }, [searchQuery, filters, searchProducts]);
 
-  const totalPages = Math.ceil(searchResults.length / itemsPerPage);
-  const paginatedResults = searchResults.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
+  const usingLiveApi = apiState.items !== null;
+  const searchResultsCount = usingLiveApi ? apiState.total : fallbackResults.length;
+  const totalPages = usingLiveApi
+    ? apiState.lastPage
+    : Math.ceil(fallbackResults.length / itemsPerPage);
+  const paginatedResults = usingLiveApi
+    ? (apiState.items as Product[])
+    : fallbackResults.slice(
+        (currentPage - 1) * itemsPerPage,
+        currentPage * itemsPerPage
+      );
+  const searchResults = usingLiveApi ? (apiState.items as Product[]) : fallbackResults;
 
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -144,7 +188,7 @@ function SearchPageContent() {
           </button>
 
           <span className="text-secondary font-light">
-            Found <strong className="text-black font-medium">{searchResults.length}</strong> matching pieces
+            Found <strong className="text-black font-medium">{searchResultsCount}</strong> matching pieces
             {searchQuery ? ` for "${searchQuery}"` : ''}
           </span>
 
@@ -163,7 +207,7 @@ function SearchPageContent() {
               filters={filters}
               setFilters={setFilters as any}
               onReset={handleResetFilters}
-              totalCount={searchResults.length}
+              totalCount={searchResultsCount}
             />
           </aside>
 
@@ -265,7 +309,7 @@ function SearchPageContent() {
                 filters={filters}
                 setFilters={setFilters as any}
                 onReset={handleResetFilters}
-                totalCount={searchResults.length}
+                totalCount={searchResultsCount}
                 isMobile={true}
                 onCloseMobile={() => setIsMobileFilterOpen(false)}
               />

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useAdminStore } from '@/store/admin-store';
@@ -24,9 +24,20 @@ export default function ReturnDetailsPage() {
   const params = useParams();
   const returnId = params?.id as string | undefined;
 
-  const { returns, updateReturnStatus } = useAdminStore();
+  const { returns, updateReturnStatus, inspectReturn, refundReturn, refreshReturnDetail } = useAdminStore();
+
+  useEffect(() => {
+    if (returnId) {
+      refreshReturnDetail(returnId);
+    }
+  }, [returnId, refreshReturnDetail]);
 
   const currentReturn = returns.find((r) => r.id === returnId) || returns[0];
+
+  const [inspectionOutcome, setInspectionOutcome] = useState('Resellable');
+  const [inspectionRestock, setInspectionRestock] = useState(true);
+  const [inspectionNotesInput, setInspectionNotesInput] = useState('');
+  const [showInspectPanel, setShowInspectPanel] = useState(false);
 
   const [confirmModal, setConfirmModal] = useState<{
     isOpen: boolean;
@@ -75,16 +86,27 @@ export default function ReturnDetailsPage() {
 
   const getStatusBadge = (s: string) => {
     switch (s) {
+      case 'Accepted':
       case 'Approved & Refunded':
       case 'Store Credit Issued':
       case 'Completed':
         return 'bg-accent-green-bg text-accent-green border border-accent-green/20';
+      case 'Approved':
+      case 'Awaiting Shipment':
+      case 'In Transit':
+      case 'Received':
+      case 'Inspection':
+      case 'Refund Pending':
       case 'Inspection Passed':
       case 'Exchange Authorized':
         return 'bg-blue-50 text-blue-700 border border-blue-200';
       case 'Rejected':
+      case 'Declined After Inspection':
       case 'Inspection Failed':
+      case 'Cancelled':
         return 'bg-accent-crimson-bg text-accent-crimson border border-accent-crimson/20';
+      case 'Requested':
+      case 'Under Review':
       case 'Pending Review':
       default:
         return 'bg-gold-light text-gold border border-gold-border';
@@ -101,14 +123,18 @@ export default function ReturnDetailsPage() {
     });
   };
 
-  const executeConfirmedAction = () => {
+  const executeConfirmedAction = async () => {
     if (!confirmModal.targetStatus) return;
 
-    updateReturnStatus(
-      id,
-      confirmModal.targetStatus,
-      `${confirmModal.title} confirmed by Store Operations.`
-    );
+    if (confirmModal.action === 'Process Gateway Refund') {
+      await refundReturn(id, { reason: `Approved return ${id} settlement` });
+    } else {
+      await updateReturnStatus(
+        id,
+        confirmModal.targetStatus,
+        `${confirmModal.title} confirmed by Store Operations.`
+      );
+    }
 
     setConfirmModal({ isOpen: false, action: null, targetStatus: null, title: '', message: '' });
   };
@@ -148,15 +174,15 @@ export default function ReturnDetailsPage() {
         {/* Functional Action Buttons in Header */}
         <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
           {/* Stage 1: Review & Approval */}
-          {status === 'Pending Review' && (
+          {(status === 'Requested' || status === 'Under Review' || status === 'Pending Review') && (
             <>
               <button
                 onClick={() =>
                   openConfirmation(
                     'Approve Return',
-                    'Item Received',
+                    'Approved',
                     'Approve Return Request',
-                    `Confirm approval of return request #${id} for ${customerName}? Garment intake logging will begin.`
+                    `Confirm approval of return request #${id} for ${customerName}? Return intake will be unlocked.`
                   )
                 }
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
@@ -170,7 +196,7 @@ export default function ReturnDetailsPage() {
                     'Reject Return',
                     'Rejected',
                     'Reject Return Request',
-                    `Are you sure you want to reject return #${id}? An official notice will be transmitted to ${customerName}.`
+                    `Are you sure you want to reject return #${id}?`
                   )
                 }
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-subtle bg-white hover:bg-accent-crimson-bg text-accent-crimson text-[12.5px] font-semibold transition-colors whitespace-nowrap"
@@ -181,123 +207,134 @@ export default function ReturnDetailsPage() {
             </>
           )}
 
-          {/* Stage 2: Quality & Garment Inspection */}
-          {(status === 'Item Received' || status === 'Pending Inspection') && (
-            <>
-              <button
-                onClick={() =>
-                  openConfirmation(
-                    'Pass Inspection',
-                    'Inspection Passed',
-                    'Pass Garment Inspection',
-                    `Confirm that ${productName} has passed master tailor inspection in pristine condition?`
-                  )
-                }
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Pass Inspection</span>
-              </button>
-              <button
-                onClick={() =>
-                  openConfirmation(
-                    'Fail Inspection',
-                    'Rejected',
-                    'Fail Garment Inspection',
-                    `Mark inspection as failed due to condition or wear? The return will be rejected.`
-                  )
-                }
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-border-subtle bg-white hover:bg-accent-crimson-bg text-accent-crimson text-[12.5px] font-semibold transition-colors whitespace-nowrap"
-              >
-                <XCircle className="w-4 h-4 shrink-0" />
-                <span>Fail Inspection</span>
-              </button>
-            </>
-          )}
-
-          {/* Stage 3: Settlement Authorization */}
-          {status === 'Inspection Passed' && (
-            <>
-              {returnInfo?.requestedAction === 'Refund' && (
-                <button
-                  onClick={() =>
-                    openConfirmation(
-                      'Authorize Refund',
-                      'Approved & Refunded',
-                      'Authorize Full Refund',
-                      `Authorize full refund settlement of ${refundAmount} to ${customerName}? Funds will be refunded to original card.`
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
-                >
-                  <DollarSign className="w-4 h-4 text-gold shrink-0" />
-                  <span>Authorize Refund ({refundAmount})</span>
-                </button>
-              )}
-
-              {returnInfo?.requestedAction === 'Store Credit' && (
-                <button
-                  onClick={() =>
-                    openConfirmation(
-                      'Issue Store Credit',
-                      'Store Credit Issued',
-                      'Issue Atelier Store Credit',
-                      `Issue ${refundAmount} in atelier store credit privilege to patron account of ${customerName}?`
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
-                >
-                  <Sparkles className="w-4 h-4 text-gold shrink-0" />
-                  <span>Issue Store Credit ({refundAmount})</span>
-                </button>
-              )}
-
-              {returnInfo?.requestedAction === 'Exchange' && (
-                <button
-                  onClick={() =>
-                    openConfirmation(
-                      'Approve Exchange',
-                      'Exchange Authorized',
-                      'Authorize Size Exchange',
-                      `Confirm size exchange allocation for ${customerName}? Replacement garment will be queued for dispatch.`
-                    )
-                  }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
-                >
-                  <CheckCircle2 className="w-4 h-4 text-gold shrink-0" />
-                  <span>Approve Exchange (Size 36)</span>
-                </button>
-              )}
-            </>
-          )}
-
-          {/* Stage 4: Finalization */}
-          {(status === 'Approved & Refunded' ||
-            status === 'Store Credit Issued' ||
-            status === 'Exchange Authorized') && (
+          {/* Stage 2: Receive Package */}
+          {(status === 'Approved' || status === 'Awaiting Shipment' || status === 'In Transit') && (
             <button
               onClick={() =>
                 openConfirmation(
-                  'Mark Completed',
-                  'Completed',
-                  'Finalize Return Commission',
-                  `Close and archive return dossier #${id} as completed?`
+                  'Mark Received',
+                  'Received',
+                  'Confirm Return Receipt',
+                  `Confirm the returned item(s) for #${id} have physically arrived at the warehouse?`
                 )
               }
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-low hover:bg-surface-high border border-border-subtle text-primary text-[12.5px] font-semibold transition-colors shadow-2xs whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
             >
-              <Check className="w-4 h-4 text-gold shrink-0" />
-              <span>Mark as Completed</span>
+              <Package className="w-4 h-4 text-gold shrink-0" />
+              <span>Mark Received</span>
             </button>
           )}
 
-          {(status === 'Completed' || status === 'Rejected') && (
+          {/* Stage 3: Quality & Garment Inspection */}
+          {(status === 'Received' || status === 'Inspection' || status === 'Item Received' || status === 'Pending Inspection') && (
+            <button
+              type="button"
+              onClick={() => setShowInspectPanel((v) => !v)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
+            >
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              <span>Record Inspection</span>
+            </button>
+          )}
+
+          {/* Stage 4: Verified Refund Coordination */}
+          {(status === 'Accepted' || status === 'Refund Pending' || status === 'Inspection Passed') && (
+            <button
+              onClick={() =>
+                openConfirmation(
+                  'Process Gateway Refund',
+                  'Completed',
+                  'Process Verified Gateway Refund',
+                  `Initiate refund settlement of ${refundAmount} through the payment gateway for ${customerName}?`
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[12.5px] font-semibold shadow-sm transition-colors whitespace-nowrap"
+            >
+              <DollarSign className="w-4 h-4 text-gold shrink-0" />
+              <span>Process Refund ({refundAmount})</span>
+            </button>
+          )}
+
+          {(status === 'Completed' || status === 'Rejected' || status === 'Declined After Inspection' || status === 'Cancelled') && (
             <span className="text-[12px] font-semibold text-tertiary px-3 py-1.5 rounded-lg bg-surface-low border border-border-subtle">
               Dossier Finalized
             </span>
           )}
         </div>
       </div>
+
+      {showInspectPanel && (status === 'Received' || status === 'Inspection') && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            const res = await inspectReturn(id, {
+              inspection_outcome: inspectionOutcome,
+              inspection_notes: inspectionNotesInput.trim() || undefined,
+              restock: inspectionOutcome === 'Resellable' ? inspectionRestock : false,
+              accept_return: inspectionOutcome === 'Resellable',
+            });
+            if (res.ok) setShowInspectPanel(false);
+          }}
+          className="bg-white rounded-xl border border-border-subtle p-5 shadow-sm space-y-4 text-[13px]"
+        >
+          <h3 className="font-serif text-[18px] font-medium text-primary">Garment Inspection & Restocking Decision</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-secondary mb-1">
+                Inspection Outcome
+              </label>
+              <select
+                value={inspectionOutcome}
+                onChange={(e) => {
+                  setInspectionOutcome(e.target.value);
+                  if (e.target.value !== 'Resellable') setInspectionRestock(false);
+                }}
+                className="w-full border border-border-subtle rounded-lg px-3 py-2 bg-surface-low"
+              >
+                <option value="Resellable">Resellable (Eligible for Stock Restoration)</option>
+                <option value="Damaged">Damaged (Do Not Restock)</option>
+                <option value="Defective">Defective (Do Not Restock)</option>
+                <option value="Incomplete">Incomplete (Missing Tags/Packaging)</option>
+                <option value="Not Eligible">Not Eligible</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-secondary mb-1">
+                Inspection Notes
+              </label>
+              <input
+                type="text"
+                value={inspectionNotesInput}
+                onChange={(e) => setInspectionNotesInput(e.target.value)}
+                placeholder="Condition summary after physical inspection"
+                className="w-full border border-border-subtle rounded-lg px-3 py-2 bg-surface-low"
+              />
+            </div>
+          </div>
+          {inspectionOutcome === 'Resellable' && !currentReturn.isRestocked && (
+            <label className="flex items-center gap-2 text-[12.5px] font-medium text-primary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={inspectionRestock}
+                onChange={(e) => setInspectionRestock(e.target.checked)}
+              />
+              <span>Restore returned quantity to sellable warehouse stock via Inventory Service</span>
+            </label>
+          )}
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowInspectPanel(false)}
+              className="px-4 py-1.5 rounded-lg border border-border-subtle text-secondary"
+            >
+              Cancel
+            </button>
+            <button type="submit" className="px-4 py-1.5 rounded-lg bg-primary text-white font-semibold">
+              Save Inspection Outcome
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Main Grid: 2 Columns */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

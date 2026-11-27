@@ -15,6 +15,7 @@ import {
   PackagePlus,
   Tag,
   Receipt,
+  LogOut,
 } from 'lucide-react';
 
 export default function AdminHeader() {
@@ -30,6 +31,8 @@ export default function AdminHeader() {
     notifications,
     markNotificationRead,
     markAllNotificationsRead,
+    currentAdminUser,
+    logoutAdmin,
   } = useAdminStore();
 
   const [isQuickActionsOpen, setIsQuickActionsOpen] = useState(false);
@@ -268,22 +271,30 @@ export default function AdminHeader() {
             className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-surface-low transition-colors"
           >
             <div className="w-8 h-8 rounded-full bg-primary text-white font-serif text-[13px] font-semibold flex items-center justify-center shadow-xs">
-              VA
+              {currentAdminUser?.initials || 'VA'}
             </div>
             <div className="hidden lg:block text-left leading-none">
-              <div className="text-[13px] font-semibold text-primary">VELORA Admin</div>
-              <div className="text-[10px] text-tertiary mt-0.5">Store Operations</div>
+              <div className="text-[13px] font-semibold text-primary">
+                {currentAdminUser?.name || 'VELORA Admin'}
+              </div>
+              <div className="text-[10px] text-tertiary mt-0.5">
+                {currentAdminUser?.role || 'Store Operations'}
+              </div>
             </div>
             <ChevronDown className="w-3.5 h-3.5 text-secondary hidden lg:block" />
           </button>
 
           {isUserMenuOpen && (
-            <div className="absolute right-0 mt-2 w-52 bg-white border border-border-subtle rounded-xl shadow-xl py-1.5 z-50 text-[13px]">
+            <div className="absolute right-0 mt-2 w-56 bg-white border border-border-subtle rounded-xl shadow-xl py-1.5 z-50 text-[13px]">
               <div className="px-3 py-2 border-b border-border-subtle">
-                <div className="font-semibold text-primary">Store Administrator</div>
-                <div className="text-[11px] text-tertiary">admin@velorafashion.com</div>
+                <div className="font-semibold text-primary">
+                  {currentAdminUser?.name || 'Store Administrator'}
+                </div>
+                <div className="text-[11px] text-tertiary truncate">
+                  {currentAdminUser?.email || 'admin@velora.com'}
+                </div>
                 <div className="inline-flex items-center gap-1 text-[10px] font-bold text-gold uppercase tracking-wider mt-1 px-1.5 py-0.5 rounded bg-gold-light border border-gold-border">
-                  <ShieldCheck className="w-3 h-3" /> Full Access
+                  <ShieldCheck className="w-3 h-3" /> {currentAdminUser?.role || 'Administrator'}
                 </div>
               </div>
               <Link
@@ -303,9 +314,17 @@ export default function AdminHeader() {
                 <span>Store Settings</span>
               </Link>
               <div className="h-px bg-border-subtle my-1" />
-              <div className="px-3 py-1.5 text-[11px] text-tertiary">
-                Frontend Demo Session
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsUserMenuOpen(false);
+                  logoutAdmin();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-left text-accent-crimson hover:bg-accent-crimson-bg transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sign Out</span>
+              </button>
             </div>
           )}
         </div>

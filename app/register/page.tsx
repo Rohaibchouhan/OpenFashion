@@ -5,6 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, User, Mail, Phone, Lock } from 'lucide-react';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
+import { authApi } from '@/lib/api';
+import { useCartStore } from '@/store/cart-store';
+import { ApiError } from '@/types';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -19,8 +22,10 @@ export default function RegisterPage() {
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [apiError, setApiError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleRegister = (e: FormEvent) => {
+  const handleRegister = async (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
 
@@ -30,11 +35,11 @@ export default function RegisterPage() {
     if (!formData.email.trim() || !formData.email.includes('@')) {
       errs.email = 'Valid email address is required';
     }
-    if (!formData.phone.trim() || formData.phone.length < 7) {
+    if (formData.phone.trim() && formData.phone.trim().length < 7) {
       errs.phone = 'Valid telephone contact is required';
     }
-    if (!formData.password || formData.password.length < 6) {
-      errs.password = 'Password must be at least 6 characters';
+    if (!formData.password || formData.password.length < 8) {
+      errs.password = 'Password must be at least 8 characters and include letters and numbers';
     }
     if (formData.password !== formData.confirmPassword) {
       errs.confirmPassword = 'Passwords do not match';
@@ -48,7 +53,34 @@ export default function RegisterPage() {
       return;
     }
 
-    router.push('/account');
+    setErrors({});
+    setApiError('');
+    setIsSubmitting(true);
+
+    try {
+      await authApi.register({
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim() || undefined,
+        password: formData.password,
+        password_confirmation: formData.confirmPassword,
+      });
+      await useCartStore.getState().hydrateCart();
+      router.push('/account');
+    } catch (err) {
+      const apiErr = err as ApiError;
+      if (apiErr.errors) {
+        const mapped: Record<string, string> = {};
+        if (apiErr.errors.name?.[0]) mapped.fullName = apiErr.errors.name[0];
+        if (apiErr.errors.email?.[0]) mapped.email = apiErr.errors.email[0];
+        if (apiErr.errors.phone?.[0]) mapped.phone = apiErr.errors.phone[0];
+        if (apiErr.errors.password?.[0]) mapped.password = apiErr.errors.password[0];
+        setErrors(mapped);
+      }
+      setApiError(apiErr.message || 'Unable to create your account right now.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -68,6 +100,11 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleRegister} className="space-y-4 text-xs">
+            {apiError && (
+              <div className="p-3 rounded border border-rose-200 bg-rose-50 text-rose-700 text-[11px]">
+                {apiError}
+              </div>
+            )}
             <div>
               <label className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                 Full Legal Name
@@ -180,9 +217,10 @@ export default function RegisterPage() {
 
             <button
               type="submit"
-              className="w-full bg-primary hover:bg-[#252525] text-white py-3.5 rounded uppercase tracking-widest font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 mt-4"
+              disabled={isSubmitting}
+              className="w-full bg-primary hover:bg-[#252525] text-white py-3.5 rounded uppercase tracking-widest font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 mt-4 disabled:opacity-60"
             >
-              <span>Create Account</span>
+              <span>{isSubmitting ? 'Creating Account...' : 'Create Account'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>

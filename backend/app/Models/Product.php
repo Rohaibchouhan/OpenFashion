@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     public $incrementing = false;
     protected $keyType = 'string';
@@ -17,12 +18,16 @@ class Product extends Model
     protected $fillable = [
         'id',
         'slug',
+        'sku',
         'name',
+        'brand',
         'category_id',
         'subcategory_id',
         'gender',
         'price',
+        'sale_price',
         'original_price',
+        'cost_price',
         'discount',
         'rating',
         'review_count',
@@ -34,13 +39,20 @@ class Product extends Model
         'short_description',
         'description',
         'details',
+        'material',
+        'fit',
+        'pattern',
+        'season',
+        'care',
         'variation_type',
         'status',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'sale_price' => 'decimal:2',
         'original_price' => 'decimal:2',
+        'cost_price' => 'decimal:2',
         'discount' => 'integer',
         'rating' => 'decimal:1',
         'review_count' => 'integer',
@@ -49,6 +61,7 @@ class Product extends Model
         'is_bestseller' => 'boolean',
         'is_sale' => 'boolean',
         'details' => 'array',
+        'care' => 'array',
     ];
 
     public function category(): BelongsTo
@@ -88,6 +101,6 @@ class Product extends Model
 
     public function getAvailableStockAttribute(): int
     {
-        return (int) $this->variants()->selectRaw('SUM(stock - reserved_stock) as available')->value('available') ?? 0;
+        return max(0, (int) ($this->variants()->selectRaw('SUM(stock - reserved_stock - damaged_stock) as available')->value('available') ?? 0));
     }
 }

@@ -55,8 +55,11 @@ export default function AdminProductsPage() {
   }, [categories, products]);
 
   const getProductStock = (p: Product) => {
+    if (p.availableStock !== undefined) {
+      return p.availableStock;
+    }
     if (p.variants && p.variants.length > 0) {
-      return p.variants.reduce((sum, v) => sum + (v.stock ?? 0), 0);
+      return p.variants.reduce((sum, v) => sum + (v.availableStock ?? v.available ?? v.stock ?? 0), 0);
     }
     return p.stock ?? 0;
   };
@@ -327,9 +330,12 @@ export default function AdminProductsPage() {
                               : 'text-primary'
                           }`}
                         >
-                          {totalQty} units
+                          {totalQty} avail
                         </span>
                         <span className="text-[11px] text-tertiary block">
+                          {prod.totalStock !== undefined && prod.totalStock !== totalQty
+                            ? `${prod.totalStock} on hand • `
+                            : ''}
                           {prod.variants?.length || 0} variants
                         </span>
                       </td>

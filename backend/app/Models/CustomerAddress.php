@@ -12,6 +12,7 @@ class CustomerAddress extends Model
 
     protected $fillable = [
         'user_id',
+        'type',
         'is_default',
         'title',
         'full_name',

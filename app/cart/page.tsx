@@ -31,7 +31,11 @@ export default function CartPage() {
     subtotal,
     discountAmount,
     shippingFee,
+    taxAmount,
     total,
+    cartError,
+    priceChanges,
+    unavailableItems,
     appliedPromo,
     applyPromo,
     removePromo,
@@ -73,6 +77,27 @@ export default function CartPage() {
             Your Shopping Bag ({itemCount} {itemCount === 1 ? 'item' : 'items'})
           </h1>
         </div>
+
+        {cartError && (
+          <div className="mb-6 p-3.5 rounded border border-rose-200 bg-rose-50 text-xs text-rose-700">
+            {cartError}
+          </div>
+        )}
+
+        {priceChanges.length > 0 && (
+          <div className="mb-6 p-3.5 rounded border border-amber-200 bg-amber-50 text-xs text-amber-900">
+            Item prices were updated to current atelier catalog rates:{' '}
+            {priceChanges.map((p) => `${p.name} (${formatCurrency(p.previousPrice)} → ${formatCurrency(p.currentPrice)})`).join(', ')}.
+          </div>
+        )}
+
+        {unavailableItems.length > 0 && (
+          <div className="mb-6 p-3.5 rounded border border-rose-200 bg-rose-50 text-xs text-rose-700 space-y-1">
+            {unavailableItems.map((u, idx) => (
+              <p key={u.itemKey || idx}>{u.reason}</p>
+            ))}
+          </div>
+        )}
 
         {items.length === 0 ? (
           <div className="bg-white rounded-lg border border-surface-variant/50 p-12 text-center max-w-xl mx-auto my-12">
@@ -301,6 +326,12 @@ export default function CartPage() {
                       {shippingFee === 0 ? 'Complimentary' : formatCurrency(shippingFee)}
                     </span>
                   </div>
+                  {taxAmount > 0 && (
+                    <div className="flex justify-between">
+                      <span>Estimated Tax</span>
+                      <span className="text-on-surface font-medium">{formatCurrency(taxAmount)}</span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-lg font-serif font-medium text-on-surface pt-4 border-t border-surface-variant/70">
                     <span>Estimated Total</span>
                     <span>{formatCurrency(total)}</span>

@@ -6,6 +6,7 @@ export interface ProductColor {
 
 export interface ProductVariant {
   id?: string | number;
+  inventoryId?: number;
   sku?: string;
   color?: string;
   colorHex?: string;
@@ -13,8 +14,15 @@ export interface ProductVariant {
   price?: number;
   originalPrice?: number;
   stock?: number;
+  reserved?: number;
+  damaged?: number;
+  incoming?: number;
   available?: number;
+  availableStock?: number;
+  lowStockThreshold?: number;
+  stockStatus?: string;
   inStock?: boolean;
+  isActive?: boolean;
 }
 
 export interface ProductCategory {
@@ -43,6 +51,7 @@ export interface Product {
   title?: string;
   brand?: string;
   price: number;
+  regularPrice?: number;
   salePrice?: number;
   originalPrice?: number;
   discount?: number | null;
@@ -51,6 +60,14 @@ export interface Product {
   subcategory?: string;
   gender?: 'women' | 'men' | 'unisex' | string;
   images: string[];
+  imageItems?: Array<{
+    id: number;
+    url: string;
+    variantId?: number | null;
+    colorCode?: string | null;
+    sortOrder: number;
+    isPrimary: boolean;
+  }>;
   colors?: ProductColor[];
   sizes?: string[];
   description?: string;
@@ -71,10 +88,16 @@ export interface Product {
   defaultSku?: string;
   variants?: ProductVariant[];
   stock?: number;
+  totalStock?: number;
+  availableStock?: number;
+  reservedStock?: number;
+  damagedStock?: number;
+  incomingStock?: number;
   inStock?: boolean;
   sku?: string;
   image?: string;
   subtitle?: string;
+  shortDescription?: string;
   compareAtPrice?: number;
   cost?: number;
   margin?: string;
@@ -95,6 +118,9 @@ export interface ProductFilters {
   sort?: string;
   search?: string;
   inStockOnly?: boolean;
+  featured?: boolean;
+  newArrival?: boolean;
+  sale?: boolean;
   page?: number;
   per_page?: number;
 }

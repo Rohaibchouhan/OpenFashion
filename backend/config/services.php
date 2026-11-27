@@ -35,4 +35,46 @@ return [
         ],
     ],
 
+    'payments' => [
+        'default' => env('PAYMENT_PROVIDER', 'stripe'),
+        'frontend_callback_url' => env('PAYMENT_FRONTEND_CALLBACK_URL', env('FRONTEND_URL', 'http://localhost:3000') . '/checkout/payment-callback'),
+    ],
+
+    'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'secret' => env('STRIPE_SECRET'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'webhook_tolerance' => (int) env('STRIPE_WEBHOOK_TOLERANCE', 300),
+    ],
+
+    'sandbox' => [
+        'webhook_secret' => env('SANDBOX_PAYMENT_WEBHOOK_SECRET', 'velora-local-sandbox-webhook-secret'),
+    ],
+
+    'shipping' => [
+        'default' => env('SHIPPING_PROVIDER', 'manual'),
+        'dispatch_origin' => env('SHIPPING_DISPATCH_ORIGIN', 'New York Fulfillment Hub'),
+        'sandbox' => [
+            'webhook_secret' => env('SANDBOX_SHIPPING_WEBHOOK_SECRET', 'velora-local-sandbox-shipping-secret'),
+        ],
+        'dhl' => [
+            'api_key' => env('DHL_API_KEY'),
+            'api_secret' => env('DHL_API_SECRET'),
+            'account_number' => env('DHL_ACCOUNT_NUMBER'),
+            'webhook_secret' => env('DHL_WEBHOOK_SECRET'),
+        ],
+        'fedex' => [
+            'client_id' => env('FEDEX_CLIENT_ID'),
+            'client_secret' => env('FEDEX_CLIENT_SECRET'),
+            'account_number' => env('FEDEX_ACCOUNT_NUMBER'),
+            'webhook_secret' => env('FEDEX_WEBHOOK_SECRET'),
+        ],
+        'ups' => [
+            'client_id' => env('UPS_CLIENT_ID'),
+            'client_secret' => env('UPS_CLIENT_SECRET'),
+            'account_number' => env('UPS_ACCOUNT_NUMBER'),
+            'webhook_secret' => env('UPS_WEBHOOK_SECRET'),
+        ],
+    ],
+
 ];

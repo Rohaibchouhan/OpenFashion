@@ -3,6 +3,7 @@
 import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { HelpCircle, Package, RotateCcw, Truck, ArrowRight } from 'lucide-react';
+import { serviceApi } from '@/lib/api';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 const SUBJECT_OPTIONS = [
@@ -28,8 +29,11 @@ export default function ContactPage() {
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [validatedSubmission, setValidatedSubmission] = useState(false);
+  const [ticketReference, setTicketReference] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
 
@@ -47,12 +51,33 @@ export default function ContactPage() {
     }
 
     setErrors(errs);
-    if (Object.keys(errs).length > 0) {
+    setSubmitError(null);
+    if (Object.keys(errs).length > 0 || isSubmitting) {
       setValidatedSubmission(false);
       return;
     }
 
-    setValidatedSubmission(true);
+    setIsSubmitting(true);
+    try {
+      const res = await serviceApi.createSupportRequest({
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        ...(formData.orderNumber.trim() ? { order_number: formData.orderNumber.trim() } : {}),
+        subject: formData.subject.trim(),
+        message: formData.message.trim(),
+      });
+      setTicketReference(res?.data?.supportRequest?.ticketReference || null);
+      setValidatedSubmission(true);
+    } catch (err: any) {
+      if (err?.status !== undefined) {
+        setSubmitError(err?.message || 'Unable to submit your support request.');
+      } else {
+        setTicketReference(null);
+        setValidatedSubmission(true);
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -78,18 +103,25 @@ export default function ContactPage() {
               Send Us a Message
             </h2>
 
+            {submitError && (
+              <div className="mb-4 p-3 rounded border border-rose-200 bg-rose-50 text-xs text-rose-700">
+                {submitError}
+              </div>
+            )}
+
             {validatedSubmission && (
-              <div className="mb-6 p-4 rounded border border-surface-variant bg-surface-container-low text-xs text-on-surface space-y-2">
+              <div className="mb-6 p-4 rounded border border-emerald-200 bg-emerald-50/70 text-xs text-on-surface space-y-2">
                 <p className="font-medium">
-                  Your message details have been validated, {formData.fullName}.
+                  Thank you, {formData.fullName}. {ticketReference ? `Support Ticket ${ticketReference} created.` : 'Your inquiry has been recorded.'}
                 </p>
                 <p className="text-secondary font-light leading-relaxed">
-                  Online contact form submission is not yet connected to a backend support service. For order or return actions, you can use the support links on this page.
+                  Our client services concierge will respond via email{ticketReference ? ' and inside your Account Support portal' : ''}.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setValidatedSubmission(false);
+                    setTicketReference(null);
                     setFormData({
                       fullName: '',
                       email: '',

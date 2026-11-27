@@ -15,17 +15,31 @@ import {
   Lock,
 } from 'lucide-react';
 import { useCart } from '@/hooks/use-cart';
-import { authApi } from '@/lib/api';
-import { api } from '@/lib/api/client';
+import { authApi, checkoutApi } from '@/lib/api';
+import { ShippingMethod } from '@/types';
 import { formatCurrency } from '@/lib/utils/format';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal, discountAmount, appliedPromo, clearCart } = useCart();
+  const { items, subtotal, discountAmount, taxAmount, shippingFee, total, appliedPromo, clearCart, hydrateCart } = useCart();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [submitError, setSubmitError] = useState('');
+  const [shippingMethods, setShippingMethods] = useState<ShippingMethod[]>([]);
+  const [summaryTotals, setSummaryTotals] = useState<{
+    subtotal: number;
+    discount: number;
+    shipping: number;
+    tax: number;
+    total: number;
+    priceChanges?: Array<{ name: string; previousPrice: number; currentPrice: number }>;
+  } | null>(null);
+  const [idempotencyKey, setIdempotencyKey] = useState(() =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `chk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+  );
 
   // Form State
   const [formData, setFormData] = useState({
@@ -34,8 +48,17 @@ export default function CheckoutPage() {
     phone: '',
     country: 'United States',
     city: '',
+    state: '',
     street: '',
     postalCode: '',
+    billingSameAsShipping: true,
+    billingFullName: '',
+    billingPhone: '',
+    billingCountry: 'United States',
+    billingCity: '',
+    billingState: '',
+    billingStreet: '',
+    billingPostalCode: '',
     shippingMethod: 'standard', // 'standard' or 'express'
     paymentMethod: 'card', // 'card' or 'cod'
     cardName: '',
@@ -45,12 +68,11 @@ export default function CheckoutPage() {
   });
 
   useEffect(() => {
-    if (!api.getToken()) return;
     authApi
       .getMe()
       .then((res) => {
-        if (!res?.user) return;
-        const u = res.user;
+        const u = res?.data?.user || res?.user;
+        if (!u) return;
         const defaultAddr = (u.addresses as Array<{
           isDefault?: boolean;
           phone?: string;
@@ -84,8 +106,53 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const shippingCost = formData.shippingMethod === 'express' ? 25 : subtotal >= 100 ? 0 : 15;
-  const grandTotal = Math.max(0, subtotal - discountAmount + shippingCost);
+  useEffect(() => {
+    checkoutApi
+      .getShippingMethods()
+      .then((res) => {
+        const list = res?.data?.shippingMethods || (Array.isArray(res?.data) ? res.data : []);
+        if (list.length > 0) setShippingMethods(list);
+      })
+      .catch(() => {
+        // Offline fallback uses default labels
+      });
+  }, []);
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    checkoutApi
+      .getSummary({ shipping_method: formData.shippingMethod })
+      .then((res) => {
+        const sum = res?.data?.summary;
+        if (sum) {
+          setSummaryTotals({
+            subtotal: sum.subtotal,
+            discount: sum.discount,
+            shipping: sum.shipping,
+            tax: sum.tax ?? 0,
+            total: sum.total,
+            priceChanges: res?.data?.priceChanges || [],
+          });
+        }
+      })
+      .catch(() => {
+        setSummaryTotals(null);
+      });
+  }, [formData.shippingMethod, items.length, subtotal, discountAmount]);
+
+  const effectiveSubtotal = summaryTotals?.subtotal ?? subtotal;
+  const effectiveDiscount = summaryTotals?.discount ?? discountAmount;
+  const effectiveShipping =
+    summaryTotals?.shipping ??
+    (formData.shippingMethod === 'express'
+      ? 25
+      : subtotal >= STORE_CONFIG.freeShippingThreshold
+      ? 0
+      : STORE_CONFIG.standardShippingFee);
+  const effectiveTax = summaryTotals?.tax ?? taxAmount;
+  const grandTotal =
+    summaryTotals?.total ??
+    Math.max(0, +(effectiveSubtotal - effectiveDiscount + effectiveShipping + effectiveTax).toFixed(2));
 
   // Form validation per step
   const validateStep = (step: number) => {
@@ -99,6 +166,12 @@ export default function CheckoutPage() {
       if (!formData.city.trim()) errs.city = 'City is required';
       if (!formData.street.trim()) errs.street = 'Street address is required';
       if (!formData.postalCode.trim()) errs.postalCode = 'Postal code is required';
+      if (!formData.billingSameAsShipping) {
+        if (!formData.billingFullName.trim()) errs.billingFullName = 'Billing name is required';
+        if (!formData.billingStreet.trim()) errs.billingStreet = 'Billing street is required';
+        if (!formData.billingCity.trim()) errs.billingCity = 'Billing city is required';
+        if (!formData.billingPostalCode.trim()) errs.billingPostalCode = 'Billing postal code is required';
+      }
     } else if (step === 4) {
       if (formData.paymentMethod === 'card') {
         if (!formData.cardName.trim()) errs.cardName = 'Name on card is required';
@@ -123,7 +196,7 @@ export default function CheckoutPage() {
     window.scrollTo({ top: 150, behavior: 'smooth' });
   };
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     if (isSubmitting || items.length === 0) return;
     if (!validateStep(1) || !validateStep(2) || !validateStep(4)) {
       setSubmitError('Please review and complete all required checkout fields.');
@@ -132,6 +205,101 @@ export default function CheckoutPage() {
 
     setSubmitError('');
     setIsSubmitting(true);
+
+    try {
+      // Never transmit raw PAN/CVC details; backend handles unpaid pending order creation & stock reservation
+      const res = await checkoutApi.processCheckout({
+        full_name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
+        street: formData.street.trim(),
+        city: formData.city.trim(),
+        state: formData.state.trim() || null,
+        postal_code: formData.postalCode.trim(),
+        country: formData.country.trim(),
+        billing_same_as_shipping: formData.billingSameAsShipping,
+        ...(formData.billingSameAsShipping
+          ? {}
+          : {
+              billing_full_name: formData.billingFullName.trim(),
+              billing_phone: formData.billingPhone.trim() || formData.phone.trim(),
+              billing_street: formData.billingStreet.trim(),
+              billing_city: formData.billingCity.trim(),
+              billing_state: formData.billingState.trim() || null,
+              billing_postal_code: formData.billingPostalCode.trim(),
+              billing_country: formData.billingCountry.trim(),
+            }),
+        shipping_method: formData.shippingMethod,
+        payment_method: formData.paymentMethod,
+        promo_code: appliedPromo?.code || null,
+        expected_total: grandTotal,
+        idempotency_key: idempotencyKey,
+      });
+
+      const createdOrder = res?.data?.order;
+      if (createdOrder) {
+        const orderNumber = createdOrder.orderNumber || createdOrder.id;
+        if (createdOrder.guestAccessToken) {
+          try {
+            const existingTokens = JSON.parse(localStorage.getItem('velora_guest_order_tokens') || '{}');
+            localStorage.setItem(
+              'velora_guest_order_tokens',
+              JSON.stringify({ ...existingTokens, [orderNumber]: createdOrder.guestAccessToken })
+            );
+          } catch {
+            // Ignore storage quota errors
+          }
+        }
+        localStorage.setItem(
+          'velora_last_order',
+          JSON.stringify({
+            ...createdOrder,
+            orderDate: createdOrder.createdAt || new Date().toISOString(),
+            shippingMethod:
+              createdOrder.shippingMethod === 'express'
+                ? 'DHL Express Courier ($25)'
+                : 'Standard Priority Delivery',
+            paymentMethod:
+              createdOrder.paymentMethod === 'cod'
+                ? 'Cash on Delivery (COD)'
+                : 'Card (Awaiting Payment Verification)',
+          })
+        );
+        await clearCart(true);
+        if (formData.paymentMethod !== 'cod') {
+          try {
+            const payRes = await checkoutApi.createPayment({
+              order_number: orderNumber,
+              ...(createdOrder.guestAccessToken ? { guest_token: createdOrder.guestAccessToken } : {}),
+              idempotency_key: `pay_${idempotencyKey}`,
+            });
+            const checkoutUrl = payRes?.data?.checkoutUrl;
+            if (checkoutUrl) {
+              window.location.href = checkoutUrl;
+              return;
+            }
+          } catch {
+            // Order is created in Awaiting Payment state; fall through to confirmation page
+          }
+        }
+        router.push('/order-confirmation');
+        return;
+      }
+    } catch (err: any) {
+      if (err?.status !== undefined) {
+        setIsSubmitting(false);
+        setSubmitError(err?.message || 'Unable to place order. Please review your details.');
+        await hydrateCart(formData.shippingMethod);
+        setIdempotencyKey(
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `chk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+        );
+        return;
+      }
+    }
+
+    // Offline local development fallback (backend unreachable)
     try {
       const orderNumber = 'VEL-' + Math.floor(10000 + Math.random() * 90000);
       const orderRecord = {
@@ -160,18 +328,20 @@ export default function CheckoutPage() {
         },
         shippingMethod: formData.shippingMethod === 'express' ? 'DHL Express Courier ($25)' : 'Standard Priority Delivery',
         paymentMethod: formData.paymentMethod === 'card' ? 'Credit / Debit Card' : 'Cash on Delivery',
-        subtotal,
-        discount: discountAmount,
-        shipping: shippingCost,
+        paymentStatus: 'Pending',
+        subtotal: effectiveSubtotal,
+        discount: effectiveDiscount,
+        shipping: effectiveShipping,
+        tax: effectiveTax,
         total: grandTotal,
-        status: 'Confirmed — Awaiting Consignment',
+        status: 'Pending',
       };
 
       localStorage.setItem('velora_last_order', JSON.stringify(orderRecord));
       const existingOrders = JSON.parse(localStorage.getItem('velora_orders') || '[]');
       localStorage.setItem('velora_orders', JSON.stringify([orderRecord, ...existingOrders]));
 
-      clearCart();
+      await clearCart(true);
       router.push('/order-confirmation');
     } catch {
       setIsSubmitting(false);
@@ -380,6 +550,74 @@ export default function CheckoutPage() {
                       {errors.postalCode && <p className="text-xs text-rose-600 mt-1">{errors.postalCode}</p>}
                     </div>
                   </div>
+
+                  {/* Billing Address Toggle */}
+                  <div className="pt-2 border-t border-surface-variant/50 space-y-3">
+                    <label className="flex items-center gap-2 text-xs text-on-surface cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={formData.billingSameAsShipping}
+                        onChange={(e) => setFormData({ ...formData, billingSameAsShipping: e.target.checked })}
+                        className="accent-black"
+                      />
+                      <span>Billing address is the same as shipping address</span>
+                    </label>
+
+                    {!formData.billingSameAsShipping && (
+                      <div className="space-y-3 p-4 rounded border border-surface-variant bg-surface-container-low/50">
+                        <div>
+                          <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
+                            Billing Full Name
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.billingFullName}
+                            onChange={(e) => setFormData({ ...formData, billingFullName: e.target.value })}
+                            className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white"
+                          />
+                          {errors.billingFullName && <p className="text-xs text-rose-600 mt-1">{errors.billingFullName}</p>}
+                        </div>
+                        <div>
+                          <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
+                            Billing Street
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.billingStreet}
+                            onChange={(e) => setFormData({ ...formData, billingStreet: e.target.value })}
+                            className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white"
+                          />
+                          {errors.billingStreet && <p className="text-xs text-rose-600 mt-1">{errors.billingStreet}</p>}
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
+                              Billing City
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.billingCity}
+                              onChange={(e) => setFormData({ ...formData, billingCity: e.target.value })}
+                              className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white"
+                            />
+                            {errors.billingCity && <p className="text-xs text-rose-600 mt-1">{errors.billingCity}</p>}
+                          </div>
+                          <div>
+                            <label className="block text-[11px] uppercase tracking-wider font-semibold text-secondary mb-1">
+                              Billing Postal Code
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.billingPostalCode}
+                              onChange={(e) => setFormData({ ...formData, billingPostalCode: e.target.value })}
+                              className="w-full text-xs border border-surface-variant rounded p-2.5 bg-white"
+                            />
+                            {errors.billingPostalCode && <p className="text-xs text-rose-600 mt-1">{errors.billingPostalCode}</p>}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -410,12 +648,18 @@ export default function CheckoutPage() {
                         className="mt-0.5 accent-black"
                       />
                       <div>
-                        <p className="text-xs font-semibold text-on-surface">Standard Priority Delivery</p>
-                        <p className="text-[11px] text-secondary">3–5 business days • Carbon-neutral courier</p>
+                        <p className="text-xs font-semibold text-on-surface">
+                          {shippingMethods.find((m) => m.code === 'standard')?.name || 'Standard Priority Delivery'}
+                        </p>
+                        <p className="text-[11px] text-secondary">
+                          {shippingMethods.find((m) => m.code === 'standard')?.estimatedDays || '3–5 business days'} • Carbon-neutral courier
+                        </p>
                       </div>
                     </div>
                     <span className="text-xs font-medium text-on-surface">
-                      {subtotal >= STORE_CONFIG.freeShippingThreshold ? 'Complimentary' : `$${STORE_CONFIG.standardShippingFee}`}
+                      {effectiveSubtotal >= (shippingMethods.find((m) => m.code === 'standard')?.freeThreshold ?? STORE_CONFIG.freeShippingThreshold)
+                        ? 'Complimentary'
+                        : `$${shippingMethods.find((m) => m.code === 'standard')?.cost ?? STORE_CONFIG.standardShippingFee}`}
                     </span>
                   </label>
 
@@ -435,11 +679,17 @@ export default function CheckoutPage() {
                         className="mt-0.5 accent-black"
                       />
                       <div>
-                        <p className="text-xs font-semibold text-on-surface">DHL Express Luxury Freight</p>
-                        <p className="text-[11px] text-secondary">1–2 business days • Dedicated atelier dispatch</p>
+                        <p className="text-xs font-semibold text-on-surface">
+                          {shippingMethods.find((m) => m.code === 'express')?.name || 'DHL Express Luxury Freight'}
+                        </p>
+                        <p className="text-[11px] text-secondary">
+                          {shippingMethods.find((m) => m.code === 'express')?.estimatedDays || '1–2 business days'} • Dedicated atelier dispatch
+                        </p>
                       </div>
                     </div>
-                    <span className="text-xs font-medium text-on-surface">$25</span>
+                    <span className="text-xs font-medium text-on-surface">
+                      ${shippingMethods.find((m) => m.code === 'express')?.cost ?? 25}
+                    </span>
                   </label>
                 </div>
               </div>
@@ -696,20 +946,26 @@ export default function CheckoutPage() {
             <div className="border-t border-surface-variant/60 pt-4 space-y-2 text-xs text-secondary font-light">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span className="font-medium text-on-surface">{formatCurrency(subtotal)}</span>
+                <span className="font-medium text-on-surface">{formatCurrency(effectiveSubtotal)}</span>
               </div>
-              {discountAmount > 0 && (
+              {effectiveDiscount > 0 && (
                 <div className="flex justify-between text-emerald-700">
                   <span>Discount ({appliedPromo?.code})</span>
-                  <span>-{formatCurrency(discountAmount)}</span>
+                  <span>-{formatCurrency(effectiveDiscount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span>Shipping</span>
                 <span className="font-medium text-on-surface">
-                  {shippingCost === 0 ? 'Complimentary' : formatCurrency(shippingCost)}
+                  {effectiveShipping === 0 ? 'Complimentary' : formatCurrency(effectiveShipping)}
                 </span>
               </div>
+              {effectiveTax > 0 && (
+                <div className="flex justify-between">
+                  <span>Estimated Tax</span>
+                  <span className="font-medium text-on-surface">{formatCurrency(effectiveTax)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-base font-serif font-medium text-on-surface pt-3 border-t border-surface-variant/60">
                 <span>Total Due</span>
                 <span>{formatCurrency(grandTotal)}</span>

@@ -11,6 +11,8 @@ import ProductFilters, { FilterState } from '@/components/products/ProductFilter
 import ActiveFilterChips from '@/components/products/ActiveFilterChips';
 import SortSelect from '@/components/products/SortSelect';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
+import { productsApi } from '@/lib/api/products';
+import { Product } from '@/types';
 
 interface CategoryPageProps {
   params: {
@@ -44,6 +46,7 @@ function CategoryPageContent({ slug }: { slug: string }) {
   const [activeSubcategory, setActiveSubcategory] = useState(urlSubcategory);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [apiItems, setApiItems] = useState<Product[] | null>(null);
 
   const [filters, setFilters] = useState<FilterState>({
     gender: slug === 'men' ? 'men' : slug === 'women' ? 'women' : 'all',
@@ -72,12 +75,40 @@ function CategoryPageContent({ slug }: { slug: string }) {
     router.replace(nextUrl, { scroll: false });
   };
 
-  const categoryProducts = useMemo(() => {
+  useEffect(() => {
+    let cancelled = false;
+    productsApi
+      .getProducts({
+        category: filters.category,
+        subcategory: activeSubcategory,
+        gender: filters.gender,
+        priceRange: filters.priceRange,
+        colors: filters.colors,
+        sizes: filters.sizes,
+        sort: filters.sortBy || 'featured',
+        per_page: 48,
+      })
+      .then((res) => {
+        if (!cancelled && Array.isArray(res?.data)) {
+          setApiItems(res.data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setApiItems(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [filters, activeSubcategory]);
+
+  const fallbackProducts = useMemo(() => {
     return searchProducts({
       ...filters,
       subcategory: activeSubcategory,
     });
   }, [activeSubcategory, filters, searchProducts]);
+
+  const categoryProducts = apiItems !== null ? apiItems : fallbackProducts;
 
   const handleResetFilters = () => {
     setActiveSubcategory('all');

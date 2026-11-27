@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, FormEvent, ChangeEvent } from 'react';
 import { useAdminStore } from '@/store/admin-store';
-import { X, Plus, Trash2, Check, Layers } from 'lucide-react';
+import { X, Plus, Trash2, Check, Layers, Upload } from 'lucide-react';
 import { ProductCategory } from '@/types';
 
 interface SubcategoryDraft {
@@ -35,11 +35,14 @@ export default function CategoryModal() {
   const [parentCategory, setParentCategory] = useState('');
   const [description, setDescription] = useState('');
   const [image, setImage] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [status, setStatus] = useState<'Active' | 'Inactive'>('Active');
   const [featured, setFeatured] = useState(true);
   const [subcategories, setSubcategories] = useState<SubcategoryDraft[]>([]);
   const [newSubName, setNewSubName] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (editingCategory) {
@@ -69,7 +72,9 @@ export default function CategoryModal() {
       setSubcategories([]);
     }
     setNewSubName('');
+    setImageFile(null);
     setErrors({});
+    setSubmitError('');
   }, [editingCategory, isCategoryModalOpen]);
 
   if (!isCategoryModalOpen) return null;
@@ -100,9 +105,18 @@ export default function CategoryModal() {
     setNewSubName('');
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleCategoryFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setImageFile(file);
+    setImage(URL.createObjectURL(file));
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     const errs: Record<string, string> = {};
+    setSubmitError('');
     const cleanName = name.trim();
     const cleanSlug = toSlug(slug || name);
 
@@ -116,19 +130,25 @@ export default function CategoryModal() {
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
 
-    const payload: Partial<ProductCategory> = {
+    const payload: Partial<ProductCategory> & { imageFile?: File | null } = {
       id: editingCategory?.id || cleanSlug,
       name: cleanName,
       slug: cleanSlug,
       parentCategory: parentCategory || undefined,
       description: description.trim(),
-      image: image.trim() || undefined,
+      image: image.startsWith('blob:') ? undefined : image.trim() || undefined,
+      imageFile,
       status,
       featured,
       subcategories,
     };
 
-    saveCategory(payload);
+    setIsSaving(true);
+    const res = await saveCategory(payload);
+    setIsSaving(false);
+    if (!res.ok && res.error) {
+      setSubmitError(res.error);
+    }
   };
 
   return (
@@ -233,15 +253,28 @@ export default function CategoryModal() {
           </div>
 
           <div>
-            <label className="text-[12px] font-medium text-secondary">Category Image URL</label>
-            <div className="mt-1 flex gap-3 items-center">
+            <label className="text-[12px] font-medium text-secondary">Category Image URL or Upload</label>
+            <div className="mt-1 flex flex-wrap gap-2.5 items-center">
               <input
                 type="url"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
+                value={image.startsWith('blob:') ? '' : image}
+                onChange={(e) => {
+                  setImageFile(null);
+                  setImage(e.target.value);
+                }}
                 placeholder="https://..."
-                className="flex-1 border border-border-subtle rounded-lg px-3 py-2 bg-surface-low focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
+                className="flex-1 min-w-[200px] border border-border-subtle rounded-lg px-3 py-2 bg-surface-low focus:bg-white focus:outline-none focus:ring-1 focus:ring-primary"
               />
+              <label className="px-3.5 py-2 rounded-lg border border-border-subtle bg-white hover:bg-surface-low text-primary text-[12px] font-semibold flex items-center gap-1.5 cursor-pointer">
+                <Upload className="w-3.5 h-3.5 text-gold" />
+                <span>Upload File</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleCategoryFileChange}
+                  className="hidden"
+                />
+              </label>
               {image && (
                 <img
                   src={image}
@@ -329,6 +362,12 @@ export default function CategoryModal() {
             )}
           </div>
 
+          {submitError && (
+            <div className="p-3 rounded-lg border border-accent-crimson/30 bg-accent-crimson-bg text-accent-crimson text-[12px]">
+              {submitError}
+            </div>
+          )}
+
           <div className="pt-4 border-t border-border-subtle flex justify-end gap-3">
             <button
               type="button"
@@ -339,10 +378,11 @@ export default function CategoryModal() {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm"
+              disabled={isSaving}
+              className="px-5 py-2 rounded-lg bg-primary hover:bg-primary-soft text-white text-[13px] font-semibold flex items-center gap-1.5 shadow-sm disabled:opacity-60"
             >
               <Check className="w-4 h-4 text-gold" />
-              <span>{editingCategory ? 'Save Category' : 'Create Category'}</span>
+              <span>{isSaving ? 'Saving...' : editingCategory ? 'Save Category' : 'Create Category'}</span>
             </button>
           </div>
         </form>

@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useAdminStore } from '@/store/admin-store';
+import { adminApi } from '@/lib/api/admin';
+import { User } from '@/types';
 import {
   ArrowLeft,
   ShieldCheck,
@@ -38,7 +40,25 @@ export default function UserDetailsPage() {
     deleteUser,
   } = useAdminStore();
 
-  const user = users.find((u) => u.id === userId) || users[0];
+  const [detailedUser, setDetailedUser] = useState<User | null>(null);
+  const user = detailedUser || users.find((u) => String(u.id) === String(userId));
+
+  useEffect(() => {
+    let active = true;
+    if (!userId) return;
+    adminApi
+      .getUser(userId)
+      .then((res) => {
+        const fetched = res?.data?.user || res?.user;
+        if (active && fetched) {
+          setDetailedUser(fetched);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [userId, users]);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [deactivateConfirmOpen, setDeactivateConfirmOpen] = useState(false);

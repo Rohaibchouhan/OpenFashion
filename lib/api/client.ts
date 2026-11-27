@@ -1,68 +1,101 @@
 /**
  * VELORA API Client
- * Seamlessly interfaces with the Laravel REST API backend.
+ * Uses Laravel Sanctum cookie-based SPA authentication (HttpOnly session + CSRF).
+ * Never stores authentication tokens in localStorage.
  */
 
-import { ApiResponse, ApiError, RequestOptions } from '@/types';
+import { ApiError, RequestOptions } from '@/types';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api';
+const API_V1_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+const BACKEND_ORIGIN = API_V1_BASE_URL.replace(/\/api(\/v1)?$/, '');
+const LEGACY_API_BASE_URL = `${BACKEND_ORIGIN}/api`;
+
+function getCookie(name: string): string | null {
+  if (typeof document === 'undefined') return null;
+  const match = document.cookie
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : null;
+}
 
 class ApiClient {
-  private baseUrl: string;
+  private v1BaseUrl: string;
+  private legacyBaseUrl: string;
+  private backendOrigin: string;
 
   constructor() {
-    this.baseUrl = API_BASE_URL;
-  }
-
-  getToken(): string | null {
-    if (typeof window === 'undefined') return null;
-    return localStorage.getItem('velora_token');
-  }
-
-  setToken(token: string | null): void {
-    if (typeof window === 'undefined') return;
-    if (token) {
-      localStorage.setItem('velora_token', token);
-    } else {
-      localStorage.removeItem('velora_token');
-    }
+    this.v1BaseUrl = API_V1_BASE_URL;
+    this.backendOrigin = BACKEND_ORIGIN;
+    this.legacyBaseUrl = LEGACY_API_BASE_URL;
   }
 
   getSessionToken(): string {
     if (typeof window === 'undefined') return '';
     let token = localStorage.getItem('velora_session_token');
-    if (!token) {
-      token = 'sess_' + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+    if (!token || token.length < 32) {
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(32);
+        crypto.getRandomValues(bytes);
+        token = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      } else {
+        token = 'sess_' + Math.random().toString(36).substring(2) + Date.now().toString(36) + Math.random().toString(36).substring(2);
+      }
       localStorage.setItem('velora_session_token', token);
     }
     return token;
   }
 
+  setSessionToken(token: string): void {
+    if (typeof window === 'undefined' || !token) return;
+    localStorage.setItem('velora_session_token', token);
+  }
+
+  async ensureCsrfCookie(): Promise<void> {
+    if (typeof window === 'undefined') return;
+    if (getCookie('XSRF-TOKEN')) return;
+
+    await fetch(`${this.backendOrigin}/sanctum/csrf-cookie`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+  }
+
   async request<T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> {
-    const url = `${this.baseUrl}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
-    const token = this.getToken();
+    const base = options.useV1 ? this.v1BaseUrl : this.legacyBaseUrl;
+    const url = `${base}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+    const method = (options.method || 'GET').toUpperCase();
+    const isMutating = !['GET', 'HEAD', 'OPTIONS'].includes(method);
+
+    if (isMutating && options.useV1) {
+      await this.ensureCsrfCookie().catch(() => undefined);
+    }
+
+    const xsrfToken = getCookie('XSRF-TOKEN');
     const sessionToken = this.getSessionToken();
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       Accept: 'application/json',
-      'X-Session-Token': sessionToken,
+      'X-Requested-With': 'XMLHttpRequest',
+      ...(sessionToken ? { 'X-Session-Token': sessionToken } : {}),
+      ...(xsrfToken ? { 'X-XSRF-TOKEN': xsrfToken } : {}),
       ...options.headers,
     };
 
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
     const config: RequestInit = {
-      method: options.method || 'GET',
+      method,
       headers,
+      credentials: 'include',
     };
 
-    if (options.body && typeof options.body === 'object' && !(options.body instanceof FormData)) {
+    if (options.body && typeof options.body === 'object' && !isFormData) {
       config.body = JSON.stringify(options.body);
     } else if (options.body) {
-      config.body = options.body;
+      config.body = options.body as BodyInit;
     }
 
     try {
@@ -78,29 +111,56 @@ class ApiClient {
 
       return data as T;
     } catch (err: any) {
-      console.warn(`[API Error: ${options.method || 'GET'} ${endpoint}]`, err.message);
+      if (err?.status !== 401) {
+        console.warn(`[API Error: ${method} ${endpoint}]`, err.message);
+      }
       throw err;
     }
   }
 
-  get<T = any>(endpoint: string, params: Record<string, any> = {}): Promise<T> {
+  private buildUrlWithParams(endpoint: string, params: Record<string, any> = {}): string {
     const query = new URLSearchParams(
       Object.entries(params).filter(([_, v]) => v !== undefined && v !== null && v !== '')
     ).toString();
-    const url = query ? `${endpoint}?${query}` : endpoint;
-    return this.request<T>(url, { method: 'GET' });
+    return query ? `${endpoint}?${query}` : endpoint;
+  }
+
+  // Legacy /api/* helpers (used by Phase 3+ modules until migrated to v1)
+  get<T = any>(endpoint: string, params: Record<string, any> = {}): Promise<T> {
+    return this.request<T>(this.buildUrlWithParams(endpoint, params), { method: 'GET', useV1: false });
   }
 
   post<T = any>(endpoint: string, body: any = {}): Promise<T> {
-    return this.request<T>(endpoint, { method: 'POST', body });
+    return this.request<T>(endpoint, { method: 'POST', body, useV1: false });
   }
 
   put<T = any>(endpoint: string, body: any = {}): Promise<T> {
-    return this.request<T>(endpoint, { method: 'PUT', body });
+    return this.request<T>(endpoint, { method: 'PUT', body, useV1: false });
   }
 
   del<T = any>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
+    return this.request<T>(endpoint, { method: 'DELETE', useV1: false });
+  }
+
+  // Versioned /api/v1/* helpers
+  v1Get<T = any>(endpoint: string, params: Record<string, any> = {}): Promise<T> {
+    return this.request<T>(this.buildUrlWithParams(endpoint, params), { method: 'GET', useV1: true });
+  }
+
+  v1Post<T = any>(endpoint: string, body: any = {}): Promise<T> {
+    return this.request<T>(endpoint, { method: 'POST', body, useV1: true });
+  }
+
+  v1Put<T = any>(endpoint: string, body: any = {}): Promise<T> {
+    return this.request<T>(endpoint, { method: 'PUT', body, useV1: true });
+  }
+
+  v1Patch<T = any>(endpoint: string, body: any = {}): Promise<T> {
+    return this.request<T>(endpoint, { method: 'PATCH', body, useV1: true });
+  }
+
+  v1Del<T = any>(endpoint: string): Promise<T> {
+    return this.request<T>(endpoint, { method: 'DELETE', useV1: true });
   }
 }
 

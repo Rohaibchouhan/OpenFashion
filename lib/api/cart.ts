@@ -2,26 +2,37 @@ import api from './client';
 import { ApiResponse } from '@/types';
 
 export const cartApi = {
-  getCart: (shippingMethod = 'standard'): Promise<ApiResponse> =>
-    api.get('/cart', { shipping_method: shippingMethod }),
+  getCart: (shippingMethod = 'standard'): Promise<ApiResponse<{ cart: any }>> =>
+    api.v1Get('/cart', { shipping_method: shippingMethod }),
 
-  addItem: (productId: string, color?: string | null, size?: string | null, quantity = 1): Promise<ApiResponse> =>
-    api.post('/cart/items', {
-      productId,
-      color,
-      size,
+  addItem: (
+    productId: string,
+    color?: string | null,
+    size?: string | null,
+    quantity = 1,
+    variantId?: number | string | null
+  ): Promise<ApiResponse<{ cart: any }>> =>
+    api.v1Post('/cart/items', {
+      product_id: productId,
+      ...(variantId ? { variant_id: Number(variantId) } : {}),
+      color: color ?? null,
+      size: size ?? null,
       quantity,
     }),
 
-  updateQuantity: (itemKey: string, quantity: number): Promise<ApiResponse> =>
-    api.put(`/cart/items/${encodeURIComponent(itemKey)}`, { quantity }),
+  updateQuantity: (itemIdOrKey: string | number, quantity: number): Promise<ApiResponse<{ cart: any }>> =>
+    api.v1Put(`/cart/items/${encodeURIComponent(String(itemIdOrKey))}`, { quantity }),
 
-  removeItem: (itemKey: string): Promise<ApiResponse> =>
-    api.del(`/cart/items/${encodeURIComponent(itemKey)}`),
+  removeItem: (itemIdOrKey: string | number): Promise<ApiResponse<{ cart: any }>> =>
+    api.v1Del(`/cart/items/${encodeURIComponent(String(itemIdOrKey))}`),
 
-  clearCart: (): Promise<ApiResponse> => api.del('/cart/clear'),
+  clearCart: (): Promise<ApiResponse<{ cart: any }>> => api.v1Del('/cart'),
 
-  applyPromo: (code: string): Promise<ApiResponse> => api.post('/cart/promo', { code }),
+  mergeCart: (sessionToken?: string): Promise<ApiResponse<{ cart: any; mergeReport?: any }>> =>
+    api.v1Post('/cart/merge', sessionToken ? { session_token: sessionToken } : {}),
 
-  removePromo: (): Promise<ApiResponse> => api.del('/cart/promo'),
+  applyPromo: (code: string): Promise<ApiResponse<{ cart: any }>> =>
+    api.v1Post('/cart/coupon', { code }),
+
+  removePromo: (): Promise<ApiResponse<{ cart: any }>> => api.v1Del('/cart/coupon'),
 };

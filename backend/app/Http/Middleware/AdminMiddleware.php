@@ -8,9 +8,6 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AdminMiddleware
 {
-    /**
-     * Handle an incoming request.
-     */
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
@@ -22,7 +19,7 @@ class AdminMiddleware
             ], 401);
         }
 
-        if ($user->status !== 'Active') {
+        if (!$user->isActive()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Your staff account is currently inactive or suspended.',

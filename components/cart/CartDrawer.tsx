@@ -21,7 +21,9 @@ export default function CartDrawer() {
     subtotal,
     discountAmount,
     shippingFee,
+    taxAmount,
     total,
+    cartError,
     appliedPromo,
     applyPromo,
     removePromo,
@@ -273,6 +275,7 @@ export default function CartDrawer() {
                   </form>
                 )}
                 {promoError && <p className="text-[11px] text-rose-600 mt-1">{promoError}</p>}
+                {cartError && <p className="text-[11px] text-rose-600 mt-1">{cartError}</p>}
               </div>
 
               {/* Cost Breakdown */}
@@ -293,6 +296,12 @@ export default function CartDrawer() {
                     {shippingFee === 0 ? 'Complimentary' : formatCurrency(shippingFee)}
                   </span>
                 </div>
+                {taxAmount > 0 && (
+                  <div className="flex justify-between">
+                    <span>Estimated Tax</span>
+                    <span className="text-on-surface font-medium">{formatCurrency(taxAmount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-base font-serif font-medium text-on-surface pt-2 border-t border-surface-variant/60">
                   <span>Estimated Total</span>
                   <span>{formatCurrency(total)}</span>
