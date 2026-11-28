@@ -3,20 +3,36 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
+import { newsletterApi } from '@/lib/api/newsletter';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribeMessage, setSubscribeMessage] = useState('');
   const [newsletterError, setNewsletterError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !email.includes('@')) {
       setNewsletterError('Please enter a valid email address.');
       return;
     }
+    if (isSubmitting) return;
+
     setNewsletterError('');
-    setSubscribed(true);
+    setIsSubmitting(true);
+
+    try {
+      const res = await newsletterApi.subscribe(email.trim());
+      setSubscribed(true);
+      setSubscribeMessage(res?.message || 'Your subscription request has been recorded.');
+      setEmail('');
+    } catch (err: any) {
+      setNewsletterError(err?.message || 'Unable to process subscription right now.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -40,8 +56,8 @@ export default function Footer() {
               </p>
               {subscribed ? (
                 <div className="flex items-center gap-2 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 p-3 rounded max-w-md">
-                  <Check className="w-4 h-4 text-emerald-600" />
-                  <span>You are subscribed to the VELORA Circle.</span>
+                  <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{subscribeMessage || 'Your subscription request has been recorded.'}</span>
                 </div>
               ) : (
                 <form onSubmit={handleSubscribe} className="flex max-w-md">
@@ -50,13 +66,15 @@ export default function Footer() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ENTER YOUR EMAIL"
-                    className="w-full bg-white border border-surface-variant px-4 py-3 text-xs placeholder:text-secondary focus:border-primary focus:outline-none tracking-wider rounded-l"
+                    disabled={isSubmitting}
+                    className="w-full bg-white border border-surface-variant px-4 py-3 text-xs placeholder:text-secondary focus:border-primary focus:outline-none tracking-wider rounded-l disabled:opacity-60"
                   />
                   <button
                     type="submit"
-                    className="bg-primary text-white px-6 py-3 text-xs uppercase tracking-widest hover:bg-[#2c2c2c] transition-colors duration-200 rounded-r font-medium shrink-0"
+                    disabled={isSubmitting}
+                    className="bg-primary text-white px-6 py-3 text-xs uppercase tracking-widest hover:bg-[#2c2c2c] transition-colors duration-200 rounded-r font-medium shrink-0 disabled:opacity-60"
                   >
-                    Join
+                    {isSubmitting ? 'Joining...' : 'Join'}
                   </button>
                 </form>
               )}

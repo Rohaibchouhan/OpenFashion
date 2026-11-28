@@ -1,0 +1,12 @@
+# Phase 17: Bug & Fix Register
+
+| ID | Severity | Description | Page / File | Root Cause | Fix & Regression Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **BUG-17-01** | **High** | `429 Too Many Requests` on `/admin/*` navigation (`GET /api/v1/admin/support-requests [429]`) | `backend/app/Providers/AppServiceProvider.php` | `RateLimiter::for('api')` limited all requests to `60/min`; `/admin` fires 20+ concurrent requests per mount | Updated `api` limiter to `300/min` for authenticated users and `120/min` for guests (preserving strict `login`/`register`/`checkout` limits). Retested in Lighthouse & `php artisan test`. **FIXED** |
+| **BUG-17-02** | **Low** | `GET /favicon.ico [404]` console error on all pages | `app/icon.svg` | No favicon/app icon existed | Created `app/icon.svg`; compiled into Next.js build (`45/45` routes). **FIXED** |
+| **BUG-17-03** | **Medium** | Lighthouse `heading-order` failure (`<h4>` under `<h2>`) | `components/home/TestimonialsSection.tsx` | Author name used `<h4>` instead of `<h3>` under `<h2>What Our Customers Say</h2>` | Changed `<h4>` to `<h3>`. Verified `heading-order` no longer fails in Lighthouse retest. **FIXED** |
+| **BUG-17-04** | **Medium** | Cart decrease quantity button missing accessible `aria-label` | `app/cart/page.tsx` | `<button>` wrapping `<Minus />` lacked `type="button"` and `aria-label` | Added `type="button"` and `aria-label="Decrease quantity"`. Verified via `tsc` and `npm run build`. **FIXED** |
+| **BUG-17-05** | **Medium** | Guest `GET /api/v1/wishlist [401]` console error on storefront mount | `store/wishlist-store.ts` | `hydrateWishlist()` calls `wishlistApi.getWishlist()` unconditionally for guests | **OPEN** (caught cleanly in store, logs 401 in browser console) |
+| **BUG-17-06** | **Medium** | Color swatch buttons `14px × 14px` fail Lighthouse `target-size` (`24px` min) | `components/products/ProductCard.tsx` | `w-3.5 h-3.5` swatch buttons lack padding/hit-area | **OPEN** |
+| **BUG-17-07** | **Medium** | Duplicate API GET requests on `/shop`, `/products/[slug]`, and `/admin` mount + `/admin` chart still shows `"Mock Dataset"` label | Frontend stores/pages | Effect dependencies / StrictMode double-fetch; chart widget uses static fallback label | **OPEN** |
+| **BUG-17-08** | **Low** | Cosmetic `Your Shopping Bag (1item)` spacing & nested `<main>` on `/account` | `app/cart/page.tsx`, `app/account/page.tsx` | Missing space before `item`; nested `<main>` inside layout `<main>` | **OPEN** |

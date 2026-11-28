@@ -23,7 +23,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+            if ($request->user()) {
+                return Limit::perMinute(300)->by('user:' . $request->user()->id);
+            }
+            return Limit::perMinute(120)->by($request->ip());
         });
 
         RateLimiter::for('login', function (Request $request) {
@@ -38,6 +41,14 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('verification', function (Request $request) {
             return Limit::perMinute(6)->by($request->user()?->id ?: $request->ip());
+        });
+
+        RateLimiter::for('register', function (Request $request) {
+            return Limit::perMinute(20)->by($request->ip());
+        });
+
+        RateLimiter::for('newsletter', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
         });
 
         RateLimiter::for('checkout', function (Request $request) {

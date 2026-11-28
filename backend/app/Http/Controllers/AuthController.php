@@ -8,7 +8,9 @@ use App\Models\User;
 use App\Services\CartService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\PersonalAccessToken;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -119,7 +121,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()?->currentAccessToken();
+        if ($token instanceof PersonalAccessToken) {
+            $token->delete();
+        }
 
         return response()->json([
             'success' => true,
@@ -226,9 +231,12 @@ class AuthController extends Controller
     public function setDefaultAddress(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $user->addresses()->update(['is_default' => false]);
-        $address = $user->addresses()->findOrFail($id);
-        $address->update(['is_default' => true]);
+        $address = DB::transaction(function () use ($user, $id) {
+            $target = $user->addresses()->findOrFail($id);
+            $user->addresses()->update(['is_default' => false]);
+            $target->update(['is_default' => true]);
+            return $target->fresh();
+        });
 
         return response()->json([
             'success' => true,

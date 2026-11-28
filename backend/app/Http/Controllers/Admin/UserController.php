@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
@@ -64,20 +66,36 @@ class UserController extends Controller
             'assigned_permissions' => 'nullable|array',
         ]);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => strtolower($validated['email']),
-            'password' => Hash::make($validated['password']),
-            'role' => $validated['role'],
-            'phone' => $validated['phone'] ?? null,
-            'status' => $validated['status'],
-            'assigned_permissions' => $validated['assigned_permissions'] ?? null,
-        ]);
+        $actor = $request->user();
+        if ($validated['role'] === 'Super Admin' && !$actor->isSuperAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only a Super Admin can create another Super Admin.',
+            ], 403);
+        }
+
+        $user = DB::transaction(function () use ($validated) {
+            $created = User::create([
+                'name' => $validated['name'],
+                'email' => strtolower($validated['email']),
+                'password' => Hash::make($validated['password']),
+                'role' => $validated['role'],
+                'phone' => $validated['phone'] ?? null,
+                'status' => $validated['status'],
+                'assigned_permissions' => $validated['assigned_permissions'] ?? null,
+            ]);
+
+            if ($role = Role::where('name', $validated['role'])->first()) {
+                $created->roles()->sync([$role->id]);
+            }
+
+            return $created;
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Staff user created successfully.',
-            'user' => $user,
+            'user' => $user->only(['id', 'name', 'email', 'phone', 'role', 'status', 'avatar']),
         ], 201);
     }
 
@@ -87,6 +105,7 @@ class UserController extends Controller
     public function update(Request $request, int $id): JsonResponse
     {
         $user = User::findOrFail($id);
+        $actor = $request->user();
 
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255',
@@ -96,23 +115,93 @@ class UserController extends Controller
             'assigned_permissions' => 'nullable|array',
         ]);
 
-        $user->update($validated);
+        if ((int) $user->id === (int) $actor->id) {
+            if ((isset($validated['role']) && $validated['role'] !== $user->role) ||
+                (isset($validated['status']) && $validated['status'] !== $user->status) ||
+                array_key_exists('assigned_permissions', $validated)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You cannot modify your own role, status, or permissions.',
+                ], 422);
+            }
+        }
+
+        $targetIsSuper = $user->isSuperAdmin();
+        $newRole = $validated['role'] ?? $user->role;
+        $newStatus = $validated['status'] ?? $user->status;
+
+        if (($targetIsSuper || $newRole === 'Super Admin') && !$actor->isSuperAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only a Super Admin can modify or grant Super Admin privileges.',
+            ], 403);
+        }
+
+        if ($targetIsSuper && ($newRole !== 'Super Admin' || $newStatus !== 'Active')) {
+            $activeSuperCount = User::where('role', 'Super Admin')->where('status', 'Active')->count();
+            if ($activeSuperCount <= 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot demote or deactivate the last active Super Admin.',
+                ], 422);
+            }
+        }
+
+        DB::transaction(function () use ($user, $validated, $newRole, $newStatus) {
+            $user->update($validated);
+            if (isset($validated['role']) && ($role = Role::where('name', $newRole)->first())) {
+                $user->roles()->sync([$role->id]);
+            }
+            if ($newStatus !== 'Active') {
+                $user->tokens()->delete();
+            }
+        });
 
         return response()->json([
             'success' => true,
             'message' => 'Staff user updated successfully.',
-            'user' => $user,
+            'user' => $user->fresh()->only(['id', 'name', 'email', 'phone', 'role', 'status', 'avatar']),
         ]);
     }
 
     /**
      * Toggle active/inactive status.
      */
-    public function toggleStatus(int $id): JsonResponse
+    public function toggleStatus(Request $request, int $id): JsonResponse
     {
         $user = User::findOrFail($id);
+        $actor = $request->user();
+
+        if ((int) $user->id === (int) $actor->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You cannot deactivate your own account.',
+            ], 422);
+        }
+
+        if ($user->isSuperAdmin() && !$actor->isSuperAdmin()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Only a Super Admin can change the status of a Super Admin.',
+            ], 403);
+        }
+
         $newStatus = $user->status === 'Active' ? 'Inactive' : 'Active';
+
+        if ($user->isSuperAdmin() && $newStatus !== 'Active') {
+            $activeSuperCount = User::where('role', 'Super Admin')->where('status', 'Active')->count();
+            if ($activeSuperCount <= 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot deactivate the last active Super Admin.',
+                ], 422);
+            }
+        }
+
         $user->update(['status' => $newStatus]);
+        if ($newStatus !== 'Active') {
+            $user->tokens()->delete();
+        }
 
         return response()->json([
             'success' => true,
@@ -127,14 +216,32 @@ class UserController extends Controller
     public function destroy(Request $request, int $id): JsonResponse
     {
         $user = User::findOrFail($id);
+        $actor = $request->user();
 
-        if ($user->id === $request->user()->id) {
+        if ((int) $user->id === (int) $actor->id) {
             return response()->json([
                 'success' => false,
                 'message' => 'You cannot delete your own account.',
             ], 422);
         }
 
+        if ($user->isSuperAdmin()) {
+            if (!$actor->isSuperAdmin()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Only a Super Admin can delete a Super Admin account.',
+                ], 403);
+            }
+            $activeSuperCount = User::where('role', 'Super Admin')->where('status', 'Active')->count();
+            if ($activeSuperCount <= 1) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot delete the last active Super Admin.',
+                ], 422);
+            }
+        }
+
+        $user->tokens()->delete();
         $user->delete();
 
         return response()->json([

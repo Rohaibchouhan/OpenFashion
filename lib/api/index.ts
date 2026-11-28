@@ -6,3 +6,5 @@ export * from './checkout';
 export * from './shipping';
 export * from './service';
 export * from './admin';
+export * from './wishlist';
+export * from './newsletter';

@@ -8,6 +8,17 @@ export const shippingApi = {
   getShippingMethods: (params: { subtotal?: number; country?: string } = {}): Promise<ApiResponse<{ shippingMethods: ShippingMethod[] }>> =>
     api.v1Get('/shipping/methods', params),
 
+  getRates: (data: {
+    country: string;
+    country_code?: string;
+    city?: string;
+    postal_code?: string;
+    subtotal?: number;
+    items?: Array<{ quantity?: number; weight_kg?: number }>;
+    provider?: 'dhl' | 'manual' | 'sandbox';
+  }): Promise<ApiResponse<any>> =>
+    api.v1Post('/shipping/rates', data),
+
   getOrderShipments: (
     orderNumber: string,
     params: { guest_token?: string; email?: string } = {}
@@ -112,6 +123,9 @@ export const shippingApi = {
 
   generateLabel: (id: string | number): Promise<ApiResponse<{ shipment: AdminShipment }>> =>
     api.v1Post(`/admin/shipments/${encodeURIComponent(String(id))}/label`),
+
+  refreshTracking: (id: string | number): Promise<ApiResponse<{ shipment: AdminShipment; addedEvents: number }>> =>
+    api.v1Post(`/admin/shipments/${encodeURIComponent(String(id))}/refresh-tracking`),
 
   downloadLabel: async (id: string | number, filename = `shipment-${id}-label.svg`): Promise<void> => {
     const res = await fetch(`${API_V1_BASE_URL}/admin/shipments/${encodeURIComponent(String(id))}/label`, {

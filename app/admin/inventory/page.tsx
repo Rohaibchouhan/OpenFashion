@@ -212,8 +212,10 @@ export default function AdminInventoryPage() {
         setApiItems(groupRecordsForTable(raw));
         setApiMeta(normalizeMeta(res?.meta));
       }
-    } catch {
-      // Backend unavailable or unauthenticated -> graceful fallback to store inventory
+    } catch (err: any) {
+      if (err?.status && err.status !== 401) {
+        setApiError(err?.message || 'Failed to load inventory data.');
+      }
       setApiItems(null);
       setApiMeta(null);
     } finally {

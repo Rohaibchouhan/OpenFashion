@@ -61,7 +61,11 @@ return [
             'api_key' => env('DHL_API_KEY'),
             'api_secret' => env('DHL_API_SECRET'),
             'account_number' => env('DHL_ACCOUNT_NUMBER'),
+            'base_url' => env('DHL_BASE_URL', 'https://express.api.dhl.com/mydhlapi/test'),
             'webhook_secret' => env('DHL_WEBHOOK_SECRET'),
+            'origin_country' => env('SHIPPING_ORIGIN_COUNTRY', 'US'),
+            'origin_city' => env('SHIPPING_ORIGIN_CITY', 'New York'),
+            'origin_postal_code' => env('SHIPPING_ORIGIN_POSTAL_CODE', '10001'),
         ],
         'fedex' => [
             'client_id' => env('FEDEX_CLIENT_ID'),

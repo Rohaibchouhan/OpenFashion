@@ -19,7 +19,9 @@ import {
 } from '@/types';
 
 export const adminApi = {
-  getOverview: (): Promise<ApiResponse> => api.get('/admin/overview'),
+  getOverview: (): Promise<ApiResponse> => api.v1Get('/admin/dashboard'),
+  getSettings: (): Promise<ApiResponse> => api.v1Get('/admin/settings'),
+  updateSettings: (data: Record<string, any>): Promise<ApiResponse> => api.v1Put('/admin/settings', data),
 
   // Products (Phase 3 v1 endpoints)
   getProducts: (params: Record<string, any> = {}): Promise<ApiResponse<{ products: Product[] }>> =>
@@ -155,8 +157,45 @@ export const adminApi = {
   getPermissions: (): Promise<ApiResponse> =>
     api.v1Get('/admin/permissions'),
 
-  getCustomers: (): Promise<ApiResponse<{ customers: Customer[] }>> =>
-    api.get('/admin/customers'),
+  getCustomers: (params: Record<string, any> = {}): Promise<ApiResponse<{ customers: Customer[]; summary?: Record<string, number> }>> =>
+    api.v1Get('/admin/customers', params),
+  getCustomer: (id: string | number): Promise<ApiResponse<{ customer: Customer; returns?: ReturnRequest[]; exchanges?: any[] }>> =>
+    api.v1Get(`/admin/customers/${id}`),
+  updateCustomer: (
+    id: string | number,
+    data: { name?: string; phone?: string; membership_tier?: 'Regular' | 'VIP'; gender_preference?: string; notes?: string }
+  ): Promise<ApiResponse<{ customer: Customer }>> =>
+    api.v1Put(`/admin/customers/${id}`, data),
+  updateCustomerStatus: (
+    id: string | number,
+    status: 'Active' | 'Inactive' | 'Suspended',
+    reason?: string
+  ): Promise<ApiResponse<{ customer: Customer; status: string }>> =>
+    api.v1Patch(`/admin/customers/${id}/status`, { status, ...(reason ? { reason } : {}) }),
+  getCustomerOrders: (id: string | number, params: Record<string, any> = {}): Promise<ApiResponse<{ orders: Order[] }>> =>
+    api.v1Get(`/admin/customers/${id}/orders`, params),
+  getCustomerAddresses: (id: string | number): Promise<ApiResponse<{ addresses: any[] }>> =>
+    api.v1Get(`/admin/customers/${id}/addresses`),
+
+  // Analytics (Phase 12 v1 endpoints)
+  getAnalyticsOverview: (params: Record<string, any> = {}): Promise<ApiResponse<any>> =>
+    api.v1Get('/admin/analytics/overview', params),
+  getAnalyticsSales: (params: Record<string, any> = {}): Promise<ApiResponse<any>> =>
+    api.v1Get('/admin/analytics/sales', params),
+  getAnalyticsOrders: (params: Record<string, any> = {}): Promise<ApiResponse<any>> =>
+    api.v1Get('/admin/analytics/orders', params),
+  getAnalyticsProducts: (params: Record<string, any> = {}): Promise<ApiResponse<any>> =>
+    api.v1Get('/admin/analytics/products', params),
+  getAnalyticsCustomers: (params: Record<string, any> = {}): Promise<ApiResponse<any>> =>
+    api.v1Get('/admin/analytics/customers', params),
+  getAnalyticsInventory: (): Promise<ApiResponse<any>> =>
+    api.v1Get('/admin/analytics/inventory'),
+
+  // Activity Logs (Phase 12 v1 endpoints)
+  getActivityLogs: (params: Record<string, any> = {}): Promise<ApiResponse<{ logs: any[] }>> =>
+    api.v1Get('/admin/activity-logs', params),
+  getActivityLog: (id: string | number): Promise<ApiResponse<{ log: any }>> =>
+    api.v1Get(`/admin/activity-logs/${id}`),
 
   // Categories (Phase 3 v1 endpoints)
   getCategories: (): Promise<ApiResponse<{ categories: ProductCategory[] }>> =>
@@ -170,13 +209,15 @@ export const adminApi = {
   deleteCategory: (id: string): Promise<ApiResponse> =>
     api.v1Del(`/admin/categories/${encodeURIComponent(id)}`),
 
-  // Promotions
-  getPromotions: (): Promise<ApiResponse<Promotion[]>> =>
-    api.get('/admin/promotions'),
-  createPromotion: (data: Partial<Promotion>): Promise<ApiResponse<Promotion>> =>
-    api.post('/admin/promotions', data),
-  togglePromotion: (id: string): Promise<ApiResponse> =>
-    api.put(`/admin/promotions/${id}/toggle`),
+  // Promotions (v1 endpoints with RBAC permissions)
+  getPromotions: (): Promise<ApiResponse<{ promotions: Promotion[] }>> =>
+    api.v1Get('/admin/promotions'),
+  createPromotion: (data: Record<string, any>): Promise<ApiResponse<{ promotion: Promotion }>> =>
+    api.v1Post('/admin/promotions', data),
+  updatePromotion: (id: string, data: Record<string, any>): Promise<ApiResponse<{ promotion: Promotion }>> =>
+    api.v1Put(`/admin/promotions/${encodeURIComponent(id)}`, data),
+  togglePromotion: (id: string): Promise<ApiResponse<{ promotion: Promotion }>> =>
+    api.v1Patch(`/admin/promotions/${encodeURIComponent(id)}/toggle`, {}),
   deletePromotion: (id: string): Promise<ApiResponse> =>
-    api.del(`/admin/promotions/${id}`),
+    api.v1Del(`/admin/promotions/${encodeURIComponent(id)}`),
 };

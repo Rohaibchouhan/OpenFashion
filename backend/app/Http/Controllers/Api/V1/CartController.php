@@ -182,7 +182,7 @@ class CartController extends Controller
                 60 * 24 * CartService::GUEST_CART_TTL_DAYS,
                 '/',
                 null,
-                false,
+                (bool) (config('session.secure') ?? request()->isSecure()),
                 true,
                 false,
                 'Lax'

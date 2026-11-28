@@ -112,6 +112,7 @@ class ProductController extends Controller
     public function show(string $idOrSlug): JsonResponse
     {
         $product = Product::with(['category', 'subcategory', 'images', 'variants', 'reviews'])
+            ->where('status', 'active')
             ->where(function ($q) use ($idOrSlug) {
                 $q->where('id', $idOrSlug)->orWhere('slug', $idOrSlug);
             })

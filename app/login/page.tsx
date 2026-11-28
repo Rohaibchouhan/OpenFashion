@@ -7,6 +7,7 @@ import { ArrowRight, Lock, Mail } from 'lucide-react';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import { authApi } from '@/lib/api';
 import { useCartStore } from '@/store/cart-store';
+import { useWishlistStore } from '@/store/wishlist-store';
 import { ApiError } from '@/types';
 
 export default function LoginPage() {
@@ -41,7 +42,10 @@ export default function LoginPage() {
 
     try {
       await authApi.login(email.trim(), password, rememberMe);
-      await useCartStore.getState().hydrateCart();
+      await Promise.all([
+        useCartStore.getState().hydrateCart(),
+        useWishlistStore.getState().syncOnLogin(),
+      ]);
       router.push('/account');
     } catch (err) {
       const apiErr = err as ApiError;

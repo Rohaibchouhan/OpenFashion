@@ -931,6 +931,96 @@ class FulfillmentService
         }
     }
 
+    public function refreshTracking(Shipment $shipment, ?int $actorId = null): array
+    {
+        $gateway = $this->gatewayFactory->make($shipment->provider);
+        if (!$gateway->supportsLiveTracking()) {
+            return [
+                'shipment' => $shipment->fresh(['items.orderItem', 'trackingEvents', 'order', 'shippingMethod']),
+                'addedEvents' => 0,
+                'message' => "Courier provider '{$shipment->provider}' does not support automated tracking polling.",
+            ];
+        }
+
+        $events = $gateway->fetchTrackingEvents($shipment);
+        if (empty($events)) {
+            return [
+                'shipment' => $shipment->fresh(['items.orderItem', 'trackingEvents', 'order', 'shippingMethod']),
+                'addedEvents' => 0,
+                'message' => 'No new tracking events returned by courier.',
+            ];
+        }
+
+        $added = 0;
+
+        $updated = DB::transaction(function () use ($shipment, $events, $actorId, &$added) {
+            $locked = Shipment::with(['order'])->where('id', $shipment->id)->lockForUpdate()->firstOrFail();
+
+            usort($events, fn ($a, $b) => strcmp((string) ($a['occurred_at'] ?? ''), (string) ($b['occurred_at'] ?? '')));
+
+            foreach ($events as $ev) {
+                $providerEventId = $ev['provider_event_id'] ?? null;
+                $occurredAt = !empty($ev['occurred_at']) ? Carbon::parse($ev['occurred_at']) : now();
+                $status = (string) ($ev['status'] ?? $locked->status);
+                $description = $ev['description'] ?? null;
+
+                $exists = ShipmentTrackingEvent::where('shipment_id', $locked->id)
+                    ->where(function ($q) use ($providerEventId, $status, $occurredAt, $description) {
+                        if ($providerEventId) {
+                            $q->where('provider_event_id', $providerEventId);
+                        } else {
+                            $q->where('status', $status)
+                                ->where('occurred_at', $occurredAt)
+                                ->where('description', $description);
+                        }
+                    })
+                    ->exists();
+
+                if ($exists) {
+                    continue;
+                }
+
+                $currentRank = self::PROGRESS_RANK[$locked->status] ?? 0;
+                $targetRank = self::PROGRESS_RANK[$status] ?? 0;
+
+                if ($targetRank >= $currentRank && $status !== $locked->status) {
+                    $this->transitionShipmentStatus(
+                        shipment: $locked,
+                        targetStatus: $status,
+                        location: $ev['location'] ?? null,
+                        description: $description,
+                        source: 'api_poll',
+                        actorId: $actorId,
+                        occurredAt: $occurredAt,
+                        providerEventId: $providerEventId
+                    );
+                    $locked->refresh();
+                } else {
+                    ShipmentTrackingEvent::create([
+                        'shipment_id' => $locked->id,
+                        'provider_event_id' => $providerEventId,
+                        'status' => $status,
+                        'location' => $ev['location'] ?? null,
+                        'description' => $description,
+                        'source' => 'api_poll',
+                        'actor_id' => $actorId,
+                        'occurred_at' => $occurredAt,
+                    ]);
+                }
+
+                $added++;
+            }
+
+            return $locked->fresh(['items.orderItem', 'trackingEvents', 'order', 'shippingMethod']);
+        });
+
+        return [
+            'shipment' => $updated,
+            'addedEvents' => $added,
+            'message' => $added > 0 ? "Synchronized {$added} new tracking event(s)." : 'Tracking is already up to date.',
+        ];
+    }
+
     protected function storeLabelFile(Shipment $shipment, string $content, string $format): array
     {
         $ext = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $format) ?: 'svg');

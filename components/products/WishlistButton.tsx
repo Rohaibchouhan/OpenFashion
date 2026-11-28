@@ -2,6 +2,7 @@
 
 import { Heart } from 'lucide-react';
 import { useWishlist } from '@/hooks/use-wishlist';
+import { useWishlistStore } from '@/store/wishlist-store';
 import { Product } from '@/types';
 
 export interface WishlistButtonProps {
@@ -16,19 +17,22 @@ export default function WishlistButton({
   iconClassName = 'w-5 h-5',
 }: WishlistButtonProps) {
   const { isInWishlist, toggleWishlist } = useWishlist();
+  const isPending = useWishlistStore((s) => Boolean(s.pendingIds[product.id]));
   const inWishlist = isInWishlist(product.id);
 
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (isPending) return;
     toggleWishlist(product);
   };
 
   return (
     <button
       onClick={handleClick}
+      disabled={isPending}
       aria-label={inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-      className={`p-2 rounded-full transition-all duration-200 focus:outline-none ${
+      className={`p-2 rounded-full transition-all duration-200 focus:outline-none disabled:opacity-60 ${
         inWishlist
           ? 'bg-primary text-white shadow-md'
           : 'bg-white/90 text-on-surface hover:bg-white hover:text-black shadow-sm'

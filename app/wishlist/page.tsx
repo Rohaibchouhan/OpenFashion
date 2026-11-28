@@ -13,7 +13,7 @@ import { Product } from '@/types/product';
 import { CartItem } from '@/types/cart';
 
 export default function WishlistPage() {
-  const { items, removeFromWishlist, clearWishlist } = useWishlist();
+  const { items, isLoading, error, removeFromWishlist, clearWishlist } = useWishlist();
   const { addItem } = useCartStore();
   const { openQuickView } = useQuickViewStore();
 
@@ -72,7 +72,17 @@ export default function WishlistPage() {
           )}
         </div>
 
-        {items.length === 0 ? (
+        {error && (
+          <div className="mb-6 p-3.5 rounded border border-rose-200 bg-rose-50 text-rose-700 text-xs">
+            {error}
+          </div>
+        )}
+
+        {isLoading && items.length === 0 ? (
+          <div className="bg-white rounded-lg border border-surface-variant/50 p-12 text-center max-w-xl mx-auto my-12 text-xs text-secondary">
+            Loading your saved wishlist...
+          </div>
+        ) : items.length === 0 ? (
           <div className="bg-white rounded-lg border border-surface-variant/50 p-12 text-center max-w-xl mx-auto my-12">
             <div className="w-16 h-16 rounded-full bg-surface-container flex items-center justify-center text-secondary mx-auto mb-4">
               <Heart className="w-8 h-8 opacity-40" />

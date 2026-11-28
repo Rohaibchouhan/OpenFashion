@@ -279,6 +279,8 @@ export interface AdminStore {
   isLoading: boolean;
   isLoaded: boolean;
   kpis: Record<string, AdminKPIMetrics>;
+  categorySales: Array<{ name: string; revenue: number; percentage: number }>;
+  regionalSales: Array<{ id: string; name: string; revenue: number; orders: number }>;
   orders: Order[];
   products: Product[];
   categories: ProductCategory[];
@@ -558,6 +560,8 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
   isLoading: false,
   isLoaded: false,
   kpis: ADMIN_KPIS,
+  categorySales: [],
+  regionalSales: [],
   orders: INITIAL_ORDERS,
   products: INITIAL_PRODUCTS,
   categories: INITIAL_CATEGORIES,
@@ -692,6 +696,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
         adminReviewsRes,
         supportRes,
         notifRes,
+        settingsRes,
       ] = await Promise.allSettled([
         adminApi.getOverview(),
         adminApi.getOrders({ per_page: 100 }),
@@ -711,8 +716,13 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
         serviceApi.getAdminReviews({ per_page: 100 }),
         serviceApi.getAdminSupportRequests(),
         serviceApi.getNotifications(),
+        adminApi.getSettings(),
       ]);
 
+      const fetchedCustomers =
+        customersRes.status === 'fulfilled'
+          ? (customersRes.value?.data?.customers || (customersRes.value as any)?.customers)
+          : undefined;
       const fetchedUsers =
         usersRes.status === 'fulfilled'
           ? (usersRes.value?.data?.users || usersRes.value?.users)
@@ -743,25 +753,25 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
           ? inventorySummaryRes.value.data.activeAlerts
           : undefined;
 
+      const dashboardData = overviewRes.status === 'fulfilled'
+        ? (overviewRes.value?.data as Record<string, any> | undefined)
+        : undefined;
+      const settingsData = settingsRes.status === 'fulfilled'
+        ? (settingsRes.value?.data as Record<string, any> | undefined)
+        : undefined;
+
       set((state) => ({
         isLoading: false,
         isLoaded: true,
-        kpis:
-          overviewRes.status === 'fulfilled' && overviewRes.value?.kpis
-            ? {
-                ...state.kpis,
-                '30d': {
-                  totalRevenue: overviewRes.value.kpis.totalRevenue,
-                  ordersCount: overviewRes.value.kpis.totalOrders,
-                  newClients: overviewRes.value.kpis.totalClients,
-                  averageOrderValue:
-                    overviewRes.value.kpis.totalOrders > 0
-                      ? +(overviewRes.value.kpis.totalRevenue / overviewRes.value.kpis.totalOrders).toFixed(2)
-                      : 0,
-                  returnRate: '1.1%',
-                },
-              }
-            : state.kpis,
+        kpis: dashboardData?.kpisByPeriod
+          ? { ...state.kpis, ...dashboardData.kpisByPeriod }
+          : state.kpis,
+        categorySales: Array.isArray(dashboardData?.categorySales)
+          ? dashboardData.categorySales
+          : state.categorySales,
+        regionalSales: Array.isArray(dashboardData?.regionalSales)
+          ? dashboardData.regionalSales
+          : state.regionalSales,
         orders:
           ordersRes.status === 'fulfilled' && ordersRes.value?.data?.orders
             ? ordersRes.value.data.orders
@@ -804,12 +814,16 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
         users: fetchedUsers && fetchedUsers.length > 0 ? fetchedUsers : state.users,
         roles: fetchedRoles && fetchedRoles.length > 0 ? fetchedRoles : state.roles,
         discounts:
-          promosRes.status === 'fulfilled' && promosRes.value?.data?.length
-            ? promosRes.value.data
+          promosRes.status === 'fulfilled' && Array.isArray(promosRes.value?.data?.promotions)
+            ? promosRes.value.data.promotions
             : state.discounts,
+        settings:
+          settingsData?.settings
+            ? settingsData.settings
+            : state.settings,
         customers:
-          customersRes.status === 'fulfilled' && customersRes.value?.customers?.length
-            ? customersRes.value.customers
+          Array.isArray(fetchedCustomers) && fetchedCustomers.length > 0
+            ? fetchedCustomers
             : state.customers,
         categories:
           fetchedCategories && fetchedCategories.length > 0
@@ -1386,52 +1400,87 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
     );
   },
 
-  // DISCOUNT ACTIONS
-  toggleDiscountStatus: (discountId) => {
-    set((state) => ({
-      discounts: state.discounts.map((d) => {
-        if (d.id === discountId) {
-          const nextStatus = d.status === 'Active' ? 'Inactive' : 'Active';
-          return { ...d, status: nextStatus };
-        }
-        return d;
-      }),
-    }));
-    get().triggerToast('Discount status updated.');
+  // DISCOUNT ACTIONS (Connected to Laravel /api/v1/admin/promotions)
+  toggleDiscountStatus: async (discountId) => {
+    try {
+      const res = await adminApi.togglePromotion(discountId);
+      const updated = res?.data?.promotion;
+      if (updated) {
+        set((state) => ({
+          discounts: state.discounts.map((d) => (String(d.id) === String(discountId) ? updated : d)),
+        }));
+        get().triggerToast('Discount status updated.');
+      }
+    } catch (err: any) {
+      get().triggerToast(err?.message || 'Failed to update discount status.', 'error');
+    }
   },
 
   addNewDiscount: (discount) => {
     set((state) => ({
       discounts: [discount, ...state.discounts],
     }));
-    get().triggerToast(`Discount code ${discount.code} created.`);
   },
 
-  saveDiscount: (discount) => {
+  saveDiscount: async (discount) => {
     const { editingDiscount, discounts } = get();
-    if (editingDiscount) {
-      set({
-        discounts: discounts.map((d) => (d.id === editingDiscount.id ? { ...d, ...discount } : d)),
-        isNewDiscountModalOpen: false,
-        editingDiscount: null,
-      });
-      get().triggerToast(`Discount code ${discount.code} updated.`);
-    } else {
-      set({
-        discounts: [discount, ...discounts],
-        isNewDiscountModalOpen: false,
-        editingDiscount: null,
-      });
-      get().triggerToast(`Discount code ${discount.code} created.`);
+    try {
+      const payload = {
+        code: discount.code,
+        title: discount.title || discount.code,
+        description: discount.description || undefined,
+        discount_type:
+          discount.discountType ||
+          (String(discount.type || '').toLowerCase().includes('fixed')
+            ? 'fixed'
+            : String(discount.type || '').toLowerCase().includes('shipping')
+            ? 'shipping'
+            : 'percentage'),
+        value: Number(discount.value) || 0,
+        min_order: Number(discount.minOrder ?? 0) || 0,
+        usage_limit: discount.usageLimit ? Number(discount.usageLimit) : null,
+        starts_at: discount.startDate || null,
+        expires_at: discount.endDate || discount.validUntil || null,
+        is_active: discount.status !== 'Inactive',
+      };
+
+      if (editingDiscount) {
+        const res = await adminApi.updatePromotion(String(editingDiscount.id), payload);
+        const saved = res?.data?.promotion;
+        set({
+          discounts: discounts.map((d) =>
+            String(d.id) === String(editingDiscount.id) ? (saved || { ...d, ...discount }) : d
+          ),
+          isNewDiscountModalOpen: false,
+          editingDiscount: null,
+        });
+        get().triggerToast(`Discount code ${discount.code} updated.`);
+      } else {
+        const res = await adminApi.createPromotion(payload);
+        const created = res?.data?.promotion;
+        set({
+          discounts: [created || discount, ...discounts],
+          isNewDiscountModalOpen: false,
+          editingDiscount: null,
+        });
+        get().triggerToast(`Discount code ${discount.code} created.`);
+      }
+    } catch (err: any) {
+      get().triggerToast(err?.message || 'Unable to save discount code.', 'error');
     }
   },
 
-  deleteDiscount: (discountId) => {
-    const target = get().discounts.find((d) => d.id === discountId);
-    set((state) => ({
-      discounts: state.discounts.filter((d) => d.id !== discountId),
-    }));
-    get().triggerToast(`Discount ${target?.code || discountId} deleted.`);
+  deleteDiscount: async (discountId) => {
+    const target = get().discounts.find((d) => String(d.id) === String(discountId));
+    try {
+      await adminApi.deletePromotion(String(discountId));
+      set((state) => ({
+        discounts: state.discounts.filter((d) => String(d.id) !== String(discountId)),
+      }));
+      get().triggerToast(`Discount ${target?.code || discountId} deleted.`);
+    } catch (err: any) {
+      get().triggerToast(err?.message || 'Failed to delete discount.', 'error');
+    }
   },
 
   // SHIPPING ACTIONS
@@ -1763,11 +1812,19 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
   },
 
   // CUSTOMER ACTIONS
-  updateCustomerNotes: (customerId, notes) => {
-    set((state) => ({
-      customers: state.customers.map((c) => (c.id === customerId ? { ...c, notes } : c)),
-    }));
-    get().triggerToast('Customer notes updated.');
+  updateCustomerNotes: async (customerId, notes) => {
+    try {
+      const res = await adminApi.updateCustomer(customerId, { notes });
+      const updated = res?.data?.customer;
+      set((state) => ({
+        customers: state.customers.map((c) =>
+          String(c.id) === String(customerId) ? (updated ? { ...c, ...updated } : { ...c, notes }) : c
+        ),
+      }));
+      get().triggerToast('Customer notes updated.');
+    } catch (err: any) {
+      get().triggerToast(err?.message || 'Unable to update customer notes.', 'error');
+    }
   },
 
   // NOTIFICATION ACTIONS
@@ -1786,12 +1843,18 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
     get().triggerToast('All notifications marked as read.');
   },
 
-  // SETTINGS ACTION
-  updateSettings: (newSettings) => {
-    set((state) => ({
-      settings: { ...state.settings, ...newSettings },
-    }));
-    get().triggerToast('Store Settings Saved.');
+  // SETTINGS ACTION (Connected to Laravel /api/v1/admin/settings)
+  updateSettings: async (newSettings) => {
+    try {
+      const res = await adminApi.updateSettings(newSettings as Record<string, any>);
+      const persisted = (res?.data as Record<string, any> | undefined)?.settings;
+      set((state) => ({
+        settings: persisted || { ...state.settings, ...newSettings },
+      }));
+      get().triggerToast('Store Settings Saved.');
+    } catch (err: any) {
+      get().triggerToast(err?.message || 'Failed to save store settings.', 'error');
+    }
   },
 
   // USER MANAGEMENT ACTIONS (Connected to Laravel /api/v1/admin/users)

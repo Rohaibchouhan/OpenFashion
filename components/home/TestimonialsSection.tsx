@@ -93,7 +93,7 @@ export default function TestimonialsSection() {
                   <Image src={t.image} alt={t.author} fill className="object-cover" />
                 </div>
                 <div>
-                  <h4 className="font-serif text-sm font-medium text-on-surface">{t.author}</h4>
+                  <h3 className="font-serif text-sm font-medium text-on-surface">{t.author}</h3>
                   <p className="text-[11px] text-secondary font-light">
                     {t.role} • {t.location}
                   </p>

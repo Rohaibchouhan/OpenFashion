@@ -16,11 +16,11 @@ class PaymentController extends Controller
      */
     public function webhook(Request $request, string $provider): JsonResponse
     {
-        $payload = $request->all();
+        $rawPayload = $request->getContent();
         $signature = $request->header('Stripe-Signature', $request->header('X-Webhook-Signature'));
 
         try {
-            $result = $this->paymentService->handleWebhook($provider, $payload, $signature);
+            $result = $this->paymentService->handleVerifiedWebhook($provider, $rawPayload, $signature);
             return response()->json($result);
         } catch (Exception $e) {
             return response()->json([

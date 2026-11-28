@@ -149,6 +149,22 @@ class InventoryService
         return DB::transaction(function () use ($inventoryId, $adjustmentType, $quantity, $reason, $notes, $userId) {
             [$inventory, $variant] = $this->lockInventoryPair($inventoryId);
 
+            return $this->performManualAdjustment($inventory, $variant, $adjustmentType, $quantity, $reason, $notes, $userId);
+        });
+    }
+
+    /**
+     * Perform an audited manual stock adjustment on an already-locked Inventory + ProductVariant pair.
+     */
+    protected function performManualAdjustment(
+        Inventory $inventory,
+        ProductVariant $variant,
+        string $adjustmentType,
+        int $quantity,
+        string $reason,
+        ?string $notes,
+        int $userId
+    ): Inventory {
             $stockBefore = (int) $variant->stock;
             $availBefore = $variant->available_stock;
             $lockedFloor = (int) $variant->reserved_stock + (int) $variant->damaged_stock;
@@ -223,7 +239,6 @@ class InventoryService
             $this->syncAlertState($inventory, $variant);
 
             return $inventory->fresh(['variant.product.category', 'variant.product.images']);
-        });
     }
 
     /**
@@ -608,14 +623,24 @@ class InventoryService
      */
     public function adjustStock(int $variantId, int $newStock, string $notes, int $adminUserId): ProductVariant
     {
-        $inventory = $this->applyManualAdjustment(
-            inventoryId: $variantId,
-            adjustmentType: 'stock_correction',
-            quantity: $newStock,
-            reason: $notes ?: 'Manual inventory reconciliation by administrator',
-            notes: $notes ?: 'Manual inventory reconciliation by administrator',
-            userId: $adminUserId
-        );
+        $resolvedReason = trim($notes) !== '' ? trim($notes) : 'Manual inventory reconciliation by administrator';
+
+        $inventory = DB::transaction(function () use ($variantId, $newStock, $resolvedReason, $notes, $adminUserId) {
+            $variant = ProductVariant::where('id', $variantId)->lockForUpdate()->firstOrFail();
+            $inventory = $this->ensureInventoryForVariant($variant);
+            $inventory = Inventory::where('id', $inventory->id)->lockForUpdate()->firstOrFail();
+            $inventory->setRelation('variant', $variant);
+
+            return $this->performManualAdjustment(
+                inventory: $inventory,
+                variant: $variant,
+                adjustmentType: 'stock_correction',
+                quantity: $newStock,
+                reason: $resolvedReason,
+                notes: $notes ?: $resolvedReason,
+                userId: $adminUserId
+            );
+        });
 
         return $inventory->variant;
     }

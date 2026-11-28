@@ -8,13 +8,18 @@ use App\Http\Resources\V1\ShipmentResource;
 use App\Models\Order;
 use App\Models\Shipment;
 use App\Services\OrderLifecycleService;
+use App\Services\Shipping\CourierGatewayFactory;
+use App\Services\Shipping\DhlCourierGateway;
+use App\Services\Shipping\ShippingMethodService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ShipmentV1Controller extends Controller
 {
     public function __construct(
-        protected OrderLifecycleService $lifecycleService
+        protected OrderLifecycleService $lifecycleService,
+        protected ShippingMethodService $shippingMethodService,
+        protected CourierGatewayFactory $gatewayFactory
     ) {}
 
     public function forOrder(Request $request, string $orderNumber): JsonResponse
@@ -58,6 +63,66 @@ class ShipmentV1Controller extends Controller
         return ApiResponse::success([
             'shipment' => (new ShipmentResource($shipment, adminView: false))->toArray($request),
         ], 'Shipment tracking retrieved successfully.');
+    }
+
+    public function tracking(Request $request, string $trackingReference): JsonResponse
+    {
+        return $this->show($request, $trackingReference);
+    }
+
+    public function rates(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'country' => 'required|string|max:100',
+            'country_code' => 'nullable|string|size:2',
+            'city' => 'nullable|string|max:100',
+            'postal_code' => 'nullable|string|max:20',
+            'subtotal' => 'nullable|numeric|min:0',
+            'items' => 'nullable|array|max:50',
+            'items.*.quantity' => 'nullable|integer|min:1|max:100',
+            'items.*.weight_kg' => 'nullable|numeric|min:0.05|max:100',
+            'provider' => 'nullable|string|in:dhl,manual,sandbox',
+        ]);
+
+        $subtotal = (float) ($validated['subtotal'] ?? 0);
+        $storeMethods = $this->shippingMethodService->listActiveForCheckout($subtotal, $validated['country']);
+
+        $packages = collect($validated['items'] ?? [['quantity' => 1]])->map(function ($it) {
+            $qty = max(1, (int) ($it['quantity'] ?? 1));
+            $unitWeight = (float) ($it['weight_kg'] ?? 0.5);
+            return ['weight_kg' => round($unitWeight * $qty, 2)];
+        })->all();
+
+        $provider = $validated['provider'] ?? config('services.shipping.default', 'manual');
+        $courierQuotes = [];
+        $courierQuotesAvailable = false;
+        $notice = null;
+
+        if ($provider === 'dhl') {
+            try {
+                $gateway = $this->gatewayFactory->make('dhl');
+                if ($gateway instanceof DhlCourierGateway) {
+                    $courierQuotes = $gateway->getRates([
+                        'country_code' => $validated['country_code'] ?? substr(strtoupper($validated['country']), 0, 2),
+                        'city' => $validated['city'] ?? '',
+                        'postal_code' => $validated['postal_code'] ?? '',
+                    ], $packages);
+                    $courierQuotesAvailable = true;
+                }
+            } catch (\Throwable $e) {
+                $notice = $e->getMessage();
+            }
+        } else {
+            $notice = 'Live courier rate quotes are not enabled for the active provider; using store-configured shipping methods.';
+        }
+
+        return ApiResponse::success([
+            'courierQuotesAvailable' => $courierQuotesAvailable,
+            'weightEstimated' => true,
+            'courierQuotes' => $courierQuotes,
+            'storeMethods' => $storeMethods->map(fn ($m) => (new \App\Http\Resources\V1\ShippingMethodResource($m))->toArray($request))->values(),
+            'notice' => $notice,
+        ], 'Shipping rates retrieved successfully.');
     }
 
     private function authorizeOrderAccess(Request $request, Order $order): ?JsonResponse

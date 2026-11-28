@@ -173,8 +173,10 @@ export default function CartPage() {
                         {/* Qty Counter */}
                         <div className="flex items-center border border-surface-variant rounded bg-surface-container-low">
                           <button
+                            type="button"
                             onClick={() => updateQuantity(item.itemKey || item.id, item.quantity - 1)}
                             className="px-3 py-1.5 text-secondary hover:text-black transition-colors"
+                            aria-label="Decrease quantity"
                           >
                             <Minus className="w-3.5 h-3.5" />
                           </button>

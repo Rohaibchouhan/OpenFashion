@@ -1,0 +1,100 @@
+﻿
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true                                                                                            0.20s  
+
+   PASS  Tests\Feature\AdminSecurityTest
+  ✓ unauthenticated user cannot access admin portal                                                              2.62s  
+  ✓ regular customer cannot access admin portal                                                                  0.32s  
+  ✓ super admin can access admin portal                                                                          0.10s  
+
+   PASS  Tests\Feature\AuthTest
+  ✓ customer can register                                                                                        0.62s  
+  ✓ customer can login and retrieve profile                                                                      0.14s  
+  ✓ invalid login fails                                                                                          0.09s  
+
+   PASS  Tests\Feature\CartAndPromotionsTest
+  ✓ can add item to cart and calculate totals server side                                                        0.14s  
+  ✓ can apply and validate promo code                                                                            0.06s  
+  ✓ invalid promo is rejected                                                                                    0.03s  
+
+   PASS  Tests\Feature\CatalogAndVariantsTest
+  ✓ can list products with filters                                                                               0.13s  
+  ✓ can retrieve single product with variants and images                                                         0.05s  
+  ✓ can fetch categories tree                                                                                    0.15s  
+
+   PASS  Tests\Feature\CheckoutAndInventoryTest
+  ✓ checkout atomically deducts variant stock                                                                    0.16s  
+  ✓ prevent overselling when stock insufficient                                                                  0.05s  
+  ✓ order cancellation restocks inventory                                                                        0.05s  
+
+   PASS  Tests\Feature\ExampleTest
+  ✓ the application returns a successful response                                                                0.70s  
+
+   PASS  Tests\Feature\Phase1FoundationTest
+  ✓ api v1 health endpoint returns standardized response                                                         0.15s  
+  ✓ api v1 error responses follow standardized structure                                                         0.12s  
+  ✓ database seeders are idempotent                                                                              1.82s  
+  ✓ unique and foreign key constraints are enforced                                                              0.66s  
+  ✓ inventory foreign key constraint prevents orphan records                                                     0.05s  
+  ✓ all required phase1 tables and indexes exist                                                                 0.18s  
+  ✓ category hierarchy and required seeded categories work                                                       0.66s  
+
+   PASS  Tests\Feature\Phase2AuthAndUsersTest
+  ✓ customer registration enforces customer role and hides secrets                                               0.20s  
+  ✓ customer login logout profile update and password change                                                     0.17s  
+  ✓ customer password reset and email verification                                                               0.77s  
+  ✓ suspended user and customer cannot login to admin                                                            0.07s  
+  ✓ admin login logout and rbac enforcement                                                                      0.11s  
+  ✓ admin user management lifecycle and last super admin protection                                              0.24s  
+  ✓ roles crud and privilege escalation protection                                                               0.09s  
+  ✓ login rate limiting blocks excessive attempts                                                                0.10s  
+
+   PASS  Tests\Feature\Phase3CatalogTest
+  ✓ admin can create update publish archive and soft delete product                                              0.17s  
+  ✓ invalid sale price and duplicate sku are rejected                                                            0.06s  
+  ✓ product without variants and image upload management                                                         0.59s  
+  ✓ category management and safe deletion protections                                                            0.09s  
+  ✓ public listing filtering search sorting and pagination                                                       0.09s  
+  ✓ unauthorized users cannot modify catalog                                                                     0.06s  
+
+   PASS  Tests\Feature\Phase4InventoryTest
+  ✓ inventory created automatically for variantless and variant products                                         0.11s  
+  ✓ stock adjustments receive damage correction and available calculation                                        0.24s  
+  ✓ low stock critical out of stock alerts and deduplication                                                     0.15s  
+  ✓ invalid quantities missing reason and negative stock prevention                                              0.09s  
+  ✓ inventory rbac authorization and filtering pagination                                                        0.12s  
+
+   PASS  Tests\Feature\Phase5CartAndCheckoutTest
+  ✓ cart operations variantless and variant persistence and validation                                           0.19s  
+  ✓ guest to customer cart merge and cart access protection                                                      0.09s  
+  ✓ coupons validation recalculation and non redemption until order                                              0.17s  
+  ✓ checkout validation reservation idempotency and price change guard                                           0.26s  
+  ✓ expired reservation and guest cart cleanup commands and oversell prevention                                  0.11s  
+
+   PASS  Tests\Feature\Phase6OrdersAndPaymentsTest
+  ✓ checkout order snapshots immutability and duplicate idempotency                                              0.24s  
+  ✓ customer and guest order ownership verification                                                              0.22s  
+  ✓ stripe payment webhook verification idempotency out of order and reconciliation                              1.99s  
+  ✓ sandbox amount mismatch failure reservation release and retry                                                0.15s  
+  ✓ admin order lifecycle validation notes cancellation and refund rules                                         0.38s  
+
+   PASS  Tests\Feature\Phase7ShippingAndTrackingTest
+  ✓ shipping methods crud zone eligibility and backend price calculation                                         0.24s  
+  ✓ shipment creation idempotency ineligible order guard and partial fulfillment                                 0.37s  
+  ✓ sandbox booking labels protected download and cancellation                                                   0.24s  
+  ✓ courier webhook signature duplicate out of order and order delivery sync                                     0.24s  
+  ✓ customer and guest shipment ownership and private note exclusion                                             0.25s  
+
+   PASS  Tests\Feature\Phase8CustomerServiceTest
+  ✓ returns validation window inspection restock and verified refunds                                            0.48s  
+  ✓ exchanges validate stock and reserve or release replacement inventory                                        0.34s  
+  ✓ reviews purchase verification moderation visibility and product stats                                        0.37s  
+  ✓ notifications and support requests ownership and staff workflow                                              0.19s  
+
+   PASS  Tests\Feature\Phase9EndToEndAuditTest
+  ✓ complete customer e2e shopping and post purchase journey                                                     0.50s  
+  ✓ admin dashboard settings promotions and rbac security audit                                                  0.51s  
+
+  Tests:    64 passed (834 assertions)
+  Duration: 22.61s
+

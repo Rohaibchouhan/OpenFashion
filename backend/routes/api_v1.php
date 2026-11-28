@@ -1,14 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AdminActivityLogV1Controller;
+use App\Http\Controllers\Api\V1\AdminAnalyticsV1Controller;
 use App\Http\Controllers\Api\V1\AdminAuthController;
 use App\Http\Controllers\Api\V1\AdminCategoryController;
+use App\Http\Controllers\Api\V1\AdminCustomerV1Controller;
+use App\Http\Controllers\Api\V1\AdminDashboardV1Controller;
 use App\Http\Controllers\Api\V1\AdminExchangeV1Controller;
 use App\Http\Controllers\Api\V1\AdminInventoryController;
 use App\Http\Controllers\Api\V1\AdminOrderV1Controller;
 use App\Http\Controllers\Api\V1\AdminProductController;
+use App\Http\Controllers\Api\V1\AdminPromotionV1Controller;
 use App\Http\Controllers\Api\V1\AdminReturnV1Controller;
 use App\Http\Controllers\Api\V1\AdminReviewV1Controller;
 use App\Http\Controllers\Api\V1\AdminRoleController;
+use App\Http\Controllers\Api\V1\AdminSettingsV1Controller;
 use App\Http\Controllers\Api\V1\AdminShipmentV1Controller;
 use App\Http\Controllers\Api\V1\AdminShippingMethodV1Controller;
 use App\Http\Controllers\Api\V1\AdminSupportV1Controller;
@@ -16,9 +22,12 @@ use App\Http\Controllers\Api\V1\AdminUserController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CategoryCatalogController;
 use App\Http\Controllers\Api\V1\CheckoutController;
+use App\Http\Controllers\Api\V1\CustomerAddressV1Controller;
 use App\Http\Controllers\Api\V1\CustomerAuthController;
+use App\Http\Controllers\Api\V1\DiscountV1Controller;
 use App\Http\Controllers\Api\V1\ExchangeV1Controller;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\NewsletterV1Controller;
 use App\Http\Controllers\Api\V1\NotificationV1Controller;
 use App\Http\Controllers\Api\V1\OrderV1Controller;
 use App\Http\Controllers\Api\V1\PaymentV1Controller;
@@ -28,7 +37,7 @@ use App\Http\Controllers\Api\V1\ReviewV1Controller;
 use App\Http\Controllers\Api\V1\ShipmentV1Controller;
 use App\Http\Controllers\Api\V1\ShippingWebhookV1Controller;
 use App\Http\Controllers\Api\V1\SupportV1Controller;
-use App\Http\Resources\ApiResponse;
+use App\Http\Controllers\Api\V1\WishlistV1Controller;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,14 +48,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class)->name('api.v1.health');
 
-$notImplemented = fn (string $module) => fn () => ApiResponse::error(
-    "Endpoint group '{$module}' is reserved for upcoming phases.",
-    501
-);
-
 // 1. Customer Authentication
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [CustomerAuthController::class, 'register']);
+    Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:register');
     Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:login');
     Route::post('/forgot-password', [CustomerAuthController::class, 'forgotPassword'])->middleware('throttle:password-reset');
     Route::post('/reset-password', [CustomerAuthController::class, 'resetPassword'])->middleware('throttle:password-reset');
@@ -65,7 +69,7 @@ Route::prefix('auth')->group(function () {
 });
 
 // 2. Administrator Authentication & RBAC User/Role Management
-Route::prefix('admin')->group(function () use ($notImplemented) {
+Route::prefix('admin')->group(function () {
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:login');
 
@@ -75,7 +79,7 @@ Route::prefix('admin')->group(function () use ($notImplemented) {
         });
     });
 
-    Route::middleware(['auth:sanctum', 'admin'])->group(function () use ($notImplemented) {
+    Route::middleware(['auth:sanctum', 'admin'])->group(function () {
         // User Management
         Route::get('/users', [AdminUserController::class, 'index'])->middleware('permission:users.view');
         Route::post('/users', [AdminUserController::class, 'store'])->middleware('permission:users.create');
@@ -160,6 +164,7 @@ Route::prefix('admin')->group(function () use ($notImplemented) {
             Route::post('/{id}/tracking', [AdminShipmentV1Controller::class, 'addTracking'])->middleware('permission:shipping.update,shipping.tracking');
             Route::post('/{id}/label', [AdminShipmentV1Controller::class, 'generateLabel'])->middleware('permission:shipping.labels');
             Route::get('/{id}/label', [AdminShipmentV1Controller::class, 'downloadLabel'])->middleware('permission:shipping.labels');
+            Route::post('/{id}/refresh-tracking', [AdminShipmentV1Controller::class, 'refreshTracking'])->middleware('permission:shipping.view,shipping.tracking');
         });
 
         // Returns, Exchanges, Reviews & Support (Phase 8)
@@ -187,9 +192,42 @@ Route::prefix('admin')->group(function () use ($notImplemented) {
             Route::post('/{id}/reply', [AdminSupportV1Controller::class, 'reply'])->middleware('permission:support.reply,support.manage');
         });
 
-        // Reserved for Phase 9+
-        Route::get('/dashboard', $notImplemented('admin.dashboard'))->middleware('permission:dashboard.view');
-        Route::get('/settings', $notImplemented('admin.settings'))->middleware('permission:settings.view');
+        // Dashboard, Analytics, Customers, Activity Logs, Promotions & Settings
+        Route::get('/dashboard', [AdminDashboardV1Controller::class, 'index'])->middleware('permission:dashboard.view');
+
+        Route::prefix('customers')->middleware('permission:customers.view')->group(function () {
+            Route::get('/', [AdminCustomerV1Controller::class, 'index']);
+            Route::get('/{id}', [AdminCustomerV1Controller::class, 'show'])->whereNumber('id');
+            Route::get('/{id}/orders', [AdminCustomerV1Controller::class, 'orders'])->whereNumber('id');
+            Route::get('/{id}/addresses', [AdminCustomerV1Controller::class, 'addresses'])->whereNumber('id');
+            Route::put('/{id}', [AdminCustomerV1Controller::class, 'update'])->whereNumber('id')->middleware('permission:customers.update');
+            Route::patch('/{id}/status', [AdminCustomerV1Controller::class, 'updateStatus'])->whereNumber('id')->middleware('permission:customers.update');
+        });
+
+        Route::prefix('analytics')->middleware('permission:analytics.view,dashboard.view')->group(function () {
+            Route::get('/overview', [AdminAnalyticsV1Controller::class, 'overview']);
+            Route::get('/sales', [AdminAnalyticsV1Controller::class, 'sales']);
+            Route::get('/orders', [AdminAnalyticsV1Controller::class, 'orders']);
+            Route::get('/products', [AdminAnalyticsV1Controller::class, 'products']);
+            Route::get('/customers', [AdminAnalyticsV1Controller::class, 'customers']);
+            Route::get('/inventory', [AdminAnalyticsV1Controller::class, 'inventory']);
+        });
+
+        Route::prefix('activity-logs')->middleware('permission:activity_logs.view,users.view')->group(function () {
+            Route::get('/', [AdminActivityLogV1Controller::class, 'index']);
+            Route::get('/{id}', [AdminActivityLogV1Controller::class, 'show'])->whereNumber('id');
+        });
+
+        Route::get('/settings', [AdminSettingsV1Controller::class, 'index'])->middleware('permission:settings.view');
+        Route::put('/settings', [AdminSettingsV1Controller::class, 'update'])->middleware('permission:settings.update');
+
+        Route::prefix('promotions')->group(function () {
+            Route::get('/', [AdminPromotionV1Controller::class, 'index'])->middleware('permission:discounts.view');
+            Route::post('/', [AdminPromotionV1Controller::class, 'store'])->middleware('permission:discounts.create');
+            Route::put('/{id}', [AdminPromotionV1Controller::class, 'update'])->whereNumber('id')->middleware('permission:discounts.update');
+            Route::patch('/{id}/toggle', [AdminPromotionV1Controller::class, 'toggle'])->whereNumber('id')->middleware('permission:discounts.update');
+            Route::delete('/{id}', [AdminPromotionV1Controller::class, 'destroy'])->whereNumber('id')->middleware('permission:discounts.delete');
+        });
     });
 });
 
@@ -247,21 +285,26 @@ Route::prefix('payments')->group(function () {
 // 8. Shipping Methods, Customer Shipment Tracking & Courier Webhooks (Phase 7)
 Route::prefix('shipping')->group(function () {
     Route::get('/methods', [CheckoutController::class, 'shippingMethods']);
+    Route::post('/rates', [ShipmentV1Controller::class, 'rates']);
     Route::post('/webhooks/{provider}', [ShippingWebhookV1Controller::class, 'handle']);
 });
 Route::get('/shipments/{trackingReference}', [ShipmentV1Controller::class, 'show']);
+Route::get('/shipments/{trackingReference}/tracking', [ShipmentV1Controller::class, 'tracking']);
 
-Route::prefix('customers')->middleware('auth:sanctum')->group(function () use ($notImplemented) {
-    Route::get('/profile', $notImplemented('customers'));
+Route::prefix('customers')->middleware('auth:sanctum')->group(function () {
+    Route::get('/profile', [CustomerAuthController::class, 'me']);
 });
 
-Route::prefix('addresses')->middleware('auth:sanctum')->group(function () use ($notImplemented) {
-    Route::get('/', $notImplemented('addresses'));
-    Route::post('/', $notImplemented('addresses'));
+Route::prefix('addresses')->middleware('auth:sanctum')->group(function () {
+    Route::get('/', [CustomerAddressV1Controller::class, 'index']);
+    Route::post('/', [CustomerAddressV1Controller::class, 'store']);
+    Route::put('/{id}', [CustomerAddressV1Controller::class, 'update'])->whereNumber('id');
+    Route::put('/{id}/default', [CustomerAddressV1Controller::class, 'setDefault'])->whereNumber('id');
+    Route::delete('/{id}', [CustomerAddressV1Controller::class, 'destroy'])->whereNumber('id');
 });
 
-Route::prefix('discounts')->group(function () use ($notImplemented) {
-    Route::post('/validate', $notImplemented('discounts'));
+Route::prefix('discounts')->group(function () {
+    Route::post('/validate', [DiscountV1Controller::class, 'validateCode'])->middleware('throttle:coupon');
 });
 
 // 9. Customer Returns, Exchanges, Reviews, Notifications & Support (Phase 8)
@@ -299,4 +342,20 @@ Route::prefix('support-requests')->group(function () {
         Route::get('/{id}', [SupportV1Controller::class, 'show']);
         Route::post('/{id}/reply', [SupportV1Controller::class, 'reply']);
     });
+});
+
+// 10. Customer Wishlist & Newsletter (Phase 13)
+Route::prefix('wishlist')->middleware('auth:sanctum')->group(function () {
+    Route::get('/', [WishlistV1Controller::class, 'index']);
+    Route::post('/items', [WishlistV1Controller::class, 'addItem']);
+    Route::delete('/items/{productId}', [WishlistV1Controller::class, 'removeItem']);
+    Route::delete('/items', [WishlistV1Controller::class, 'clear']);
+    Route::post('/sync', [WishlistV1Controller::class, 'sync']);
+    Route::get('/status', [WishlistV1Controller::class, 'status']);
+});
+
+Route::prefix('newsletter')->group(function () {
+    Route::post('/subscribe', [NewsletterV1Controller::class, 'subscribe'])->middleware('throttle:newsletter');
+    Route::get('/confirm', [NewsletterV1Controller::class, 'confirm'])->middleware('throttle:newsletter');
+    Route::post('/unsubscribe', [NewsletterV1Controller::class, 'unsubscribe'])->middleware('throttle:newsletter');
 });

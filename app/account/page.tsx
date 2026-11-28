@@ -17,6 +17,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { authApi, checkoutApi, serviceApi } from '@/lib/api';
+import { useWishlistStore } from '@/store/wishlist-store';
 import type {
   CustomerExchangeRecord,
   CustomerNotificationRecord,
@@ -225,6 +226,7 @@ export default function AccountPage() {
       // Ignore logout errors
     }
     setUser(null);
+    useWishlistStore.getState().resetOnLogout();
   };
 
   if (isLoading) {

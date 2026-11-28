@@ -1,0 +1,8 @@
+# VELORA – Known Limitations
+
+1. **Live Carrier APIs**: `Shipping` supports `ManualCourierGateway` and `SandboxCourierGateway` cleanly; live DHL/FedEx/UPS API booking classes are not implemented (env placeholders exist in `backend/.env.example`, and `CourierGatewayFactory` throws cleanly if an unconfigured live courier driver is selected).
+2. **Exchange Price Difference Billing**: Price differences between original and replacement variants are computed and flagged transparently (`priceDifference` / `priceDifferencePolicyNote`), without automated incremental capture or partial refund during exchange dispatch.
+3. **PHP GD Extension in Local Windows Environment**: Local Windows PHP lacks `ext-gd`, so image manipulation tests use raw PNG byte payloads (`UploadedFile::fake()->createWithContent`). Ensure `ext-gd` or `ext-imagick` is installed on production PHP if future image resizing is added.
+4. **Notification Email Delivery**: When `MAIL_MAILER=log` or `array`, `OrderLifecycleNotification` intentionally skips the `mail` channel and stores in-app `database` notifications only. Configure SMTP/SES/Postmark in production to enable email delivery.
+5. **Browser E2E & Load Testing**: Backend PHPUnit feature tests, TypeScript check, and Next.js production build were executed; automated Playwright/Cypress browser tests and production load/stress tests were not executed in this environment.
+6. **Legacy `/api/*` Endpoints & Zustand Initial State**: Legacy `/api/*` routes remain in `backend/routes/api.php` for backwards compatibility with older storefront helpers, and `store/admin-store.ts` still retains initial fallback arrays in memory if `/api/v1/admin/*` requests fail before authentication.

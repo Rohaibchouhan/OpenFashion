@@ -7,6 +7,7 @@ import { ArrowRight, User, Mail, Phone, Lock } from 'lucide-react';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
 import { authApi } from '@/lib/api';
 import { useCartStore } from '@/store/cart-store';
+import { useWishlistStore } from '@/store/wishlist-store';
 import { ApiError } from '@/types';
 
 export default function RegisterPage() {
@@ -65,7 +66,10 @@ export default function RegisterPage() {
         password: formData.password,
         password_confirmation: formData.confirmPassword,
       });
-      await useCartStore.getState().hydrateCart();
+      await Promise.all([
+        useCartStore.getState().hydrateCart(),
+        useWishlistStore.getState().syncOnLogin(),
+      ]);
       router.push('/account');
     } catch (err) {
       const apiErr = err as ApiError;

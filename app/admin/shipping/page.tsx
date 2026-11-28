@@ -696,6 +696,24 @@ export default function AdminShippingPage() {
                           className="py-3.5 px-4 text-right whitespace-nowrap space-x-3"
                           onClick={(e) => e.stopPropagation()}
                         >
+                          {shp.hasLiveTracking && shp.trackingNumber && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                shippingApi
+                                  .refreshTracking(shp.id)
+                                  .then((res) => {
+                                    triggerToast(res?.message || 'Tracking refreshed.');
+                                    refreshShippingData();
+                                  })
+                                  .catch((err) => triggerToast(err?.message || 'Unable to refresh tracking.', 'error'))
+                              }
+                              className="text-[12px] font-semibold text-secondary hover:text-primary inline-flex items-center gap-1"
+                              title="Refresh Live Tracking"
+                            >
+                              Refresh
+                            </button>
+                          )}
                           {shp.hasLabel && (
                             <button
                               type="button"

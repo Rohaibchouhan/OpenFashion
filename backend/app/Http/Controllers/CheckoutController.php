@@ -4,14 +4,19 @@ namespace App\Http\Controllers;
 
 use App\Models\Cart;
 use App\Models\ShippingMethod;
+use App\Services\CartService;
 use App\Services\OrderService;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class CheckoutController extends Controller
 {
-    public function __construct(protected OrderService $orderService) {}
+    public function __construct(
+        protected OrderService $orderService,
+        protected CartService $cartService
+    ) {}
 
     /**
      * Get available shipping methods and rates.
@@ -50,14 +55,44 @@ class CheckoutController extends Controller
         ]);
 
         $user = $request->user('sanctum');
-        $sessionToken = $request->header('X-Session-Token', $validated['session_token'] ?? '');
+        $sessionToken = trim((string) $request->header('X-Session-Token', $validated['session_token'] ?? ''));
+
+        if ($sessionToken !== '') {
+            try {
+                $this->cartService->assertTokenOwnership($sessionToken, $user);
+            } catch (AccessDeniedHttpException $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $e->getMessage(),
+                ], 403);
+            }
+        }
 
         $cart = null;
-        if (!empty($sessionToken) || $user) {
-            $cart = Cart::where(function ($q) use ($sessionToken, $user) {
-                if ($user) $q->where('user_id', $user->id);
-                if ($sessionToken) $q->orWhere('session_token', $sessionToken);
-            })->first();
+        if ($user) {
+            $cart = Cart::where('user_id', $user->id)->first();
+        }
+
+        if (!$cart && $sessionToken !== '') {
+            $guestCart = Cart::where('session_token', $sessionToken)
+                ->whereNull('user_id')
+                ->first();
+
+            if (!$guestCart && !$user && empty($validated['items'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Checkout session is invalid or not found.',
+                ], 404);
+            }
+
+            if ($guestCart && $guestCart->expires_at && $guestCart->expires_at->isPast()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your checkout session has expired. Please refresh your bag.',
+                ], 422);
+            }
+
+            $cart = $guestCart;
         }
 
         try {

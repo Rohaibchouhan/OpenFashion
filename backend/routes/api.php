@@ -31,8 +31,8 @@ Route::prefix('v1')->middleware('throttle:api')->group(base_path('routes/api_v1.
 
 // --- 1. Customer & Staff Authentication ---
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login'])->name('login');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout']);
@@ -74,22 +74,24 @@ Route::prefix('wishlist')->middleware('auth:sanctum')->group(function () {
 
 // --- 5. Checkout & Orders ---
 Route::get('/checkout/shipping-methods', [CheckoutController::class, 'shippingMethods']);
-Route::post('/checkout/process', [CheckoutController::class, 'process']);
+Route::post('/checkout/process', [CheckoutController::class, 'process'])->middleware('throttle:checkout');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{orderNumber}', [OrderController::class, 'show']);
 });
 
-Route::post('/orders/track', [OrderController::class, 'track']);
+Route::post('/orders/track', [OrderController::class, 'track'])->middleware('throttle:api');
 
 // --- 6. Reviews ---
 Route::get('/products/{productId}/reviews', [ReviewController::class, 'index']);
-Route::post('/products/{productId}/reviews', [ReviewController::class, 'store']);
+Route::post('/products/{productId}/reviews', [ReviewController::class, 'store'])->middleware('auth:sanctum');
 
 // --- 7. Customer Returns ---
-Route::post('/returns', [ReturnController::class, 'store']);
-Route::get('/returns/{returnId}', [ReturnController::class, 'show']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/returns', [ReturnController::class, 'store']);
+    Route::get('/returns/{returnId}', [ReturnController::class, 'show']);
+});
 
 // --- 8. Enquiries & Newsletters ---
 Route::post('/newsletter/subscribe', [EnquiryController::class, 'newsletter']);
@@ -127,12 +129,12 @@ Route::prefix('admin')->middleware(['auth:sanctum', 'admin'])->group(function ()
     Route::put('/returns/{id}/status', [AdminReturnController::class, 'updateStatus']);
 
     // Staff / User Management
-    Route::get('/users', [AdminUserController::class, 'index']);
-    Route::post('/users', [AdminUserController::class, 'store']);
-    Route::put('/users/{id}', [AdminUserController::class, 'update']);
-    Route::put('/users/{id}/toggle', [AdminUserController::class, 'toggleStatus']);
-    Route::delete('/users/{id}', [AdminUserController::class, 'destroy']);
-    Route::get('/customers', [AdminUserController::class, 'customers']);
+    Route::get('/users', [AdminUserController::class, 'index'])->middleware('permission:users.view');
+    Route::post('/users', [AdminUserController::class, 'store'])->middleware('permission:users.create');
+    Route::put('/users/{id}', [AdminUserController::class, 'update'])->middleware('permission:users.update');
+    Route::put('/users/{id}/toggle', [AdminUserController::class, 'toggleStatus'])->middleware('permission:users.update');
+    Route::delete('/users/{id}', [AdminUserController::class, 'destroy'])->middleware('permission:users.delete');
+    Route::get('/customers', [AdminUserController::class, 'customers'])->middleware('permission:users.view');
 
     // Promotions Management
     Route::get('/promotions', [AdminPromotionController::class, 'index']);

@@ -57,7 +57,7 @@ class ReviewController extends Controller
             'content' => 'required|string|min:10|max:2000',
         ]);
 
-        $user = $request->user('sanctum');
+        $user = $request->user();
 
         // Check if verified purchase
         $isVerified = false;
@@ -69,6 +69,8 @@ class ReviewController extends Controller
                 ->exists();
         }
 
+        $requireModeration = (bool) \App\Models\StoreSetting::getValue('reviews_require_moderation', true);
+
         $review = Review::create([
             'product_id' => $product->id,
             'user_id' => $user?->id,
@@ -77,7 +79,7 @@ class ReviewController extends Controller
             'title' => $validated['title'] ?? null,
             'content' => $validated['content'],
             'is_verified_purchase' => $isVerified,
-            'status' => 'approved', // auto-approve standard reviews
+            'status' => $requireModeration ? 'pending' : 'approved',
         ]);
 
         // Recalculate product review rating and count

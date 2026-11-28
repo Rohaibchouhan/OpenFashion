@@ -23,7 +23,18 @@ class CourierGatewayFactory
             return app(ManualCourierGateway::class);
         }
 
-        if (in_array($resolved, ['dhl', 'fedex', 'ups'], true)) {
+        if ($resolved === 'dhl') {
+            $creds = config('services.shipping.dhl', []);
+            if (empty($creds['api_key']) || empty($creds['api_secret'])) {
+                throw new RuntimeException(
+                    'DHL courier API credentials are not configured. Configure environment credentials or use manual/sandbox mode.'
+                );
+            }
+
+            return app(DhlCourierGateway::class);
+        }
+
+        if (in_array($resolved, ['fedex', 'ups'], true)) {
             $creds = config("services.shipping.{$resolved}", []);
             $hasCreds = !empty($creds['api_key']) || !empty($creds['client_id']);
             if (!$hasCreds) {

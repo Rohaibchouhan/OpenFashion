@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\OrderLifecycleService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
+    public function __construct(protected OrderLifecycleService $orderLifecycleService) {}
+
     /**
      * Get customer order history.
      */
@@ -17,7 +20,6 @@ class OrderController extends Controller
 
         $orders = Order::with('items')
             ->where('user_id', $user->id)
-            ->orWhere('customer_email', $user->email)
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -62,9 +64,7 @@ class OrderController extends Controller
 
         $order = Order::with(['items', 'statusHistory', 'shipment'])
             ->where('id', $orderNumber)
-            ->where(function ($q) use ($user) {
-                $q->where('user_id', $user->id)->orWhere('customer_email', $user->email);
-            })
+            ->where('user_id', $user->id)
             ->firstOrFail();
 
         return response()->json([
@@ -79,20 +79,22 @@ class OrderController extends Controller
     public function track(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'orderId' => 'nullable|string',
-            'trackingNumber' => 'nullable|string',
-            'email' => 'nullable|email',
+            'orderId' => 'nullable|string|max:64',
+            'orderNumber' => 'nullable|string|max:64',
+            'trackingNumber' => 'nullable|string|max:100',
+            'email' => 'nullable|email|max:255',
+            'guest_token' => 'nullable|string|max:255',
         ]);
 
+        $orderRef = $validated['orderNumber'] ?? $validated['orderId'] ?? null;
         $query = Order::with(['items', 'statusHistory']);
 
-        if (!empty($validated['trackingNumber'])) {
+        if (!empty($orderRef)) {
+            $query->where(function ($q) use ($orderRef) {
+                $q->where('order_number', $orderRef)->orWhere('id', $orderRef);
+            });
+        } elseif (!empty($validated['trackingNumber'])) {
             $query->where('tracking_number', $validated['trackingNumber']);
-        } elseif (!empty($validated['orderId'])) {
-            $query->where('id', $validated['orderId']);
-            if (!empty($validated['email'])) {
-                $query->where('customer_email', strtolower($validated['email']));
-            }
         } else {
             return response()->json([
                 'success' => false,
@@ -109,18 +111,37 @@ class OrderController extends Controller
             ], 404);
         }
 
+        $user = $request->user('sanctum');
+        $guestToken = $request->header('X-Order-Token') ?: ($validated['guest_token'] ?? null);
+        $email = $validated['email'] ?? null;
+
+        if ($order->user_id !== null) {
+            if (!$user || (int) $user->id !== (int) $order->user_id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Authentication required to track this order.',
+                ], $user ? 403 : 401);
+            }
+        } else {
+            if (!$this->orderLifecycleService->verifyGuestToken($order, $guestToken, $email)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Valid guest order token and email are required to track this order.',
+                ], 403);
+            }
+        }
+
         return response()->json([
             'success' => true,
             'shipment' => [
                 'orderId' => $order->id,
+                'orderNumber' => $order->order_number,
                 'trackingNumber' => $order->tracking_number,
-                'carrier' => 'DHL Express Luxury Freight',
                 'status' => $order->status,
-                'estimatedDelivery' => now()->addDays(2)->format('M d, Y'),
-                'timeline' => $order->timeline ?? [
-                    ['timestamp' => $order->created_at->format('M d, H:i'), 'event' => 'Order authorized'],
-                    ['timestamp' => now()->format('M d, H:i'), 'event' => 'In transit to fulfillment hub'],
-                ],
+                'timeline' => $order->statusHistory->map(fn ($h) => [
+                    'timestamp' => $h->created_at?->format('M d, H:i'),
+                    'event' => $h->status,
+                ])->values(),
                 'items' => $order->items->map(fn($it) => [
                     'name' => $it->title,
                     'sku' => $it->sku,

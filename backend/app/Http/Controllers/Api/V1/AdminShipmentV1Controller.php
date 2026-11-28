@@ -299,6 +299,24 @@ class AdminShipmentV1Controller extends Controller
         ]);
     }
 
+    public function refreshTracking(Request $request, string $id): JsonResponse
+    {
+        $shipment = $this->findShipmentOrFail($id);
+        $result = $this->fulfillmentService->refreshTracking($shipment, $request->user()?->id);
+
+        ActivityLogger::log(
+            $request,
+            'shipment.tracking_refreshed',
+            $result['shipment'],
+            $result['message']
+        );
+
+        return ApiResponse::success([
+            'shipment' => (new ShipmentResource($result['shipment'], adminView: true))->toArray($request),
+            'addedEvents' => $result['addedEvents'],
+        ], $result['message']);
+    }
+
     protected function findShipmentOrFail(string $id): Shipment
     {
         return Shipment::with(['order', 'items.orderItem', 'trackingEvents', 'shippingMethod'])

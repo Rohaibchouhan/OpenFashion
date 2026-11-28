@@ -53,13 +53,13 @@ export const authApi = {
     api.v1Post('/auth/email/verification-notification'),
 
   addAddress: (data: Record<string, any>): Promise<ApiResponse> =>
-    api.post('/auth/addresses', data),
+    api.v1Post('/addresses', data),
 
   setDefaultAddress: (id: string | number): Promise<ApiResponse> =>
-    api.put(`/auth/addresses/${id}/default`),
+    api.v1Put(`/addresses/${id}/default`),
 
   deleteAddress: (id: string | number): Promise<ApiResponse> =>
-    api.del(`/auth/addresses/${id}`),
+    api.v1Del(`/addresses/${id}`),
 };
 
 export const adminAuthApi = {

@@ -15,13 +15,15 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import Link from 'next/link';
-import { CATEGORY_SALES, REGIONAL_SALES } from '@/lib/mock-data/admin/kpis';
+import { formatCurrency } from '@/lib/utils/format';
 
 export default function AdminOverviewPage() {
   const {
     activePeriod,
     setActivePeriod,
     kpis,
+    categorySales,
+    regionalSales,
     orders,
     inventory,
     returns,
@@ -43,7 +45,9 @@ export default function AdminOverviewPage() {
   const pendingOrdersCount = orders.filter(
     (o) => o.status === 'Pending' || o.status === 'Processing'
   ).length;
-  const pendingReturnsCount = returns.filter((r) => r.status === 'Pending Review').length;
+  const pendingReturnsCount = returns.filter((r) =>
+    ['Requested', 'Under Review', 'Pending Review', 'Inspection', 'Refund Pending'].includes(r.status)
+  ).length;
   const pendingReviewsCount = reviews.filter((r) => r.status === 'Pending').length;
   const lowStockItems = inventory.filter(
     (item) =>
@@ -333,27 +337,33 @@ export default function AdminOverviewPage() {
             </p>
 
             <div className="mt-5 space-y-4">
-              {CATEGORY_SALES.map((cat, idx) => (
-                <div key={idx} className="space-y-1.5">
-                  <div className="flex justify-between text-[12.5px]">
-                    <span className="font-medium text-primary">{cat.name}</span>
-                    <span className="font-bold text-primary">{cat.amount}</span>
+              {categorySales.length === 0 ? (
+                <p className="text-[12.5px] text-tertiary py-4 text-center">
+                  No category sales recorded yet.
+                </p>
+              ) : (
+                categorySales.map((cat, idx) => (
+                  <div key={cat.name || idx} className="space-y-1.5">
+                    <div className="flex justify-between text-[12.5px]">
+                      <span className="font-medium text-primary">{cat.name}</span>
+                      <span className="font-bold text-primary">{formatCurrency(cat.revenue)}</span>
+                    </div>
+                    <div className="w-full bg-surface-highest h-2 rounded-full overflow-hidden">
+                      <div
+                        style={{
+                          width: `${Math.min(100, Math.max(2, cat.percentage))}%`,
+                          backgroundColor: ['#111827', '#C5A059', '#4B5563', '#9CA3AF', '#6B7280', '#D1D5DB'][idx % 6],
+                        }}
+                        className="h-full rounded-full transition-all duration-500"
+                      />
+                    </div>
+                    <div className="flex justify-between text-[11px] text-tertiary">
+                      <span>{cat.percentage}% of gross volume</span>
+                      <span>Verified Orders</span>
+                    </div>
                   </div>
-                  <div className="w-full bg-surface-highest h-2 rounded-full overflow-hidden">
-                    <div
-                      style={{
-                        width: `${cat.percentage}%`,
-                        backgroundColor: cat.color,
-                      }}
-                      className="h-full rounded-full transition-all duration-500"
-                    />
-                  </div>
-                  <div className="flex justify-between text-[11px] text-tertiary">
-                    <span>{cat.percentage}% of gross volume</span>
-                    <span>High Margin</span>
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
 
@@ -403,22 +413,30 @@ export default function AdminOverviewPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border-subtle">
-                {REGIONAL_SALES.map((market) => (
-                  <tr key={market.id} className="hover:bg-surface-low/60 transition-colors">
-                    <td className="py-3.5 px-4 font-medium text-primary flex items-center gap-2">
-                      <Globe className="w-4 h-4 text-gold shrink-0" />
-                      <span>{market.name}</span>
-                    </td>
-                    <td className="py-3.5 px-4 font-semibold text-primary">{market.revenue}</td>
-                    <td className="py-3.5 px-4 text-secondary">{market.orders} orders</td>
-                    <td className="py-3.5 px-4 text-emerald-700 font-semibold">{market.growth}</td>
-                    <td className="py-3.5 px-4 text-right">
-                      <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-accent-green-bg text-accent-green">
-                        Active Shipping
-                      </span>
+                {regionalSales.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-6 px-4 text-center text-tertiary text-[12.5px]">
+                      No regional order volume recorded yet.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  regionalSales.map((market) => (
+                    <tr key={market.id} className="hover:bg-surface-low/60 transition-colors">
+                      <td className="py-3.5 px-4 font-medium text-primary flex items-center gap-2">
+                        <Globe className="w-4 h-4 text-gold shrink-0" />
+                        <span>{market.name}</span>
+                      </td>
+                      <td className="py-3.5 px-4 font-semibold text-primary">{formatCurrency(market.revenue)}</td>
+                      <td className="py-3.5 px-4 text-secondary">{market.orders} orders</td>
+                      <td className="py-3.5 px-4 text-emerald-700 font-semibold">Live</td>
+                      <td className="py-3.5 px-4 text-right">
+                        <span className="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-accent-green-bg text-accent-green">
+                          Active Shipping
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>

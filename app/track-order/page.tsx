@@ -176,17 +176,13 @@ function TrackOrderContent() {
           isSandbox: primaryShipment?.isSandbox ?? false,
           estimatedDelivery:
             primaryShipment?.estimatedDelivery ||
-            (found.status === 'Delivered'
-              ? 'Delivered'
-              : found.shippingMethod === 'express'
-                ? '1–2 business days'
-                : '3–5 business days'),
+            (found.status === 'Delivered' ? 'Delivered' : 'Pending courier update'),
           currentLocation:
             shipmentEvents[0]?.location ||
-            (found.status === 'Shipped'
-              ? 'In Transit'
-              : found.status === 'Delivered'
-                ? 'Destination'
+            (found.status === 'Delivered'
+              ? 'Destination'
+              : shipmentEvents.length === 0 && primaryShipment
+                ? 'Tracking information is not currently available from the courier.'
                 : 'Fulfillment Center'),
           shipments,
           milestones: timelineMilestones,

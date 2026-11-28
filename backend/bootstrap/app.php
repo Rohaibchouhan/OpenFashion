@@ -14,6 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->validateCsrfTokens(except: [
+            'api/payments/webhook/*',
             'api/v1/payments/webhooks/*',
             'api/v1/shipping/webhooks/*',
         ]);

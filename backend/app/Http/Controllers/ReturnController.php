@@ -28,7 +28,14 @@ class ReturnController extends Controller
         ]);
 
         $order = Order::with('items')->findOrFail($validated['orderId']);
-        $user = $request->user('sanctum');
+        $user = $request->user();
+
+        if ((int) $order->user_id !== (int) $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to submit a return for this order.',
+            ], 403);
+        }
 
         // Look up item in order
         $orderItem = $order->items->firstWhere('sku', $validated['sku']) ?? $order->items->first();
@@ -70,6 +77,14 @@ class ReturnController extends Controller
     public function show(Request $request, string $returnId): JsonResponse
     {
         $returnReq = ReturnRequest::with('order')->findOrFail($returnId);
+        $user = $request->user();
+
+        if ((int) $returnReq->user_id !== (int) $user->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You are not authorized to view this return request.',
+            ], 403);
+        }
 
         return response()->json([
             'success' => true,

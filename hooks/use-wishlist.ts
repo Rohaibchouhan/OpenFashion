@@ -8,11 +8,15 @@ export interface UseWishlistReturn {
   items: Product[];
   itemCount: number;
   isMounted: boolean;
+  isLoading: boolean;
+  isMutating: boolean;
+  isAuthenticated: boolean;
+  error: string | null;
   isInWishlist: (id: string) => boolean;
-  toggleWishlist: (product: Product) => boolean;
-  addToWishlist: (product: Product) => void;
-  removeFromWishlist: (productId: string) => void;
-  clearWishlist: () => void;
+  toggleWishlist: (product: Product) => Promise<boolean>;
+  addToWishlist: (product: Product) => Promise<void>;
+  removeFromWishlist: (productId: string) => Promise<void>;
+  clearWishlist: () => Promise<void>;
 }
 
 export function useWishlist(): UseWishlistReturn {
@@ -21,7 +25,10 @@ export function useWishlist(): UseWishlistReturn {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    if (!store.hasHydrated && !store.isLoading) {
+      store.hydrateWishlist();
+    }
+  }, [store.hasHydrated, store.isLoading, store.hydrateWishlist]);
 
   return {
     ...store,

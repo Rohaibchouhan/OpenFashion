@@ -1,39 +1,82 @@
 'use client';
 
+import { useState, useEffect, useCallback } from 'react';
 import { useAdminStore } from '@/store/admin-store';
+import { adminApi } from '@/lib/api/admin';
 import {
   Download,
   CreditCard,
+  AlertCircle,
 } from 'lucide-react';
-import {
-  CATEGORY_SALES,
-  REGIONAL_SALES,
-  PAYMENT_METHODS,
-} from '@/lib/mock-data/admin/kpis';
+
+type PeriodKey = 'today' | '7d' | '30d' | '90d' | 'this_month' | 'prev_month' | 'this_year' | 'custom';
 
 export default function AdminAnalyticsPage() {
-  const { activePeriod, setActivePeriod, kpis, triggerToast } = useAdminStore();
-  const current = kpis[activePeriod] || kpis['30d'];
+  const { triggerToast } = useAdminStore();
 
-  const funnelSteps = [
-    { step: '1. Store Visitors (Mock Est.)', count: '14,250', conv: '100%' },
-    { step: '2. Product Views (Mock Est.)', count: '4,820', conv: '33.8%' },
-    { step: '3. Cart Additions (Mock Est.)', count: '984', conv: '6.9%' },
-    { step: '4. Orders Completed', count: current.totalOrders ?? current.ordersCount, conv: current.conversionRate || '3.4%' },
+  const [period, setPeriod] = useState<PeriodKey>('30d');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [overview, setOverview] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadAnalytics = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await adminApi.getAnalyticsOverview({
+        period,
+        ...(period === 'custom' && dateFrom ? { date_from: dateFrom } : {}),
+        ...(period === 'custom' && dateTo ? { date_to: dateTo } : {}),
+      });
+      setOverview(res?.data || null);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to load analytics data.');
+      setOverview(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [period, dateFrom, dateTo]);
+
+  useEffect(() => {
+    loadAnalytics();
+  }, [loadAnalytics]);
+
+  const sales = overview?.sales || {};
+  const orders = overview?.orders || {};
+  const products = overview?.products || {};
+  const customers = overview?.customers || {};
+  const inventory = overview?.inventory || {};
+
+  const categorySales: Array<{ name: string; revenue: number; percentage: number }> = products.categorySales || [];
+  const regionalSales: Array<{ id: string; name: string; revenue: number; orders: number }> = orders.regionalSales || [];
+  const paymentMethods: Array<{ name: string; amount: number; percentage: number; transactions: number }> = orders.paymentMethods || [];
+
+  const totalOrders = Number(orders.totalOrders ?? 0);
+  const paidOrders = Number(sales.paidOrderCount ?? 0);
+  const deliveredOrders = Number(orders.deliveredOrders ?? 0);
+
+  const orderLifecycleCards = [
+    { label: '1. Orders Placed', count: totalOrders, sub: 'All non-draft orders in period' },
+    { label: '2. Paid Orders', count: paidOrders, sub: totalOrders > 0 ? `${Math.round((paidOrders / totalOrders) * 100)}% payment rate` : '0% payment rate' },
+    { label: '3. Processing / Shipped', count: Number(orders.processingOrders ?? 0) + Number(orders.shippedOrders ?? 0), sub: `${orders.confirmedOrders ?? 0} confirmed` },
+    { label: '4. Delivered', count: deliveredOrders, sub: `${orders.cancelledOrders ?? 0} cancelled` },
   ];
 
   const handleExport = () => {
     const csv =
       'Metric,Value,Period\n' +
-      `Gross Merchandise Value,${current.totalRevenue},${activePeriod}\n` +
-      `Net Revenue,${current.netRevenue},${activePeriod}\n` +
-      `Total Orders,${current.totalOrders},${activePeriod}\n` +
-      `Average Order Value,${current.aov},${activePeriod}\n` +
-      `Conversion Rate,${current.conversionRate},${activePeriod}\n`;
+      `Total Sales,${sales.totalSales ?? 0},${period}\n` +
+      `Net Revenue,${sales.netRevenue ?? 0},${period}\n` +
+      `Refunded Amount,${sales.refundedAmount ?? 0},${period}\n` +
+      `Total Orders,${orders.totalOrders ?? 0},${period}\n` +
+      `Average Order Value,${sales.averageOrderValue ?? 0},${period}\n` +
+      `New Customers,${customers.newCustomers ?? 0},${period}\n`;
     const encodedUri = encodeURI('data:text/csv;charset=utf-8,' + csv);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `velora_analytics_${Date.now()}.csv`);
+    link.setAttribute('download', `velora_analytics_${period}_${Date.now()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -49,37 +92,44 @@ export default function AdminAnalyticsPage() {
             E-Commerce Analytics & Reports
           </h1>
           <p className="text-[13.5px] text-secondary mt-0.5">
-            Customer conversion funnel, category sales velocity, and regional order telemetry.
+            Database-backed sales velocity, order lifecycle, category performance, and regional revenue.
+            {overview?.timezone ? ` (${overview.timezone})` : ''}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center bg-surface border border-border-subtle rounded-xl p-1 text-[12px]">
-            <button
-              onClick={() => setActivePeriod('30d')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activePeriod === '30d' ? 'font-semibold bg-white text-primary shadow-xs' : 'text-secondary'
-              }`}
-            >
-              30 Days
-            </button>
-            <button
-              onClick={() => setActivePeriod('quarter')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activePeriod === 'quarter' ? 'font-semibold bg-white text-primary shadow-xs' : 'text-secondary'
-              }`}
-            >
-              Quarter
-            </button>
-            <button
-              onClick={() => setActivePeriod('ytd')}
-              className={`px-3 py-1.5 rounded-lg transition-all ${
-                activePeriod === 'ytd' ? 'font-semibold bg-white text-primary shadow-xs' : 'text-secondary'
-              }`}
-            >
-              YTD
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <select
+            value={period}
+            onChange={(e) => setPeriod(e.target.value as PeriodKey)}
+            className="px-3 py-2 rounded-xl border border-border-subtle bg-white text-[12.5px] font-medium text-primary"
+          >
+            <option value="today">Today</option>
+            <option value="7d">Last 7 Days</option>
+            <option value="30d">Last 30 Days</option>
+            <option value="90d">Last 90 Days</option>
+            <option value="this_month">This Month</option>
+            <option value="prev_month">Previous Month</option>
+            <option value="this_year">This Year</option>
+            <option value="custom">Custom Range</option>
+          </select>
+
+          {period === 'custom' && (
+            <div className="flex items-center gap-2">
+              <input
+                type="date"
+                value={dateFrom}
+                onChange={(e) => setDateFrom(e.target.value)}
+                className="px-2.5 py-1.5 rounded-lg border border-border-subtle bg-white text-[12px]"
+              />
+              <span className="text-tertiary text-xs">to</span>
+              <input
+                type="date"
+                value={dateTo}
+                onChange={(e) => setDateTo(e.target.value)}
+                className="px-2.5 py-1.5 rounded-lg border border-border-subtle bg-white text-[12px]"
+              />
+            </div>
+          )}
 
           <button
             onClick={handleExport}
@@ -91,56 +141,34 @@ export default function AdminAnalyticsPage() {
         </div>
       </div>
 
-      {/* Funnel Telemetry */}
+      {error && (
+        <div className="p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-[13px] flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {/* Order Lifecycle Telemetry */}
       <div className="bg-white p-6 rounded-xl border border-border-subtle shadow-sm space-y-4">
         <div>
           <h3 className="font-serif text-[20px] font-medium text-primary">
-            Online Store Conversion Funnel
+            Order Lifecycle & Fulfillment Telemetry
           </h3>
           <p className="text-[12.5px] text-tertiary">
-            Progress from initial visitor arrival to checkout completion.
+            Authoritative order progression from placement through payment and delivery.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
-          {funnelSteps.map((f, idx) => (
+          {orderLifecycleCards.map((f, idx) => (
             <div key={idx} className="p-4 rounded-xl border border-border-subtle bg-surface-low space-y-2">
-              <div className="text-[11px] font-semibold text-tertiary uppercase">{f.step}</div>
-              <div className="font-serif text-[24px] font-medium text-primary">{f.count}</div>
-              <div className="text-[12px] font-semibold text-gold">{f.conv} Conversion</div>
+              <div className="text-[11px] font-semibold text-tertiary uppercase">{f.label}</div>
+              <div className="font-serif text-[24px] font-medium text-primary">
+                {loading ? '—' : f.count}
+              </div>
+              <div className="text-[12px] font-semibold text-gold">{f.sub}</div>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Category & Regional Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-xl border border-border-subtle shadow-sm space-y-4">
-          <h3 className="font-serif text-[18px] font-medium text-primary">
-            Fashion Category Sales Volume
-          </h3>
-          <div className="space-y-3">
-            {CATEGORY_SALES.map((c, i) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-surface-low text-[13px]">
-                <span className="font-medium text-primary">{c.name}</span>
-                <span className="font-bold text-primary">{c.amount} ({c.percentage}%)</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="bg-white p-6 rounded-xl border border-border-subtle shadow-sm space-y-4">
-          <h3 className="font-serif text-[18px] font-medium text-primary">
-            Regional Market Revenue Share
-          </h3>
-          <div className="space-y-3">
-            {REGIONAL_SALES.map((s, i) => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-surface-low text-[13px]">
-                <span className="font-medium text-primary">{s.name}</span>
-                <span className="font-bold text-primary">{s.revenue}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
@@ -151,22 +179,22 @@ export default function AdminAnalyticsPage() {
             Gross Merchandise Value
           </div>
           <div className="font-serif text-[30px] font-medium text-primary mt-1">
-            {current.totalRevenue}
+            {loading ? '—' : `$${Number(sales.totalSales ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </div>
           <div className="text-[12px] text-emerald-700 font-semibold mt-2">
-            {current.revenueGrowth || '+0%'} period growth
+            {(sales.growthPercent ?? 0) >= 0 ? `+${sales.growthPercent ?? 0}%` : `${sales.growthPercent}%`} vs. previous period
           </div>
         </div>
 
         <div className="bg-white p-5 rounded-xl border border-border-subtle shadow-2xs">
           <div className="text-[11.5px] font-semibold text-tertiary uppercase">
-            Net Revenue Realization
+            Net Revenue (After Refunds)
           </div>
           <div className="font-serif text-[30px] font-medium text-primary mt-1">
-            {current.netRevenue ?? current.totalRevenue}
+            {loading ? '—' : `$${Number(sales.netRevenue ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </div>
           <div className="text-[12px] text-secondary mt-2">
-            Margin: <strong className="text-primary">{current.profitMargin || '—'}</strong>
+            Refunds: <strong className="text-primary">${Number(sales.refundedAmount ?? 0).toFixed(2)}</strong>
           </div>
         </div>
 
@@ -175,10 +203,61 @@ export default function AdminAnalyticsPage() {
             Average Order Value (AOV)
           </div>
           <div className="font-serif text-[30px] font-medium text-primary mt-1">
-            {current.aov ?? current.averageOrderValue}
+            {loading ? '—' : `$${Number(sales.averageOrderValue ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
           </div>
           <div className="text-[12px] text-gold font-semibold mt-2">
-            {current.totalOrders ?? current.ordersCount} total transactions
+            {sales.paidOrderCount ?? 0} paid orders • {customers.newCustomers ?? 0} new customers
+          </div>
+        </div>
+      </div>
+
+      {/* Category & Regional Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white p-6 rounded-xl border border-border-subtle shadow-sm space-y-4">
+          <h3 className="font-serif text-[18px] font-medium text-primary">
+            Fashion Category Sales Volume
+          </h3>
+          {categorySales.length === 0 ? (
+            <div className="py-8 text-center text-[13px] text-tertiary">
+              {loading ? 'Loading category sales...' : 'No category sales recorded in this period.'}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {categorySales.map((c, i) => (
+                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-surface-low text-[13px]">
+                  <span className="font-medium text-primary">{c.name}</span>
+                  <span className="font-bold text-primary">
+                    ${Number(c.revenue).toFixed(2)} ({c.percentage}%)
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-white p-6 rounded-xl border border-border-subtle shadow-sm space-y-4">
+          <h3 className="font-serif text-[18px] font-medium text-primary">
+            Inventory & Customer Snapshot
+          </h3>
+          <div className="grid grid-cols-2 gap-3 text-[13px]">
+            <div className="p-3.5 rounded-lg bg-surface-low">
+              <div className="text-[11px] text-tertiary uppercase">Tracked Variants</div>
+              <div className="font-serif text-[20px] font-medium text-primary mt-1">{inventory.totalTrackedVariants ?? 0}</div>
+            </div>
+            <div className="p-3.5 rounded-lg bg-surface-low">
+              <div className="text-[11px] text-tertiary uppercase">Low / Out of Stock</div>
+              <div className="font-serif text-[20px] font-medium text-primary mt-1">
+                {(inventory.lowStockCount ?? 0) + (inventory.criticalStockCount ?? 0)} / {inventory.outOfStockCount ?? 0}
+              </div>
+            </div>
+            <div className="p-3.5 rounded-lg bg-surface-low">
+              <div className="text-[11px] text-tertiary uppercase">Total Customers</div>
+              <div className="font-serif text-[20px] font-medium text-primary mt-1">{customers.totalCustomers ?? 0}</div>
+            </div>
+            <div className="p-3.5 rounded-lg bg-surface-low">
+              <div className="text-[11px] text-tertiary uppercase">Returning Customers</div>
+              <div className="font-serif text-[20px] font-medium text-primary mt-1">{customers.returningCustomers ?? 0}</div>
+            </div>
           </div>
         </div>
       </div>
@@ -190,26 +269,31 @@ export default function AdminAnalyticsPage() {
             Payment Method Settlement Split
           </h3>
           <p className="text-[12.5px] text-tertiary">
-            Distribution across credit/debit cards, Apple Pay, PayPal Express, and other payment methods.
+            Verified successful payments by provider and payment method type.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {PAYMENT_METHODS.map((pm, idx) => (
-            <div key={idx} className="p-4 rounded-xl border border-border-subtle bg-surface-low space-y-2">
-              <div className="flex items-center justify-between">
-                <CreditCard className="w-4 h-4 text-gold" />
-                <span className="text-[12px] font-bold text-primary">
-                  {pm.percentage || (pm as { share?: number }).share}%
-                </span>
+        {paymentMethods.length === 0 ? (
+          <div className="py-8 text-center text-[13px] text-tertiary">
+            {loading ? 'Loading payment breakdown...' : 'No settled payments recorded in this period.'}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {paymentMethods.map((pm, idx) => (
+              <div key={idx} className="p-4 rounded-xl border border-border-subtle bg-surface-low space-y-2">
+                <div className="flex items-center justify-between">
+                  <CreditCard className="w-4 h-4 text-gold" />
+                  <span className="text-[12px] font-bold text-primary">{pm.percentage}%</span>
+                </div>
+                <div className="font-semibold text-[13.5px] text-primary">{pm.name}</div>
+                <div className="font-serif text-[18px] font-medium text-primary pt-1 border-t border-border-subtle">
+                  ${Number(pm.amount).toFixed(2)}
+                </div>
+                <div className="text-[11px] text-tertiary">{pm.transactions} transactions</div>
               </div>
-              <div className="font-semibold text-[13.5px] text-primary">{pm.name}</div>
-              <div className="font-serif text-[18px] font-medium text-primary pt-1 border-t border-border-subtle">
-                {pm.amount}
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Regional Market Attribution Table */}
@@ -220,7 +304,7 @@ export default function AdminAnalyticsPage() {
               Regional Sales &amp; Market Revenue
             </h3>
             <p className="text-[12px] text-tertiary">
-              Geographic breakdown of online sales revenue and order growth for current period.
+              Geographic breakdown of orders and revenue for the selected period.
             </p>
           </div>
         </div>
@@ -232,24 +316,26 @@ export default function AdminAnalyticsPage() {
                 <th className="py-3 px-4">Market Region</th>
                 <th className="py-3 px-4">Period Volume</th>
                 <th className="py-3 px-4">Orders</th>
-                <th className="py-3 px-4">Growth</th>
-                <th className="py-3 px-4 text-right">Settlement Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-subtle">
-              {REGIONAL_SALES.map((st) => (
-                <tr key={st.id} className="hover:bg-surface-low/80 transition-colors">
-                  <td className="py-3.5 px-4 font-semibold text-primary">{st.name}</td>
-                  <td className="py-3.5 px-4 font-serif font-bold text-primary">{st.revenue}</td>
-                  <td className="py-3.5 px-4 text-secondary">{st.orders} orders</td>
-                  <td className="py-3.5 px-4 text-emerald-700 font-semibold">{st.growth}</td>
-                  <td className="py-3.5 px-4 text-right">
-                    <span className="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-accent-green-bg text-accent-green">
-                      Settled
-                    </span>
+              {regionalSales.length === 0 ? (
+                <tr>
+                  <td colSpan={3} className="py-10 text-center text-tertiary">
+                    {loading ? 'Loading regional sales...' : 'No regional order data recorded in this period.'}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                regionalSales.map((st) => (
+                  <tr key={st.id} className="hover:bg-surface-low/80 transition-colors">
+                    <td className="py-3.5 px-4 font-semibold text-primary">{st.name}</td>
+                    <td className="py-3.5 px-4 font-serif font-bold text-primary">
+                      ${Number(st.revenue).toFixed(2)}
+                    </td>
+                    <td className="py-3.5 px-4 text-secondary">{st.orders} orders</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

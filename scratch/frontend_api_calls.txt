@@ -1,0 +1,127 @@
+﻿app\account\page.tsx:117: const ordersRes = await checkoutApi.getOrders().catch(() => null);
+app\account\page.tsx:136: await checkoutApi.cancelOrder(orderNumber, { reason: 'Requested by customer from account portal' });
+app\account\page.tsx:150: const res = await checkoutApi.retryPayment(orderNumber);
+app\account\page.tsx:167: const meRes = await authApi.getMe();
+app\account\page.tsx:171: const ordersRes = await checkoutApi.getOrders().catch(() => {
+app\account\page.tsx:199: serviceApi.getMyReturns().catch(() => null),
+app\account\page.tsx:200: serviceApi.getMyExchanges().catch(() => null),
+app\account\page.tsx:201: serviceApi.getNotifications().catch(() => null),
+app\account\page.tsx:202: serviceApi.getMySupportRequests().catch(() => null),
+app\account\page.tsx:223: await authApi.logout();
+app\account\page.tsx:733: const res = await authApi.updateProfile({
+app\account\page.tsx:880: const res = await serviceApi.createReturn({
+app\account\page.tsx:1029: const res = await serviceApi.cancelReturn(ret.id, 'Cancelled by customer');
+app\account\page.tsx:1099: await serviceApi.markAllNotificationsRead().catch(() => null);
+app\account\page.tsx:1138: await serviceApi.markNotificationRead(notif.id).catch(() => null);
+app\account\page.tsx:1181: const res = await serviceApi.createSupportRequest({
+app\account\page.tsx:1278: const res = await serviceApi.replySupportRequest(ticket.id, msg);
+app\admin\inventory\page.tsx:182: const res = await adminApi.getAllInventoryMovements({
+app\admin\inventory\page.tsx:191: const res = await adminApi.getLowStockInventory({ page, per_page: 50, include_out_of_stock: false });
+app\admin\inventory\page.tsx:196: const res = await adminApi.getOutOfStockInventory({ page, per_page: 50 });
+app\admin\inventory\page.tsx:201: const res = await adminApi.getInventory({
+app\checkout\payment-callback\page.tsx:60: const res = await checkoutApi.getPaymentStatus(paymentReference, {
+app\checkout\payment-callback\page.tsx:108: const res = await checkoutApi.retryPayment(targetOrder, {
+app\checkout\page.tsx:211: const res = await checkoutApi.processCheckout({
+app\checkout\page.tsx:271: const payRes = await checkoutApi.createPayment({
+app\contact\page.tsx:62: const res = await serviceApi.createSupportRequest({
+app\login\page.tsx:43: await authApi.login(email.trim(), password, rememberMe);
+app\login\page.tsx:70: await authApi.forgotPassword(forgotEmail.trim());
+app\register\page.tsx:61: await authApi.register({
+app\returns\page.tsx:44: const ordRes = await checkoutApi.getOrder(orderNumber, { email: formData.email.trim() });
+app\returns\page.tsx:69: const res = await serviceApi.createReturn({
+app\track-order\page.tsx:91: const res = await checkoutApi.getOrder(query, authParams).catch(async (err) => {
+app\track-order\page.tsx:94: const shpRes = await shippingApi.trackShipment(query, authParams);
+components\admin\modals\ProductModal.tsx:172: const res = await adminApi.uploadProductImage(editingProduct.id, fd);
+store\admin-store.ts:620: const res = await adminAuthApi.getMe();
+store\admin-store.ts:643: const res = await adminAuthApi.login(email, password, remember);
+store\admin-store.ts:663: await adminAuthApi.logout();
+store\admin-store.ts:701: adminApi.getOverview(),
+store\admin-store.ts:702: adminApi.getOrders({ per_page: 100 }),
+store\admin-store.ts:703: adminApi.getProducts({ per_page: 100 }),
+store\admin-store.ts:704: adminApi.getInventory({ per_page: 100 }),
+store\admin-store.ts:705: adminApi.getInventorySummary(),
+store\admin-store.ts:706: serviceApi.getAdminReturns({ per_page: 100 }),
+store\admin-store.ts:707: adminApi.getUsers({ per_page: 100 }),
+store\admin-store.ts:708: adminApi.getRoles(),
+store\admin-store.ts:709: adminApi.getPromotions(),
+store\admin-store.ts:710: adminApi.getCustomers(),
+store\admin-store.ts:711: adminApi.getCategories(),
+store\admin-store.ts:712: shippingApi.getShipments({ per_page: 100 }),
+store\admin-store.ts:713: shippingApi.getAdminShippingMethods(),
+store\admin-store.ts:714: shippingApi.getEligibleOrders(),
+store\admin-store.ts:715: serviceApi.getAdminExchanges(),
+store\admin-store.ts:716: serviceApi.getAdminReviews({ per_page: 100 }),
+store\admin-store.ts:717: serviceApi.getAdminSupportRequests(),
+store\admin-store.ts:718: serviceApi.getNotifications(),
+store\admin-store.ts:719: adminApi.getSettings(),
+store\admin-store.ts:850: const res = await adminApi.updateOrderStatus(String(orderId), newStatus, notes, trackingNumber);
+store\admin-store.ts:870: const res = await adminApi.cancelOrder(String(orderId), reason);
+store\admin-store.ts:891: const res = await adminApi.addOrderNote(String(orderId), note);
+store\admin-store.ts:911: const res = await adminApi.issueRefund(String(orderId), payload);
+store\admin-store.ts:931: const res = await adminApi.getOrder(String(orderId));
+store\admin-store.ts:996: const res = await adminApi.updateProduct(editingProduct.id, payload);
+store\admin-store.ts:999: const res = await adminApi.createProduct(payload);
+store\admin-store.ts:1007: await adminApi.uploadProductImage(savedProduct.id, formData);
+store\admin-store.ts:1009: const refreshed = await adminApi.getProduct(savedProduct.id).catch(() => null);
+store\admin-store.ts:1052: const res = await adminApi.toggleProductFlags(productId, { status: nextStatus });
+store\admin-store.ts:1071: const res = await adminApi.toggleProductFlags(productId, { is_featured: nextVal });
+store\admin-store.ts:1088: const res = await adminApi.toggleProductFlags(productId, { is_bestseller: nextVal });
+store\admin-store.ts:1103: await adminApi.archiveProduct(productId);
+store\admin-store.ts:1167: ? await adminApi.updateCategory(editingCategory.id, body)
+store\admin-store.ts:1168: : await adminApi.createCategory(body);
+store\admin-store.ts:1198: const res = await adminApi.updateCategory(categoryId, { is_active: nextIsActive });
+store\admin-store.ts:1215: await adminApi.deleteCategory(categoryId);
+store\admin-store.ts:1229: adminApi.getInventory({ per_page: 100 }),
+store\admin-store.ts:1230: adminApi.getInventorySummary(),
+store\admin-store.ts:1231: adminApi.getProducts({ per_page: 100 }),
+store\admin-store.ts:1265: await adminApi.adjustInventory(inventoryId, payload);
+store\admin-store.ts:1278: await adminApi.receiveInventory(inventoryId, payload);
+store\admin-store.ts:1291: await adminApi.damageInventory(inventoryId, payload);
+store\admin-store.ts:1304: await adminApi.updateInventoryThresholds(inventoryId, payload);
+store\admin-store.ts:1402: const res = await adminApi.togglePromotion(discountId);
+store\admin-store.ts:1444: const res = await adminApi.updatePromotion(String(editingDiscount.id), payload);
+store\admin-store.ts:1455: const res = await adminApi.createPromotion(payload);
+store\admin-store.ts:1472: await adminApi.deletePromotion(String(discountId));
+store\admin-store.ts:1486: shippingApi.getShipments(params),
+store\admin-store.ts:1487: shippingApi.getAdminShippingMethods(),
+store\admin-store.ts:1488: shippingApi.getEligibleOrders(),
+store\admin-store.ts:1511: const res = await shippingApi.createShipment(data);
+store\admin-store.ts:1530: const res = await shippingApi.updateShipment(shipmentId, {
+store\admin-store.ts:1564: const res = await shippingApi.dispatchShipment(shipmentId, payload);
+store\admin-store.ts:1585: const res = await shippingApi.cancelShipment(shipmentId, reason);
+store\admin-store.ts:1604: const res = await shippingApi.addTrackingEvent(shipmentId, payload);
+store\admin-store.ts:1625: const res = await shippingApi.generateLabel(shipmentId);
+store\admin-store.ts:1643: const res = await shippingApi.createShippingMethod(data);
+store\admin-store.ts:1659: const res = await shippingApi.updateShippingMethod(id, data);
+store\admin-store.ts:1677: await shippingApi.deleteShippingMethod(id);
+store\admin-store.ts:1693: const res = await serviceApi.updateAdminReturnStatus(returnId, {
+store\admin-store.ts:1715: const res = await serviceApi.inspectAdminReturn(returnId, payload);
+store\admin-store.ts:1736: const res = await serviceApi.refundAdminReturn(returnId, payload);
+store\admin-store.ts:1757: const res = await serviceApi.getAdminReturn(returnId);
+store\admin-store.ts:1773: const res = await serviceApi.updateAdminExchangeStatus(exchangeId, status, adminNotes);
+store\admin-store.ts:1792: const res = await serviceApi.replyAdminSupportRequest(ticketId, message, status);
+store\admin-store.ts:1823: await serviceApi.markNotificationRead(String(id)).catch(() => undefined);
+store\admin-store.ts:1830: await serviceApi.markAllNotificationsRead().catch(() => undefined);
+store\admin-store.ts:1837: const res = await adminApi.updateSettings(newSettings as Record<string, any>);
+store\admin-store.ts:1851: const res = await adminApi.createUser({
+store\admin-store.ts:1881: const res = await adminApi.updateUser(userId, {
+store\admin-store.ts:1918: const res = await adminApi.updateUserStatus(userId, nextStatus);
+store\admin-store.ts:1940: await adminApi.deleteUser(userId);
+store\admin-store.ts:1956: const res = await adminApi.updateRole(editingRole.id, {
+store\admin-store.ts:1979: const res = await adminApi.createRole({
+store\admin-store.ts:2006: await adminApi.deleteRole(roleId);
+store\admin-store.ts:2021: const res = await serviceApi.moderateAdminReview(reviewId, status, note);
+store\admin-store.ts:2040: await serviceApi.deleteAdminReview(reviewId);
+store\cart-store.ts:167: const res = await cartApi.getCart(shippingMethod);
+store\cart-store.ts:184: const res = await cartApi.mergeCart(api.getSessionToken());
+store\cart-store.ts:205: const res = await cartApi.addItem(
+store\cart-store.ts:290: const res = await cartApi.updateQuantity(identifier, quantity);
+store\cart-store.ts:332: const res = await cartApi.removeItem(identifier);
+store\cart-store.ts:391: const res = await cartApi.applyPromo(cleanCode);
+store\cart-store.ts:410: const res = await cartApi.removePromo();
+store\cart-store.ts:429: await cartApi.clearCart();
+store\catalog-store.ts:48: productsApi.getProducts({ per_page: 100 }),
+store\catalog-store.ts:49: productsApi.getCategories(),
+store\catalog-store.ts:50: productsApi.getFeatured(),
+store\catalog-store.ts:51: productsApi.getNewArrivals(),
+store\catalog-store.ts:52: productsApi.getBestsellers(),

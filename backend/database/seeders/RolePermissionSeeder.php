@@ -128,6 +128,7 @@ class RolePermissionSeeder extends Seeder
             'roles' => ['view', 'manage'],
             'permissions' => ['manage'],
             'settings' => ['view', 'update'],
+            'activity_logs' => ['view'],
         ];
 
         $permissionIdsBySlug = [];

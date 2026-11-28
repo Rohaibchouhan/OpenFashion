@@ -1,0 +1,331 @@
+﻿app\account\page.tsx:24: } from '@/lib/api/service';
+app\account\page.tsx:117: const ordersRes = await checkoutApi.getOrders().catch(() => null);
+app\account\page.tsx:136: await checkoutApi.cancelOrder(orderNumber, { reason: 'Requested by customer from account portal' });
+app\account\page.tsx:150: const res = await checkoutApi.retryPayment(orderNumber);
+app\account\page.tsx:167: const meRes = await authApi.getMe();
+app\account\page.tsx:171: const ordersRes = await checkoutApi.getOrders().catch(() => {
+app\account\page.tsx:199: serviceApi.getMyReturns().catch(() => null),
+app\account\page.tsx:200: serviceApi.getMyExchanges().catch(() => null),
+app\account\page.tsx:201: serviceApi.getNotifications().catch(() => null),
+app\account\page.tsx:202: serviceApi.getMySupportRequests().catch(() => null),
+app\account\page.tsx:223: await authApi.logout();
+app\account\page.tsx:733: const res = await authApi.updateProfile({
+app\account\page.tsx:880: const res = await serviceApi.createReturn({
+app\account\page.tsx:1029: const res = await serviceApi.cancelReturn(ret.id, 'Cancelled by customer');
+app\account\page.tsx:1099: await serviceApi.markAllNotificationsRead().catch(() => null);
+app\account\page.tsx:1138: await serviceApi.markNotificationRead(notif.id).catch(() => null);
+app\account\page.tsx:1181: const res = await serviceApi.createSupportRequest({
+app\account\page.tsx:1278: const res = await serviceApi.replySupportRequest(ticket.id, msg);
+app\admin\analytics\page.tsx:12: } from '@/lib/mock-data/admin/kpis';
+app\admin\inventory\page.tsx:5: import { adminApi } from '@/lib/api/admin';
+app\admin\inventory\page.tsx:182: const res = await adminApi.getAllInventoryMovements({
+app\admin\inventory\page.tsx:191: const res = await adminApi.getLowStockInventory({ page, per_page: 50, include_out_of_stock: false });
+app\admin\inventory\page.tsx:196: const res = await adminApi.getOutOfStockInventory({ page, per_page: 50 });
+app\admin\inventory\page.tsx:201: const res = await adminApi.getInventory({
+app\admin\shipping\page.tsx:7: import { shippingApi } from '@/lib/api/shipping';
+app\admin\users\page.tsx:26: import { PERMISSION_MODULES } from '@/lib/mock-data/admin/users';
+app\checkout\payment-callback\page.tsx:60: const res = await checkoutApi.getPaymentStatus(paymentReference, {
+app\checkout\payment-callback\page.tsx:108: const res = await checkoutApi.retryPayment(targetOrder, {
+app\checkout\page.tsx:211: const res = await checkoutApi.processCheckout({
+app\checkout\page.tsx:271: const payRes = await checkoutApi.createPayment({
+app\contact\page.tsx:62: const res = await serviceApi.createSupportRequest({
+app\login\page.tsx:43: await authApi.login(email.trim(), password, rememberMe);
+app\login\page.tsx:70: await authApi.forgotPassword(forgotEmail.trim());
+app\register\page.tsx:61: await authApi.register({
+app\returns\page.tsx:6: import { checkoutApi } from '@/lib/api/checkout';
+app\returns\page.tsx:7: import { serviceApi } from '@/lib/api/service';
+app\returns\page.tsx:44: const ordRes = await checkoutApi.getOrder(orderNumber, { email: formData.email.trim() });
+app\returns\page.tsx:69: const res = await serviceApi.createReturn({
+app\search\page.tsx:13: import { productsApi } from '@/lib/api/products';
+app\search\page.tsx:229: onClick={() => refetch()}
+app\shop\page.tsx:12: import { productsApi } from '@/lib/api/products';
+app\shop\page.tsx:219: onClick={() => refetch()}
+app\track-order\page.tsx:91: const res = await checkoutApi.getOrder(query, authParams).catch(async (err) => {
+app\track-order\page.tsx:94: const shpRes = await shippingApi.trackShipment(query, authParams);
+components\admin\modals\InventoryActionModal.tsx:5: import { adminApi } from '@/lib/api/admin';
+components\admin\modals\ProductModal.tsx:5: import { adminApi } from '@/lib/api/admin';
+components\admin\modals\ProductModal.tsx:172: const res = await adminApi.uploadProductImage(editingProduct.id, fd);
+components\admin\modals\RoleModal.tsx:6: import { PERMISSION_MODULES, getDefaultPermissionsForRole } from '@/lib/mock-data/admin/users';
+components\admin\modals\ShipmentModal.tsx:7: import { shippingApi } from '@/lib/api/shipping';
+components\admin\modals\UserModal.tsx:19: } from '@/lib/mock-data/admin/users';
+lib\api\admin.ts:22: getOverview: (): Promise<ApiResponse> => api.v1Get('/admin/dashboard'),
+lib\api\admin.ts:23: getSettings: (): Promise<ApiResponse> => api.v1Get('/admin/settings'),
+lib\api\admin.ts:24: updateSettings: (data: Record<string, any>): Promise<ApiResponse> => api.v1Put('/admin/settings', data),
+lib\api\admin.ts:28: api.v1Get('/admin/products', params),
+lib\api\admin.ts:30: api.v1Post('/admin/products', data),
+lib\api\admin.ts:32: api.v1Get(`/admin/products/${encodeURIComponent(id)}`),
+lib\api\admin.ts:34: api.v1Put(`/admin/products/${encodeURIComponent(id)}`, data),
+lib\api\admin.ts:36: api.v1Del(`/admin/products/${encodeURIComponent(id)}`),
+lib\api\admin.ts:38: api.v1Post(`/admin/products/${encodeURIComponent(id)}/publish`),
+lib\api\admin.ts:40: api.v1Patch(`/admin/products/${encodeURIComponent(id)}/flags`, data),
+lib\api\admin.ts:42: api.v1Post(`/admin/products/${encodeURIComponent(id)}/images`, formData),
+lib\api\admin.ts:44: api.v1Del(`/admin/products/${encodeURIComponent(id)}/images/${imageId}`),
+lib\api\admin.ts:48: api.v1Get('/admin/inventory', params),
+lib\api\admin.ts:50: api.v1Get('/admin/inventory/summary'),
+lib\api\admin.ts:52: api.v1Get('/admin/inventory/low-stock', params),
+lib\api\admin.ts:54: api.v1Get('/admin/inventory/out-of-stock', params),
+lib\api\admin.ts:56: api.v1Get(`/admin/inventory/${id}`),
+lib\api\admin.ts:58: api.v1Get(`/admin/inventory/${id}/movements`, params),
+lib\api\admin.ts:60: api.v1Get('/admin/inventory/movements', params),
+lib\api\admin.ts:65: api.v1Post(`/admin/inventory/${id}/adjustments`, data),
+lib\api\admin.ts:70: api.v1Post(`/admin/inventory/${id}/receive`, data),
+lib\api\admin.ts:75: api.v1Post(`/admin/inventory/${id}/damage`, data),
+lib\api\admin.ts:86: api.v1Patch(`/admin/inventory/${id}/thresholds`, data),
+lib\api\admin.ts:90: api.v1Get('/admin/orders', params),
+lib\api\admin.ts:92: api.v1Get(`/admin/orders/${encodeURIComponent(id)}`),
+lib\api\admin.ts:99: api.v1Patch(`/admin/orders/${encodeURIComponent(id)}/status`, {
+lib\api\admin.ts:105: api.v1Patch(`/admin/orders/${encodeURIComponent(id)}/status`, {
+lib\api\admin.ts:110: api.v1Post(`/admin/orders/${encodeURIComponent(id)}/notes`, { note }),
+lib\api\admin.ts:114: api.v1Get(`/admin/orders/${encodeURIComponent(id)}/payments`),
+lib\api\admin.ts:119: api.v1Post(`/admin/orders/${encodeURIComponent(id)}/refunds`, data),
+lib\api\admin.ts:121: api.v1Get('/admin/refunds', params),
+lib\api\admin.ts:125: api.get('/admin/returns', params),
+lib\api\admin.ts:127: api.get(`/admin/returns/${id}`),
+lib\api\admin.ts:129: api.put(`/admin/returns/${id}/status`, { status, inspectionNotes, restock }),
+lib\api\admin.ts:133: api.v1Get('/admin/users', params),
+lib\api\admin.ts:135: api.v1Get(`/admin/users/${id}`),
+lib\api\admin.ts:137: api.v1Post('/admin/users', data),
+lib\api\admin.ts:139: api.v1Put(`/admin/users/${id}`, data),
+lib\api\admin.ts:141: api.v1Patch(`/admin/users/${id}/status`, { status }),
+lib\api\admin.ts:143: api.v1Put(`/admin/users/${id}/roles`, { role_ids: roleIds }),
+lib\api\admin.ts:145: api.v1Put(`/admin/users/${id}/permissions`, { permissions }),
+lib\api\admin.ts:147: api.v1Del(`/admin/users/${id}`),
+lib\api\admin.ts:150: api.v1Get('/admin/roles'),
+lib\api\admin.ts:152: api.v1Post('/admin/roles', data),
+lib\api\admin.ts:154: api.v1Put(`/admin/roles/${id}`, data),
+lib\api\admin.ts:156: api.v1Del(`/admin/roles/${id}`),
+lib\api\admin.ts:158: api.v1Get('/admin/permissions'),
+lib\api\admin.ts:161: api.get('/admin/customers'),
+lib\api\admin.ts:165: api.v1Get('/admin/categories'),
+lib\api\admin.ts:167: api.v1Post('/admin/categories', data),
+lib\api\admin.ts:170: ? api.v1Post(`/admin/categories/${encodeURIComponent(id)}?_method=PUT`, data)
+lib\api\admin.ts:171: : api.v1Put(`/admin/categories/${encodeURIComponent(id)}`, data),
+lib\api\admin.ts:173: api.v1Del(`/admin/categories/${encodeURIComponent(id)}`),
+lib\api\admin.ts:177: api.v1Get('/admin/promotions'),
+lib\api\admin.ts:179: api.v1Post('/admin/promotions', data),
+lib\api\admin.ts:181: api.v1Put(`/admin/promotions/${encodeURIComponent(id)}`, data),
+lib\api\admin.ts:183: api.v1Patch(`/admin/promotions/${encodeURIComponent(id)}/toggle`, {}),
+lib\api\admin.ts:185: api.v1Del(`/admin/promotions/${encodeURIComponent(id)}`),
+lib\api\auth.ts:6: return api.v1Post('/auth/login', {
+lib\api\auth.ts:10: session_token: api.getSessionToken(),
+lib\api\auth.ts:21: return api.v1Post('/auth/register', {
+lib\api\auth.ts:23: session_token: api.getSessionToken(),
+lib\api\auth.ts:28: await api.v1Post('/auth/logout');
+lib\api\auth.ts:31: getMe: (): Promise<ApiResponse<{ user: User }>> => api.v1Get('/auth/me'),
+lib\api\auth.ts:34: api.v1Put('/auth/profile', data),
+lib\api\auth.ts:40: }): Promise<ApiResponse> => api.v1Put('/auth/password', data),
+lib\api\auth.ts:43: api.v1Post('/auth/forgot-password', { email }),
+lib\api\auth.ts:50: }): Promise<ApiResponse> => api.v1Post('/auth/reset-password', data),
+lib\api\auth.ts:53: api.v1Post('/auth/email/verification-notification'),
+lib\api\auth.ts:56: api.v1Post('/addresses', data),
+lib\api\auth.ts:59: api.v1Put(`/addresses/${id}/default`),
+lib\api\auth.ts:62: api.v1Del(`/addresses/${id}`),
+lib\api\auth.ts:67: api.v1Post('/admin/auth/login', { email, password, remember }),
+lib\api\auth.ts:69: logout: (): Promise<ApiResponse> => api.v1Post('/admin/auth/logout'),
+lib\api\auth.ts:71: getMe: (): Promise<ApiResponse<{ user: User }>> => api.v1Get('/admin/auth/me'),
+lib\api\cart.ts:6: api.v1Get('/cart', { shipping_method: shippingMethod }),
+lib\api\cart.ts:15: api.v1Post('/cart/items', {
+lib\api\cart.ts:24: api.v1Put(`/cart/items/${encodeURIComponent(String(itemIdOrKey))}`, { quantity }),
+lib\api\cart.ts:27: api.v1Del(`/cart/items/${encodeURIComponent(String(itemIdOrKey))}`),
+lib\api\cart.ts:29: clearCart: (): Promise<ApiResponse<{ cart: any }>> => api.v1Del('/cart'),
+lib\api\cart.ts:32: api.v1Post('/cart/merge', sessionToken ? { session_token: sessionToken } : {}),
+lib\api\cart.ts:35: api.v1Post('/cart/coupon', { code }),
+lib\api\cart.ts:37: removePromo: (): Promise<ApiResponse<{ cart: any }>> => api.v1Del('/cart/coupon'),
+lib\api\checkout.ts:6: api.v1Get('/checkout/shipping-methods'),
+lib\api\checkout.ts:12: api.v1Post('/checkout/validate', payload),
+lib\api\checkout.ts:18: api.v1Post('/checkout/summary', payload),
+lib\api\checkout.ts:21: api.v1Post('/checkout', payload),
+lib\api\checkout.ts:27: api.v1Post(`/checkout/${encodeURIComponent(orderNumber)}/cancel`, payload),
+lib\api\checkout.ts:37: api.v1Post('/payments/create', payload),
+lib\api\checkout.ts:45: }>> => api.v1Get(`/payments/${encodeURIComponent(paymentReference)}`, params),
+lib\api\checkout.ts:48: api.v1Get('/orders', params),
+lib\api\checkout.ts:54: api.v1Get(`/orders/${encodeURIComponent(orderNumber)}`, params),
+lib\api\checkout.ts:60: api.v1Post(`/orders/${encodeURIComponent(orderNumber)}/cancel`, payload),
+lib\api\checkout.ts:66: api.v1Post(`/orders/${encodeURIComponent(orderNumber)}/payment/retry`, payload),
+lib\api\checkout.ts:69: api.post('/orders/track', params),
+lib\api\checkout.ts:72: api.post('/returns', payload),
+lib\api\checkout.ts:75: api.get(`/returns/${returnId}`),
+lib\api\client.ts:9: const API_V1_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+lib\api\client.ts:57: await fetch(`${this.backendOrigin}/sanctum/csrf-cookie`, {
+lib\api\client.ts:102: const response = await fetch(url, config);
+lib\api\client.ts:128: // Legacy /api/* helpers (used by Phase 3+ modules until migrated to v1)
+lib\api\client.ts:145: // Versioned /api/v1/* helpers
+lib\api\products.ts:32: api.v1Get('/products', serializeFilters(params)),
+lib\api\products.ts:35: api.v1Get(`/products/${encodeURIComponent(idOrSlug)}`),
+lib\api\products.ts:38: api.v1Get('/categories'),
+lib\api\products.ts:41: api.v1Get(`/categories/${encodeURIComponent(slug)}`),
+lib\api\products.ts:44: api.v1Get('/products/featured'),
+lib\api\products.ts:47: api.v1Get('/products/new-arrivals'),
+lib\api\products.ts:50: api.v1Get('/products/bestsellers'),
+lib\api\products.ts:53: api.get(`/products/${productId}/reviews`),
+lib\api\products.ts:56: api.post(`/products/${productId}/reviews`, data),
+lib\api\service.ts:77: api.v1Get('/returns'),
+lib\api\service.ts:79: api.v1Post('/returns', data),
+lib\api\service.ts:81: api.v1Get(`/returns/${encodeURIComponent(id)}`),
+lib\api\service.ts:83: api.v1Post(`/returns/${encodeURIComponent(id)}/cancel`, { reason }),
+lib\api\service.ts:87: api.v1Get('/exchanges'),
+lib\api\service.ts:89: api.v1Post('/exchanges', data),
+lib\api\service.ts:93: api.v1Get(`/products/${encodeURIComponent(slug)}/reviews`),
+lib\api\service.ts:95: api.v1Get('/reviews/mine'),
+lib\api\service.ts:97: api.v1Post(`/products/${encodeURIComponent(slug)}/reviews`, data),
+lib\api\service.ts:99: api.v1Put(`/reviews/${id}`, data),
+lib\api\service.ts:101: api.v1Del(`/reviews/${id}`),
+lib\api\service.ts:105: api.v1Get('/notifications'),
+lib\api\service.ts:107: api.v1Patch(`/notifications/${encodeURIComponent(id)}/read`, {}),
+lib\api\service.ts:109: api.v1Patch('/notifications/read-all', {}),
+lib\api\service.ts:113: api.v1Get('/support-requests'),
+lib\api\service.ts:121: api.v1Post('/support-requests', data),
+lib\api\service.ts:123: api.v1Post(`/support-requests/${encodeURIComponent(String(id))}/reply`, { message }),
+lib\api\service.ts:127: api.v1Get('/admin/returns', params),
+lib\api\service.ts:129: api.v1Get(`/admin/returns/${encodeURIComponent(id)}`),
+lib\api\service.ts:131: api.v1Patch(`/admin/returns/${encodeURIComponent(id)}/status`, data),
+lib\api\service.ts:138: api.v1Post(`/admin/returns/${encodeURIComponent(id)}/inspection`, data),
+lib\api\service.ts:144: api.v1Post(`/admin/returns/${encodeURIComponent(id)}/refund`, data),
+lib\api\service.ts:148: api.v1Get('/admin/exchanges', params),
+lib\api\service.ts:150: api.v1Patch(`/admin/exchanges/${encodeURIComponent(id)}/status`, { status, ...(admin_notes ? { admin_notes } : {}) }),
+lib\api\service.ts:154: api.v1Get('/admin/reviews', params),
+lib\api\service.ts:156: api.v1Patch(`/admin/reviews/${id}/moderation`, { status, ...(note ? { note } : {}) }),
+lib\api\service.ts:158: api.v1Del(`/admin/reviews/${id}`),
+lib\api\service.ts:162: api.v1Get('/admin/support-requests', params),
+lib\api\service.ts:164: api.v1Post(`/admin/support-requests/${encodeURIComponent(String(id))}/reply`, { message, ...(status ? { status } : {}) }),
+lib\api\shipping.ts:4: const API_V1_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1').replace(/\/+$/, '');
+lib\api\shipping.ts:9: api.v1Get('/shipping/methods', params),
+lib\api\shipping.ts:15: api.v1Get(`/orders/${encodeURIComponent(orderNumber)}/shipments`, params),
+lib\api\shipping.ts:21: api.v1Get(`/shipments/${encodeURIComponent(trackingReference)}`, params),
+lib\api\shipping.ts:25: api.v1Get('/admin/shipping-methods'),
+lib\api\shipping.ts:28: api.v1Post('/admin/shipping-methods', data),
+lib\api\shipping.ts:31: api.v1Put(`/admin/shipping-methods/${id}`, data),
+lib\api\shipping.ts:34: api.v1Del(`/admin/shipping-methods/${id}`),
+lib\api\shipping.ts:38: api.v1Get('/admin/shipments', params),
+lib\api\shipping.ts:41: api.v1Get('/admin/shipments/eligible-orders'),
+lib\api\shipping.ts:44: api.v1Get(`/admin/shipments/${encodeURIComponent(String(id))}`),
+lib\api\shipping.ts:63: api.v1Post('/admin/shipments', data),
+lib\api\shipping.ts:82: api.v1Patch(`/admin/shipments/${encodeURIComponent(String(id))}`, data),
+lib\api\shipping.ts:94: api.v1Post(`/admin/shipments/${encodeURIComponent(String(id))}/dispatch`, data),
+lib\api\shipping.ts:100: api.v1Post(`/admin/shipments/${encodeURIComponent(String(id))}/cancel`, { reason }),
+lib\api\shipping.ts:105: api.v1Get(`/admin/shipments/${encodeURIComponent(String(id))}/tracking`),
+lib\api\shipping.ts:111: api.v1Post(`/admin/shipments/${encodeURIComponent(String(id))}/tracking`, data),
+lib\api\shipping.ts:114: api.v1Post(`/admin/shipments/${encodeURIComponent(String(id))}/label`),
+lib\api\shipping.ts:117: const res = await fetch(`${API_V1_BASE_URL}/admin/shipments/${encodeURIComponent(String(id))}/label`, {
+lib\mock-data\admin\reviews.ts:6: * Replace with live API data from GET /api/admin/reviews once backend is built.
+store\admin-store.ts:4: import { adminApi } from '@/lib/api/admin';
+store\admin-store.ts:5: import { adminAuthApi } from '@/lib/api/auth';
+store\admin-store.ts:6: import { shippingApi } from '@/lib/api/shipping';
+store\admin-store.ts:7: import { serviceApi, CustomerExchangeRecord, SupportTicketRecord } from '@/lib/api/service';
+store\admin-store.ts:34: import { INITIAL_PRODUCTS } from '@/lib/mock-data/admin/products';
+store\admin-store.ts:35: import { INITIAL_CATEGORIES } from '@/lib/mock-data/admin/categories';
+store\admin-store.ts:36: import { INITIAL_INVENTORY, INVENTORY_VALUATION, computeInventoryValuation } from '@/lib/mock-data/admin/inventory';
+store\admin-store.ts:37: import { INITIAL_ORDERS } from '@/lib/mock-data/admin/orders';
+store\admin-store.ts:38: import { INITIAL_RETURNS } from '@/lib/mock-data/admin/returns';
+store\admin-store.ts:39: import { INITIAL_CUSTOMERS } from '@/lib/mock-data/admin/customers';
+store\admin-store.ts:40: import { INITIAL_DISCOUNTS } from '@/lib/mock-data/admin/discounts';
+store\admin-store.ts:41: import { INITIAL_NOTIFICATIONS } from '@/lib/mock-data/admin/notifications';
+store\admin-store.ts:42: import { ADMIN_KPIS } from '@/lib/mock-data/admin/kpis';
+store\admin-store.ts:43: import { MOCK_ADMIN_REVIEWS } from '@/lib/mock-data/admin/reviews';
+store\admin-store.ts:44: import { MOCK_ADMIN_USERS, USER_ROLES } from '@/lib/mock-data/admin/users';
+store\admin-store.ts:620: const res = await adminAuthApi.getMe();
+store\admin-store.ts:643: const res = await adminAuthApi.login(email, password, remember);
+store\admin-store.ts:663: await adminAuthApi.logout();
+store\admin-store.ts:701: adminApi.getOverview(),
+store\admin-store.ts:702: adminApi.getOrders({ per_page: 100 }),
+store\admin-store.ts:703: adminApi.getProducts({ per_page: 100 }),
+store\admin-store.ts:704: adminApi.getInventory({ per_page: 100 }),
+store\admin-store.ts:705: adminApi.getInventorySummary(),
+store\admin-store.ts:706: serviceApi.getAdminReturns({ per_page: 100 }),
+store\admin-store.ts:707: adminApi.getUsers({ per_page: 100 }),
+store\admin-store.ts:708: adminApi.getRoles(),
+store\admin-store.ts:709: adminApi.getPromotions(),
+store\admin-store.ts:710: adminApi.getCustomers(),
+store\admin-store.ts:711: adminApi.getCategories(),
+store\admin-store.ts:712: shippingApi.getShipments({ per_page: 100 }),
+store\admin-store.ts:713: shippingApi.getAdminShippingMethods(),
+store\admin-store.ts:714: shippingApi.getEligibleOrders(),
+store\admin-store.ts:715: serviceApi.getAdminExchanges(),
+store\admin-store.ts:716: serviceApi.getAdminReviews({ per_page: 100 }),
+store\admin-store.ts:717: serviceApi.getAdminSupportRequests(),
+store\admin-store.ts:718: serviceApi.getNotifications(),
+store\admin-store.ts:719: adminApi.getSettings(),
+store\admin-store.ts:850: const res = await adminApi.updateOrderStatus(String(orderId), newStatus, notes, trackingNumber);
+store\admin-store.ts:870: const res = await adminApi.cancelOrder(String(orderId), reason);
+store\admin-store.ts:891: const res = await adminApi.addOrderNote(String(orderId), note);
+store\admin-store.ts:911: const res = await adminApi.issueRefund(String(orderId), payload);
+store\admin-store.ts:931: const res = await adminApi.getOrder(String(orderId));
+store\admin-store.ts:952: // PRODUCT ACTIONS (Connected to Laravel /api/v1/admin/products)
+store\admin-store.ts:996: const res = await adminApi.updateProduct(editingProduct.id, payload);
+store\admin-store.ts:999: const res = await adminApi.createProduct(payload);
+store\admin-store.ts:1007: await adminApi.uploadProductImage(savedProduct.id, formData);
+store\admin-store.ts:1009: const refreshed = await adminApi.getProduct(savedProduct.id).catch(() => null);
+store\admin-store.ts:1052: const res = await adminApi.toggleProductFlags(productId, { status: nextStatus });
+store\admin-store.ts:1071: const res = await adminApi.toggleProductFlags(productId, { is_featured: nextVal });
+store\admin-store.ts:1088: const res = await adminApi.toggleProductFlags(productId, { is_bestseller: nextVal });
+store\admin-store.ts:1103: await adminApi.archiveProduct(productId);
+store\admin-store.ts:1121: // CATEGORY ACTIONS (Connected to Laravel /api/v1/admin/categories)
+store\admin-store.ts:1167: ? await adminApi.updateCategory(editingCategory.id, body)
+store\admin-store.ts:1168: : await adminApi.createCategory(body);
+store\admin-store.ts:1198: const res = await adminApi.updateCategory(categoryId, { is_active: nextIsActive });
+store\admin-store.ts:1215: await adminApi.deleteCategory(categoryId);
+store\admin-store.ts:1225: // INVENTORY ACTIONS (Connected to Laravel /api/v1/admin/inventory)
+store\admin-store.ts:1229: adminApi.getInventory({ per_page: 100 }),
+store\admin-store.ts:1230: adminApi.getInventorySummary(),
+store\admin-store.ts:1231: adminApi.getProducts({ per_page: 100 }),
+store\admin-store.ts:1265: await adminApi.adjustInventory(inventoryId, payload);
+store\admin-store.ts:1278: await adminApi.receiveInventory(inventoryId, payload);
+store\admin-store.ts:1291: await adminApi.damageInventory(inventoryId, payload);
+store\admin-store.ts:1304: await adminApi.updateInventoryThresholds(inventoryId, payload);
+store\admin-store.ts:1399: // DISCOUNT ACTIONS (Connected to Laravel /api/v1/admin/promotions)
+store\admin-store.ts:1402: const res = await adminApi.togglePromotion(discountId);
+store\admin-store.ts:1444: const res = await adminApi.updatePromotion(String(editingDiscount.id), payload);
+store\admin-store.ts:1455: const res = await adminApi.createPromotion(payload);
+store\admin-store.ts:1472: await adminApi.deletePromotion(String(discountId));
+store\admin-store.ts:1486: shippingApi.getShipments(params),
+store\admin-store.ts:1487: shippingApi.getAdminShippingMethods(),
+store\admin-store.ts:1488: shippingApi.getEligibleOrders(),
+store\admin-store.ts:1511: const res = await shippingApi.createShipment(data);
+store\admin-store.ts:1530: const res = await shippingApi.updateShipment(shipmentId, {
+store\admin-store.ts:1564: const res = await shippingApi.dispatchShipment(shipmentId, payload);
+store\admin-store.ts:1585: const res = await shippingApi.cancelShipment(shipmentId, reason);
+store\admin-store.ts:1604: const res = await shippingApi.addTrackingEvent(shipmentId, payload);
+store\admin-store.ts:1625: const res = await shippingApi.generateLabel(shipmentId);
+store\admin-store.ts:1643: const res = await shippingApi.createShippingMethod(data);
+store\admin-store.ts:1659: const res = await shippingApi.updateShippingMethod(id, data);
+store\admin-store.ts:1677: await shippingApi.deleteShippingMethod(id);
+store\admin-store.ts:1693: const res = await serviceApi.updateAdminReturnStatus(returnId, {
+store\admin-store.ts:1715: const res = await serviceApi.inspectAdminReturn(returnId, payload);
+store\admin-store.ts:1736: const res = await serviceApi.refundAdminReturn(returnId, payload);
+store\admin-store.ts:1757: const res = await serviceApi.getAdminReturn(returnId);
+store\admin-store.ts:1773: const res = await serviceApi.updateAdminExchangeStatus(exchangeId, status, adminNotes);
+store\admin-store.ts:1792: const res = await serviceApi.replyAdminSupportRequest(ticketId, message, status);
+store\admin-store.ts:1823: await serviceApi.markNotificationRead(String(id)).catch(() => undefined);
+store\admin-store.ts:1830: await serviceApi.markAllNotificationsRead().catch(() => undefined);
+store\admin-store.ts:1834: // SETTINGS ACTION (Connected to Laravel /api/v1/admin/settings)
+store\admin-store.ts:1837: const res = await adminApi.updateSettings(newSettings as Record<string, any>);
+store\admin-store.ts:1848: // USER MANAGEMENT ACTIONS (Connected to Laravel /api/v1/admin/users)
+store\admin-store.ts:1851: const res = await adminApi.createUser({
+store\admin-store.ts:1881: const res = await adminApi.updateUser(userId, {
+store\admin-store.ts:1918: const res = await adminApi.updateUserStatus(userId, nextStatus);
+store\admin-store.ts:1940: await adminApi.deleteUser(userId);
+store\admin-store.ts:1950: // ROLE MANAGEMENT ACTIONS (Connected to Laravel /api/v1/admin/roles)
+store\admin-store.ts:1956: const res = await adminApi.updateRole(editingRole.id, {
+store\admin-store.ts:1979: const res = await adminApi.createRole({
+store\admin-store.ts:2006: await adminApi.deleteRole(roleId);
+store\admin-store.ts:2021: const res = await serviceApi.moderateAdminReview(reviewId, status, note);
+store\admin-store.ts:2040: await serviceApi.deleteAdminReview(reviewId);
+store\cart-store.ts:5: import api from '@/lib/api/client';
+store\cart-store.ts:6: import { cartApi } from '@/lib/api/cart';
+store\cart-store.ts:50: api.setSessionToken(serverCart.sessionToken);
+store\cart-store.ts:167: const res = await cartApi.getCart(shippingMethod);
+store\cart-store.ts:184: const res = await cartApi.mergeCart(api.getSessionToken());
+store\cart-store.ts:205: const res = await cartApi.addItem(
+store\cart-store.ts:290: const res = await cartApi.updateQuantity(identifier, quantity);
+store\cart-store.ts:332: const res = await cartApi.removeItem(identifier);
+store\cart-store.ts:391: const res = await cartApi.applyPromo(cleanCode);
+store\cart-store.ts:410: const res = await cartApi.removePromo();
+store\cart-store.ts:429: await cartApi.clearCart();
+store\catalog-store.ts:4: import { productsApi } from '@/lib/api/products';
+store\catalog-store.ts:6: import { INITIAL_PRODUCTS } from '@/lib/mock-data/admin/products';
+store\catalog-store.ts:7: import { INITIAL_CATEGORIES } from '@/lib/mock-data/admin/categories';
+store\catalog-store.ts:48: productsApi.getProducts({ per_page: 100 }),
+store\catalog-store.ts:49: productsApi.getCategories(),
+store\catalog-store.ts:50: productsApi.getFeatured(),
+store\catalog-store.ts:51: productsApi.getNewArrivals(),
+store\catalog-store.ts:52: productsApi.getBestsellers(),

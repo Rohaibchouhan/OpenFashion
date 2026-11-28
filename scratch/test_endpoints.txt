@@ -1,0 +1,322 @@
+﻿AdminSecurityTest.php:12: $response = $this->getJson('/api/admin/overview');
+AdminSecurityTest.php:22: ->getJson('/api/admin/overview');
+AdminSecurityTest.php:34: ->getJson('/api/admin/overview');
+AuthTest.php:14: $response = $this->postJson('/api/auth/register', [
+AuthTest.php:33: $response = $this->postJson('/api/auth/login', [
+AuthTest.php:45: ->getJson('/api/auth/me');
+AuthTest.php:54: $response = $this->postJson('/api/auth/login', [
+CartAndPromotionsTest.php:17: ->postJson('/api/cart/items', [
+CartAndPromotionsTest.php:38: ->postJson('/api/cart/items', [
+CartAndPromotionsTest.php:47: ->postJson('/api/cart/promo', [
+CartAndPromotionsTest.php:64: ->postJson('/api/cart/promo', [
+CatalogAndVariantsTest.php:12: $response = $this->getJson('/api/products?category=men');
+CatalogAndVariantsTest.php:21: $response = $this->getJson('/api/products/prod-01');
+CatalogAndVariantsTest.php:46: $response = $this->getJson('/api/categories');
+CheckoutAndInventoryTest.php:19: $response = $this->postJson('/api/checkout/process', [
+CheckoutAndInventoryTest.php:59: $response = $this->postJson('/api/checkout/process', [
+CheckoutAndInventoryTest.php:104: ->postJson("/api/admin/orders/{$order->id}/cancel", [
+ExampleTest.php:15: $response = $this->get('/');
+Phase1FoundationTest.php:21: $response = $this->getJson('/api/v1/health');
+Phase1FoundationTest.php:37: $notFound = $this->getJson('/api/v1/does-not-exist');
+Phase1FoundationTest.php:44: $unauthenticated = $this->getJson('/api/v1/orders');
+Phase2AuthAndUsersTest.php:20: $response = $this->postJson('/api/v1/auth/register', [
+Phase2AuthAndUsersTest.php:44: $login = $this->postJson('/api/v1/auth/login', [
+Phase2AuthAndUsersTest.php:57: ->getJson('/api/v1/auth/me');
+Phase2AuthAndUsersTest.php:63: ->putJson('/api/v1/auth/profile', [
+Phase2AuthAndUsersTest.php:73: ->putJson('/api/v1/auth/password', [
+Phase2AuthAndUsersTest.php:83: ->postJson('/api/v1/auth/logout');
+Phase2AuthAndUsersTest.php:88: ->getJson('/api/v1/auth/me');
+Phase2AuthAndUsersTest.php:98: $forgot = $this->postJson('/api/v1/auth/forgot-password', [
+Phase2AuthAndUsersTest.php:105: $reset = $this->postJson('/api/v1/auth/reset-password', [
+Phase2AuthAndUsersTest.php:124: $verify = $this->getJson($verifyUrl);
+Phase2AuthAndUsersTest.php:132: $customerLogin = $this->postJson('/api/v1/admin/auth/login', [
+Phase2AuthAndUsersTest.php:146: $suspendedLogin = $this->postJson('/api/v1/admin/auth/login', [
+Phase2AuthAndUsersTest.php:154: ->getJson('/api/v1/admin/users')
+Phase2AuthAndUsersTest.php:163: $login = $this->postJson('/api/v1/admin/auth/login', [
+Phase2AuthAndUsersTest.php:173: ->getJson('/api/v1/admin/auth/me')
+Phase2AuthAndUsersTest.php:192: ->postJson('/api/v1/admin/users', [
+Phase2AuthAndUsersTest.php:205: ->getJson('/api/v1/admin/users')
+Phase2AuthAndUsersTest.php:210: ->postJson('/api/v1/admin/auth/logout')
+Phase2AuthAndUsersTest.php:221: ->postJson('/api/v1/admin/users', [
+Phase2AuthAndUsersTest.php:235: ->getJson('/api/v1/admin/users?search=Julian&role=Manager&status=Active&per_page=5');
+Phase2AuthAndUsersTest.php:241: ->patchJson("/api/v1/admin/users/{$createdId}/status", ['status' => 'Suspended'])
+Phase2AuthAndUsersTest.php:247: ->deleteJson("/api/v1/admin/users/{$createdId}")
+Phase2AuthAndUsersTest.php:253: ->postJson("/api/v1/admin/users/{$createdId}/restore")
+Phase2AuthAndUsersTest.php:259: ->putJson("/api/v1/admin/users/{$superAdmin->id}", ['role' => 'Manager'])
+Phase2AuthAndUsersTest.php:263: ->deleteJson("/api/v1/admin/users/{$superAdmin->id}")
+Phase2AuthAndUsersTest.php:276: ->postJson('/api/v1/admin/roles', [
+Phase2AuthAndUsersTest.php:289: ->deleteJson("/api/v1/admin/roles/{$systemRole->id}")
+Phase2AuthAndUsersTest.php:294: ->deleteJson("/api/v1/admin/roles/{$roleId}")
+Phase2AuthAndUsersTest.php:312: ->postJson('/api/v1/admin/users', [
+Phase2AuthAndUsersTest.php:326: $this->postJson('/api/v1/auth/login', [
+Phase2AuthAndUsersTest.php:332: $this->postJson('/api/v1/auth/login', [
+Phase3CatalogTest.php:23: ->postJson('/api/v1/admin/products', [
+Phase3CatalogTest.php:57: $this->getJson("/api/v1/products/{$slug}")->assertStatus(404);
+Phase3CatalogTest.php:61: ->postJson("/api/v1/admin/products/{$productId}/publish")
+Phase3CatalogTest.php:65: $this->getJson("/api/v1/products/{$slug}")
+Phase3CatalogTest.php:71: ->putJson("/api/v1/admin/products/{$productId}", [
+Phase3CatalogTest.php:80: ->postJson("/api/v1/admin/products/{$productId}/archive")
+Phase3CatalogTest.php:86: ->deleteJson("/api/v1/admin/products/{$productId}")
+Phase3CatalogTest.php:100: ->postJson('/api/v1/admin/products', [
+Phase3CatalogTest.php:112: ->postJson('/api/v1/admin/products', [
+Phase3CatalogTest.php:133: ->postJson('/api/v1/admin/products', [
+Phase3CatalogTest.php:148: ->post('/api/v1/admin/products/' . $productId . '/images', [
+Phase3CatalogTest.php:163: ->post('/api/v1/admin/products/' . $productId . '/images', [
+Phase3CatalogTest.php:170: ->deleteJson("/api/v1/admin/products/{$productId}/images/{$imageId}")
+Phase3CatalogTest.php:181: ->deleteJson('/api/v1/admin/categories/men')
+Phase3CatalogTest.php:186: ->postJson('/api/v1/admin/categories', [
+Phase3CatalogTest.php:199: ->putJson("/api/v1/admin/categories/{$catId}", [
+Phase3CatalogTest.php:208: ->deleteJson("/api/v1/admin/categories/{$catId}")
+Phase3CatalogTest.php:214: $list = $this->getJson('/api/v1/products?category=men&min_price=100&max_price=1000&sort=price-asc&page=1&per_page=5');
+Phase3CatalogTest.php:220: $search = $this->getJson('/api/v1/products?search=Coat&colors=Camel&sizes=M');
+Phase3CatalogTest.php:226: $this->getJson('/api/v1/categories')
+Phase3CatalogTest.php:234: $this->postJson('/api/v1/admin/products', ['name' => 'No Auth'])
+Phase3CatalogTest.php:242: ->postJson('/api/v1/admin/products', ['name' => 'Cust Hack'])
+Phase3CatalogTest.php:260: ->postJson('/api/v1/admin/products', [
+Phase4InventoryTest.php:32: ->postJson('/api/v1/admin/products', [
+Phase4InventoryTest.php:66: ->postJson('/api/v1/admin/products', [
+Phase4InventoryTest.php:95: $variants = ProductVariant::where('product_id', $multiProdId)->get();
+Phase4InventoryTest.php:106: ->putJson("/api/v1/admin/products/{$multiProdId}", [
+Phase4InventoryTest.php:129: ->postJson('/api/v1/admin/products', [
+Phase4InventoryTest.php:146: ->patchJson("/api/v1/admin/inventory/{$invId}/thresholds", [
+Phase4InventoryTest.php:157: ->postJson("/api/v1/admin/inventory/{$invId}/receive", [
+Phase4InventoryTest.php:169: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:180: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:191: ->postJson("/api/v1/admin/inventory/{$invId}/damage", [
+Phase4InventoryTest.php:207: ->getJson("/api/v1/admin/inventory/{$invId}")
+Phase4InventoryTest.php:216: $this->getJson("/api/v1/products/{$slug}")
+Phase4InventoryTest.php:223: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:237: ->getJson("/api/v1/admin/inventory/{$invId}/movements");
+Phase4InventoryTest.php:259: ->postJson('/api/v1/admin/products', [
+Phase4InventoryTest.php:275: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:290: $this->withHeader('Authorization', 'Bearer ' . $token)->getJson("/api/v1/admin/inventory/{$invId}")->assertStatus(200);
+Phase4InventoryTest.php:291: $this->withHeader('Authorization', 'Bearer ' . $token)->getJson('/api/v1/admin/inventory/low-stock')->assertStatus(200);
+Phase4InventoryTest.php:292: $this->withHeader('Authorization', 'Bearer ' . $token)->getJson('/api/v1/admin/inventory/summary')->assertStatus(200);
+Phase4InventoryTest.php:304: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:314: ->getJson('/api/v1/admin/inventory/out-of-stock')
+Phase4InventoryTest.php:318: $this->getJson("/api/v1/products/{$slug}")
+Phase4InventoryTest.php:323: $inStockOnly = $this->getJson('/api/v1/products?search=VEL-BLT-P4&in_stock=true')->assertStatus(200);
+Phase4InventoryTest.php:328: ->postJson("/api/v1/admin/inventory/{$invId}/receive", [
+Phase4InventoryTest.php:348: ->postJson('/api/v1/admin/products', [
+Phase4InventoryTest.php:367: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:377: ->postJson("/api/v1/admin/inventory/{$invId}/receive", [
+Phase4InventoryTest.php:384: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:393: ->postJson("/api/v1/admin/inventory/{$invId}/adjustments", [
+Phase4InventoryTest.php:402: ->postJson("/api/v1/admin/inventory/{$invId}/damage", [
+Phase4InventoryTest.php:428: $this->getJson('/api/v1/admin/inventory')->assertStatus(401);
+Phase4InventoryTest.php:435: ->getJson('/api/v1/admin/inventory')
+Phase4InventoryTest.php:453: ->getJson('/api/v1/admin/inventory?per_page=5&page=1')
+Phase4InventoryTest.php:458: ->postJson("/api/v1/admin/inventory/{$inv->id}/adjustments", [
+Phase4InventoryTest.php:466: ->postJson("/api/v1/admin/inventory/{$inv->id}/receive", ['quantity' => 1])
+Phase4InventoryTest.php:470: ->postJson("/api/v1/admin/inventory/{$inv->id}/damage", [
+Phase4InventoryTest.php:477: ->getJson("/api/v1/admin/inventory/{$inv->id}/movements")
+Phase4InventoryTest.php:481: ->patchJson("/api/v1/admin/inventory/{$inv->id}/thresholds", ['low_stock_threshold' => 10])
+Phase4InventoryTest.php:499: ->getJson('/api/v1/admin/inventory/summary')
+Phase4InventoryTest.php:504: ->getJson("/api/v1/admin/inventory/{$inv->id}/movements")
+Phase4InventoryTest.php:508: ->postJson("/api/v1/admin/inventory/{$inv->id}/receive", [
+Phase5CartAndCheckoutTest.php:38: ->postJson('/api/v1/admin/products', [
+Phase5CartAndCheckoutTest.php:54: ->postJson('/api/v1/admin/products', [
+Phase5CartAndCheckoutTest.php:67: $guestRes = $this->postJson('/api/v1/cart/items', [
+Phase5CartAndCheckoutTest.php:90: ->postJson('/api/v1/cart/items', [
+Phase5CartAndCheckoutTest.php:101: ->putJson("/api/v1/cart/items/{$itemId}", ['quantity' => 3])
+Phase5CartAndCheckoutTest.php:107: ->putJson("/api/v1/cart/items/{$itemId}", ['quantity' => 6])
+Phase5CartAndCheckoutTest.php:112: ->postJson('/api/v1/cart/items', ['product_id' => $draftId, 'quantity' => 1])
+Phase5CartAndCheckoutTest.php:117: ->postJson('/api/v1/cart/items', ['product_id' => 'non-existent-id', 'quantity' => 1])
+Phase5CartAndCheckoutTest.php:122: ->postJson('/api/v1/cart/items', [
+Phase5CartAndCheckoutTest.php:131: ->deleteJson("/api/v1/cart/items/{$itemId}")
+Phase5CartAndCheckoutTest.php:136: ->deleteJson('/api/v1/cart')
+Phase5CartAndCheckoutTest.php:152: ->postJson('/api/v1/cart/items', [
+Phase5CartAndCheckoutTest.php:165: ->postJson('/api/v1/cart/items', [
+Phase5CartAndCheckoutTest.php:173: ->getJson('/api/v1/cart')
+Phase5CartAndCheckoutTest.php:181: ->putJson("/api/v1/cart/items/{$custAItemId}", ['quantity' => 1])
+Phase5CartAndCheckoutTest.php:188: ->postJson('/api/v1/cart/merge', ['session_token' => $guestToken]);
+Phase5CartAndCheckoutTest.php:221: ->postJson('/api/v1/cart/items', [
+Phase5CartAndCheckoutTest.php:230: ->postJson('/api/v1/cart/coupon', ['code' => 'NO_SUCH_CODE'])
+Phase5CartAndCheckoutTest.php:234: ->postJson('/api/v1/cart/coupon', ['code' => 'EXPIRED50'])
+Phase5CartAndCheckoutTest.php:242: ->postJson('/api/v1/cart/coupon', ['code' => 'VELORA15']);
+Phase5CartAndCheckoutTest.php:253: ->putJson("/api/v1/cart/items/{$itemId}", ['quantity' => 2])
+Phase5CartAndCheckoutTest.php:260: ->deleteJson('/api/v1/cart/coupon')
+Phase5CartAndCheckoutTest.php:264: $this->withHeader('X-Session-Token', $guestToken)->deleteJson('/api/v1/cart')->assertStatus(200);
+Phase5CartAndCheckoutTest.php:270: ->postJson('/api/v1/admin/products', [
+Phase5CartAndCheckoutTest.php:285: ->postJson('/api/v1/cart/items', ['product_id' => $cheapId, 'quantity' => 1])
+Phase5CartAndCheckoutTest.php:289: ->postJson('/api/v1/cart/coupon', ['code' => 'MIN200FIX'])
+Phase5CartAndCheckoutTest.php:295: ->putJson("/api/v1/cart/items/{$cheapItemId}", ['quantity' => 2])
+Phase5CartAndCheckoutTest.php:299: ->postJson('/api/v1/cart/coupon', ['code' => 'MIN200FIX'])
+Phase5CartAndCheckoutTest.php:304: ->putJson("/api/v1/cart/items/{$cheapItemId}", ['quantity' => 1])
+Phase5CartAndCheckoutTest.php:319: ->postJson('/api/v1/cart/items', [
+Phase5CartAndCheckoutTest.php:327: ->postJson('/api/v1/checkout/summary', ['shipping_method' => 'express'])
+Phase5CartAndCheckoutTest.php:335: ->postJson('/api/v1/checkout', [
+Phase5CartAndCheckoutTest.php:343: ->postJson('/api/v1/checkout', [
+Phase5CartAndCheckoutTest.php:362: ->postJson('/api/v1/checkout', [
+Phase5CartAndCheckoutTest.php:403: ->postJson('/api/v1/checkout', [
+Phase5CartAndCheckoutTest.php:422: ->postJson("/api/v1/checkout/{$orderNumber}/cancel")
+Phase5CartAndCheckoutTest.php:429: ->postJson("/api/v1/checkout/{$orderNumber}/cancel")
+Phase5CartAndCheckoutTest.php:434: ->postJson("/api/v1/checkout/{$orderNumber}/cancel")
+Phase5CartAndCheckoutTest.php:450: ->postJson('/api/v1/cart/items', ['product_id' => 'prod-01', 'variant_id' => $variant->id, 'quantity' => 2])
+Phase5CartAndCheckoutTest.php:456: ->postJson('/api/v1/cart/items', ['product_id' => 'prod-01', 'variant_id' => $variant->id, 'quantity' => 2])
+Phase5CartAndCheckoutTest.php:461: ->postJson('/api/v1/checkout', [
+Phase5CartAndCheckoutTest.php:476: ->postJson('/api/v1/checkout', [
+Phase6OrdersAndPaymentsTest.php:44: $res = $this->postJson('/api/v1/admin/products', [
+Phase6OrdersAndPaymentsTest.php:65: $this->postJson('/api/v1/cart/items', [
+Phase6OrdersAndPaymentsTest.php:71: $chk = $this->postJson('/api/v1/checkout', [
+Phase6OrdersAndPaymentsTest.php:113: $this->putJson("/api/v1/admin/products/{$productId}", [
+Phase6OrdersAndPaymentsTest.php:121: $fetched = $this->getJson("/api/v1/orders/{$order->order_number}", [
+Phase6OrdersAndPaymentsTest.php:130: $this->postJson('/api/v1/checkout', [
+Phase6OrdersAndPaymentsTest.php:158: $this->getJson("/api/v1/orders/{$orderA['orderNumber']}")->assertStatus(401);
+Phase6OrdersAndPaymentsTest.php:162: $this->getJson("/api/v1/orders/{$orderA['orderNumber']}", [
+Phase6OrdersAndPaymentsTest.php:168: $list = $this->getJson('/api/v1/orders', [
+Phase6OrdersAndPaymentsTest.php:176: $this->postJson('/api/v1/cart/items', ['product_id' => $productId, 'quantity' => 1], [
+Phase6OrdersAndPaymentsTest.php:181: $guestChk = $this->postJson('/api/v1/checkout', [
+Phase6OrdersAndPaymentsTest.php:200: $this->getJson("/api/v1/orders/{$guestOrderNo}")->assertStatus(403);
+Phase6OrdersAndPaymentsTest.php:201: $this->getJson("/api/v1/orders/{$guestOrderNo}?guest_token=invalid_token")->assertStatus(403);
+Phase6OrdersAndPaymentsTest.php:204: $this->getJson("/api/v1/orders/{$guestOrderNo}?guest_token={$guestAccessToken}&email=wrong@velora.com")
+Phase6OrdersAndPaymentsTest.php:208: $this->getJson("/api/v1/orders/{$guestOrderNo}?guest_token={$guestAccessToken}&email=guest.p6@velora.com")
+Phase6OrdersAndPaymentsTest.php:245: $payRes = $this->postJson('/api/v1/payments/create', [
+Phase6OrdersAndPaymentsTest.php:257: $this->postJson('/api/v1/payments/webhooks/stripe', json_decode($badPayload, true), [
+Phase6OrdersAndPaymentsTest.php:365: $this->getJson("/api/v1/payments/{$pendingPayment->payment_reference}?reconcile=1", [
+Phase6OrdersAndPaymentsTest.php:384: $this->postJson('/api/v1/cart/items', ['product_id' => $productId, 'quantity' => 2], [
+Phase6OrdersAndPaymentsTest.php:389: $chk = $this->postJson('/api/v1/checkout', [
+Phase6OrdersAndPaymentsTest.php:409: $pay1 = $this->postJson('/api/v1/payments/create', [
+Phase6OrdersAndPaymentsTest.php:462: $retry = $this->postJson("/api/v1/orders/{$orderNumber}/payment/retry", [
+Phase6OrdersAndPaymentsTest.php:517: $this->patchJson("/api/v1/admin/orders/{$unpaidOrderData['orderNumber']}/status", ['status' => 'Confirmed'], $adminHeaders)
+Phase6OrdersAndPaymentsTest.php:559: $this->patchJson("/api/v1/admin/orders/{$paidOrder->order_number}/status", ['status' => 'Delivered'], $adminHeaders)
+Phase6OrdersAndPaymentsTest.php:564: $this->postJson("/api/v1/admin/orders/{$paidOrder->order_number}/notes", ['note' => 'VIP express packing required'], $adminHeaders)
+Phase6OrdersAndPaymentsTest.php:569: $custView = $this->getJson("/api/v1/orders/{$paidOrder->order_number}", [
+Phase6OrdersAndPaymentsTest.php:580: $this->patchJson("/api/v1/admin/orders/{$paidOrder->order_number}/status", ['status' => 'Processing'], $adminHeaders)
+Phase6OrdersAndPaymentsTest.php:583: $this->patchJson("/api/v1/admin/orders/{$paidOrder->order_number}/status", [
+Phase6OrdersAndPaymentsTest.php:630: $this->patchJson("/api/v1/admin/orders/{$shipOrder->order_number}/status", ['status' => 'Processing'], $adminHeaders)->assertStatus(200);
+Phase6OrdersAndPaymentsTest.php:631: $this->patchJson("/api/v1/admin/orders/{$shipOrder->order_number}/status", [
+Phase6OrdersAndPaymentsTest.php:637: $this->patchJson("/api/v1/admin/orders/{$shipOrder->order_number}/status", ['status' => 'Cancelled'], $adminHeaders)
+Phase6OrdersAndPaymentsTest.php:640: $this->patchJson("/api/v1/admin/orders/{$shipOrder->order_number}/status", ['status' => 'Delivered'], $adminHeaders)
+Phase6OrdersAndPaymentsTest.php:647: $this->postJson("/api/v1/admin/orders/{$shipOrder->order_number}/refunds", [
+Phase6OrdersAndPaymentsTest.php:661: $partRes = $this->postJson("/api/v1/admin/orders/{$shipOrder->order_number}/refunds", [
+Phase6OrdersAndPaymentsTest.php:672: $this->postJson("/api/v1/admin/orders/{$shipOrder->order_number}/refunds", [
+Phase6OrdersAndPaymentsTest.php:679: $this->postJson("/api/v1/admin/orders/{$shipOrder->order_number}/refunds", [
+Phase6OrdersAndPaymentsTest.php:689: $fullRes = $this->postJson("/api/v1/admin/orders/{$shipOrder->order_number}/refunds", [
+Phase6OrdersAndPaymentsTest.php:702: $refundList = $this->getJson('/api/v1/admin/refunds', $adminHeaders)->assertStatus(200);
+Phase7ShippingAndTrackingTest.php:40: $res = $this->postJson('/api/v1/admin/products', [
+Phase7ShippingAndTrackingTest.php:65: $this->postJson('/api/v1/cart/items', [
+Phase7ShippingAndTrackingTest.php:71: $chk = $this->postJson('/api/v1/checkout', [
+Phase7ShippingAndTrackingTest.php:92: $pay = $this->postJson('/api/v1/payments/create', [
+Phase7ShippingAndTrackingTest.php:131: $this->postJson('/api/v1/admin/shipping-methods', [
+Phase7ShippingAndTrackingTest.php:140: $create = $this->postJson('/api/v1/admin/shipping-methods', [
+Phase7ShippingAndTrackingTest.php:158: $this->postJson('/api/v1/cart/items', ['product_id' => $productId, 'quantity' => 1], [
+Phase7ShippingAndTrackingTest.php:164: $this->postJson('/api/v1/checkout', [
+Phase7ShippingAndTrackingTest.php:179: $ok = $this->postJson('/api/v1/checkout', [
+Phase7ShippingAndTrackingTest.php:197: $this->putJson("/api/v1/admin/shipping-methods/{$methodId}", ['is_active' => false], $adminHeaders)
+Phase7ShippingAndTrackingTest.php:201: $this->postJson('/api/v1/cart/items', ['product_id' => $productId, 'quantity' => 1], [
+Phase7ShippingAndTrackingTest.php:206: $this->postJson('/api/v1/checkout', [
+Phase7ShippingAndTrackingTest.php:220: $this->deleteJson("/api/v1/admin/shipping-methods/{$methodId}", [], $adminHeaders)->assertStatus(200);
+Phase7ShippingAndTrackingTest.php:235: $this->postJson('/api/v1/cart/items', ['product_id' => $productId, 'quantity' => 1], [
+Phase7ShippingAndTrackingTest.php:239: $unpaidChk = $this->postJson('/api/v1/checkout', [
+Phase7ShippingAndTrackingTest.php:254: $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:266: $shp1Res = $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:280: $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:288: $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:295: $this->postJson("/api/v1/admin/shipments/{$shp1Id}/dispatch", [
+Phase7ShippingAndTrackingTest.php:303: $shp2Res = $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:310: $this->postJson("/api/v1/admin/shipments/{$shp2Id}/dispatch", [
+Phase7ShippingAndTrackingTest.php:345: $shpRes = $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:359: $this->get("/api/v1/admin/shipments/{$shpId}/label")->assertStatus(401);
+Phase7ShippingAndTrackingTest.php:361: $this->get("/api/v1/admin/shipments/{$shpId}/label", ['Authorization' => 'Bearer ' . $custToken])->assertStatus(403);
+Phase7ShippingAndTrackingTest.php:363: $this->get("/api/v1/admin/shipments/{$shpId}/label", ['Authorization' => 'Bearer ' . $invToken])->assertStatus(403);
+Phase7ShippingAndTrackingTest.php:367: $dl = $this->get("/api/v1/admin/shipments/{$shpId}/label", $adminHeaders)->assertStatus(200);
+Phase7ShippingAndTrackingTest.php:371: $this->postJson("/api/v1/admin/shipments/{$shpId}/cancel", [
+Phase7ShippingAndTrackingTest.php:377: $this->postJson("/api/v1/admin/shipments/{$shpId}/dispatch", [], $adminHeaders)->assertStatus(422);
+Phase7ShippingAndTrackingTest.php:393: $shpRes = $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:404: $this->postJson("/api/v1/admin/shipments/{$shpId}/dispatch", [], $adminHeaders)->assertStatus(200);
+Phase7ShippingAndTrackingTest.php:410: $this->postJson('/api/v1/shipping/webhooks/sandbox', [
+Phase7ShippingAndTrackingTest.php:517: $shpRes = $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:528: $this->getJson("/api/v1/orders/{$orderA->order_number}/shipments")->assertStatus(401);
+Phase7ShippingAndTrackingTest.php:529: $this->getJson("/api/v1/shipments/{$trackingA}")->assertStatus(401);
+Phase7ShippingAndTrackingTest.php:532: $this->getJson("/api/v1/orders/{$orderA->order_number}/shipments", ['Authorization' => 'Bearer ' . $tokenB])
+Phase7ShippingAndTrackingTest.php:535: $this->getJson("/api/v1/shipments/{$trackingA}", ['Authorization' => 'Bearer ' . $tokenB])
+Phase7ShippingAndTrackingTest.php:540: $custView = $this->getJson("/api/v1/shipments/{$trackingA}", ['Authorization' => 'Bearer ' . $tokenA])
+Phase7ShippingAndTrackingTest.php:549: $this->postJson('/api/v1/cart/items', ['product_id' => $productId, 'quantity' => 1], [
+Phase7ShippingAndTrackingTest.php:553: $guestChk = $this->postJson('/api/v1/checkout', [
+Phase7ShippingAndTrackingTest.php:570: $gShpRes = $this->postJson('/api/v1/admin/shipments', [
+Phase7ShippingAndTrackingTest.php:580: $this->getJson("/api/v1/shipments/{$guestTrack}")->assertStatus(403);
+Phase7ShippingAndTrackingTest.php:581: $this->getJson("/api/v1/shipments/{$guestTrack}?guest_token=wrong")->assertStatus(403);
+Phase7ShippingAndTrackingTest.php:584: $gView = $this->getJson("/api/v1/shipments/{$guestTrack}?guest_token={$guestToken}&email=guest.ship@velora.com")
+Phase8CustomerServiceTest.php:43: $res = $this->postJson('/api/v1/admin/products', [
+Phase8CustomerServiceTest.php:74: $this->postJson('/api/v1/cart/items', [
+Phase8CustomerServiceTest.php:81: $chk = $this->postJson('/api/v1/checkout', [
+Phase8CustomerServiceTest.php:101: $pay = $this->postJson('/api/v1/payments/create', [
+Phase8CustomerServiceTest.php:161: $this->postJson('/api/v1/returns', [
+Phase8CustomerServiceTest.php:170: $this->postJson('/api/v1/returns', [
+Phase8CustomerServiceTest.php:186: $this->postJson('/api/v1/returns', [
+Phase8CustomerServiceTest.php:203: $createRes = $this->post('/api/v1/returns', [
+Phase8CustomerServiceTest.php:221: $this->postJson('/api/v1/returns', [
+Phase8CustomerServiceTest.php:231: $secondRet = $this->postJson('/api/v1/returns', [
+Phase8CustomerServiceTest.php:240: $this->postJson("/api/v1/returns/{$secondRetId}/cancel", ['reason' => 'Decided to keep'], $custAHeaders)
+Phase8CustomerServiceTest.php:246: $this->patchJson("/api/v1/admin/returns/{$returnId}/status", [
+Phase8CustomerServiceTest.php:252: $this->patchJson("/api/v1/admin/returns/{$returnId}/status", [
+Phase8CustomerServiceTest.php:258: $this->patchJson("/api/v1/admin/returns/{$returnId}/status", [
+Phase8CustomerServiceTest.php:265: $this->postJson("/api/v1/admin/returns/{$returnId}/inspection", [
+Phase8CustomerServiceTest.php:272: $this->postJson("/api/v1/admin/returns/{$returnId}/refund", [], $adminHeaders)->assertStatus(422);
+Phase8CustomerServiceTest.php:276: $inspectRes = $this->postJson("/api/v1/admin/returns/{$returnId}/inspection", [
+Phase8CustomerServiceTest.php:289: $this->postJson("/api/v1/admin/returns/{$returnId}/inspection", [
+Phase8CustomerServiceTest.php:296: $this->postJson("/api/v1/admin/returns/{$returnId}/refund", [
+Phase8CustomerServiceTest.php:303: $partialRes = $this->postJson("/api/v1/admin/returns/{$returnId}/refund", [
+Phase8CustomerServiceTest.php:315: $dupRes = $this->postJson("/api/v1/admin/returns/{$returnId}/refund", [
+Phase8CustomerServiceTest.php:324: $fullRes = $this->postJson("/api/v1/admin/returns/{$returnId}/refund", [
+Phase8CustomerServiceTest.php:351: $this->postJson('/api/v1/exchanges', [
+Phase8CustomerServiceTest.php:364: $exc1Res = $this->postJson('/api/v1/exchanges', [
+Phase8CustomerServiceTest.php:378: $this->patchJson("/api/v1/admin/exchanges/{$exc1Id}/status", [
+Phase8CustomerServiceTest.php:384: $this->patchJson("/api/v1/admin/exchanges/{$exc1Id}/status", [
+Phase8CustomerServiceTest.php:392: $exc2Res = $this->postJson('/api/v1/exchanges', [
+Phase8CustomerServiceTest.php:403: $this->patchJson("/api/v1/admin/exchanges/{$exc2Id}/status", ['status' => 'Approved'], $adminHeaders)->assertStatus(200);
+Phase8CustomerServiceTest.php:407: $this->patchJson("/api/v1/admin/exchanges/{$exc2Id}/status", ['status' => 'Rejected', 'admin_notes' => 'Item not returned in time'], $adminHeaders)
+Phase8CustomerServiceTest.php:432: $this->postJson("/api/v1/products/{$product->slug}/reviews", [
+Phase8CustomerServiceTest.php:443: $this->postJson("/api/v1/products/{$product->slug}/reviews", [
+Phase8CustomerServiceTest.php:456: $revRes = $this->postJson("/api/v1/products/{$product->slug}/reviews", [
+Phase8CustomerServiceTest.php:467: $this->getJson("/api/v1/products/{$product->slug}/reviews")
+Phase8CustomerServiceTest.php:474: $this->postJson("/api/v1/products/{$product->slug}/reviews", [
+Phase8CustomerServiceTest.php:481: $this->putJson("/api/v1/reviews/{$reviewId}", [
+Phase8CustomerServiceTest.php:487: $this->deleteJson("/api/v1/reviews/{$reviewId}", [], $nonBuyerHeaders)->assertStatus(403);
+Phase8CustomerServiceTest.php:491: $this->putJson("/api/v1/reviews/{$reviewId}", [
+Phase8CustomerServiceTest.php:499: $this->patchJson("/api/v1/admin/reviews/{$reviewId}/moderation", [
+Phase8CustomerServiceTest.php:505: $this->getJson("/api/v1/products/{$product->slug}/reviews")
+Phase8CustomerServiceTest.php:517: $this->patchJson("/api/v1/admin/reviews/{$reviewId}/moderation", [
+Phase8CustomerServiceTest.php:523: $this->getJson("/api/v1/products/{$product->slug}/reviews")
+Phase8CustomerServiceTest.php:556: $notifListRes = $this->getJson('/api/v1/notifications', $custAHeaders)->assertStatus(200);
+Phase8CustomerServiceTest.php:562: $this->patchJson("/api/v1/notifications/{$notifId}/read", [], $custBHeaders)->assertStatus(403);
+Phase8CustomerServiceTest.php:566: $this->patchJson("/api/v1/notifications/{$notifId}/read", [], $custAHeaders)->assertStatus(200);
+Phase8CustomerServiceTest.php:569: $this->patchJson('/api/v1/notifications/read-all', [], $custAHeaders)->assertStatus(200);
+Phase8CustomerServiceTest.php:573: $supCreate = $this->postJson('/api/v1/support-requests', [
+Phase8CustomerServiceTest.php:585: $this->getJson("/api/v1/support-requests/{$ticketId}", $custBHeaders)->assertStatus(403);
+Phase8CustomerServiceTest.php:588: $this->postJson("/api/v1/support-requests/{$ticketId}/reply", [
+Phase8CustomerServiceTest.php:594: $this->postJson("/api/v1/admin/support-requests/{$ticketId}/reply", [
+Phase8CustomerServiceTest.php:600: $adminReply = $this->postJson("/api/v1/admin/support-requests/{$ticketId}/reply", [
+Phase8CustomerServiceTest.php:609: $custReply = $this->postJson("/api/v1/support-requests/{$ticketId}/reply", [
+Phase9EndToEndAuditTest.php:31: $prodRes = $this->postJson('/api/v1/admin/products', [
+Phase9EndToEndAuditTest.php:55: $this->postJson('/api/v1/admin/promotions', [
+Phase9EndToEndAuditTest.php:66: $regRes = $this->postJson('/api/v1/auth/register', [
+Phase9EndToEndAuditTest.php:78: $loginRes = $this->postJson('/api/v1/auth/login', [
+Phase9EndToEndAuditTest.php:87: $this->getJson('/api/v1/customers/profile', $custHeaders)
+Phase9EndToEndAuditTest.php:93: $addrRes = $this->postJson('/api/v1/addresses', [
+Phase9EndToEndAuditTest.php:114: $this->deleteJson("/api/v1/addresses/{$addrId}", [], $otherHeaders)->assertStatus(403);
+Phase9EndToEndAuditTest.php:118: $this->getJson('/api/v1/categories')->assertStatus(200);
+Phase9EndToEndAuditTest.php:121: $this->getJson('/api/v1/products?search=Phase9+Atelier')
+Phase9EndToEndAuditTest.php:126: $this->getJson("/api/v1/products/{$product->slug}")
+Phase9EndToEndAuditTest.php:132: $cartAdd = $this->postJson('/api/v1/cart/items', [
+Phase9EndToEndAuditTest.php:140: $this->putJson("/api/v1/cart/items/{$cartItemId}", [
+Phase9EndToEndAuditTest.php:146: $this->postJson('/api/v1/discounts/validate', [
+Phase9EndToEndAuditTest.php:155: $this->postJson('/api/v1/cart/coupon', ['code' => $promoCode], $custHeaders)->assertStatus(200);
+Phase9EndToEndAuditTest.php:159: $chkRes = $this->postJson('/api/v1/checkout', [
+Phase9EndToEndAuditTest.php:179: $payRes = $this->postJson('/api/v1/payments/create', [
+Phase9EndToEndAuditTest.php:207: $this->getJson('/api/v1/orders', $custHeaders)
+Phase9EndToEndAuditTest.php:212: $this->postJson('/api/v1/admin/shipments', [
+Phase9EndToEndAuditTest.php:220: $this->getJson("/api/v1/orders/{$orderNo}/shipments", $custHeaders)
+Phase9EndToEndAuditTest.php:229: $this->postJson('/api/v1/returns', [
+Phase9EndToEndAuditTest.php:237: $this->postJson("/api/v1/products/{$product->slug}/reviews", [
+Phase9EndToEndAuditTest.php:245: $this->postJson('/api/v1/auth/logout', [], $custHeaders)->assertStatus(200);
+Phase9EndToEndAuditTest.php:265: $this->postJson('/api/v1/admin/auth/login', [
+Phase9EndToEndAuditTest.php:271: $this->getJson('/api/v1/admin/dashboard', $custHeaders)->assertStatus(403);
+Phase9EndToEndAuditTest.php:274: $this->putJson('/api/v1/admin/settings', ['general' => ['storeName' => 'Hacked']], $custHeaders)->assertStatus(403);
+Phase9EndToEndAuditTest.php:277: $this->postJson('/api/v1/admin/promotions', ['code' => 'HACK50', 'discount_type' => 'percentage', 'value' => 50], $custHeaders)->assertStatus(403);
+Phase9EndToEndAuditTest.php:281: $dashRes = $this->getJson('/api/v1/admin/dashboard', $adminHeaders)->assertStatus(200);
+Phase9EndToEndAuditTest.php:294: $this->putJson('/api/v1/admin/settings', [
+Phase9EndToEndAuditTest.php:308: $pRes = $this->postJson('/api/v1/admin/promotions', [
+Phase9EndToEndAuditTest.php:317: $this->patchJson("/api/v1/admin/promotions/{$promoId}/toggle", [], $adminHeaders)
+Phase9EndToEndAuditTest.php:322: $this->deleteJson("/api/v1/admin/promotions/{$promoId}", [], $adminHeaders)->assertStatus(200);

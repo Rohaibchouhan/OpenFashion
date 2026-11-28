@@ -37,6 +37,10 @@ class PaymentService
         if ($idempotencyKey !== '') {
             $existingAttempt = Payment::where('idempotency_key', $idempotencyKey)->first();
             if ($existingAttempt) {
+                if ((string) $existingAttempt->order_id !== (string) $order->id) {
+                    throw new ConflictHttpException('Idempotency key is already associated with a different order.');
+                }
+
                 return [
                     'payment' => $existingAttempt,
                     'checkoutUrl' => $existingAttempt->checkout_url,
@@ -580,7 +584,11 @@ class PaymentService
 
             $totalCents = (int) round((float) $lockedOrder->total_amount * 100);
             $refundedCents = (int) round((float) $lockedOrder->refunded_amount * 100);
-            $remainingCents = max(0, $totalCents - $refundedCents);
+            $pendingRefundCents = (int) round((float) Refund::where('order_id', $lockedOrder->id)
+                ->where('status', 'pending')
+                ->lockForUpdate()
+                ->sum('amount') * 100);
+            $remainingCents = max(0, $totalCents - $refundedCents - $pendingRefundCents);
 
             if ($amountCents > $remainingCents) {
                 $remainingFormatted = number_format($remainingCents / 100, 2);
@@ -636,7 +644,9 @@ class PaymentService
             (string) $refund->idempotency_key
         );
 
-        return DB::transaction(function () use ($lockedOrder, $payment, $refund, $gatewayResult, $amountCents) {
+        $failedReason = null;
+
+        $resultRefund = DB::transaction(function () use ($lockedOrder, $payment, $refund, $gatewayResult, $amountCents, &$failedReason) {
             $orderRow = Order::where('id', $lockedOrder->id)->lockForUpdate()->firstOrFail();
             $paymentRow = Payment::where('id', $payment->id)->lockForUpdate()->firstOrFail();
             $refundRow = Refund::where('id', $refund->id)->lockForUpdate()->firstOrFail();
@@ -656,9 +666,8 @@ class PaymentService
                     "Refund {$refundRow->refund_reference} failed: {$failMsg}."
                 );
 
-                throw ValidationException::withMessages([
-                    'refund' => [$failMsg],
-                ]);
+                $failedReason = $failMsg;
+                return $refundRow;
             }
 
             $refundRow->update([
@@ -708,5 +717,13 @@ class PaymentService
 
             return $refundRow->fresh(['payment', 'processor']);
         });
+
+        if ($failedReason !== null) {
+            throw ValidationException::withMessages([
+                'refund' => [$failedReason],
+            ]);
+        }
+
+        return $resultRefund;
     }
 }
