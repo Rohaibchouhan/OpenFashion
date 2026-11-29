@@ -74,7 +74,7 @@ export default function CartPage() {
             Order Review
           </span>
           <h1 className="font-serif text-3xl sm:text-4xl text-on-surface font-normal tracking-tight">
-            Your Shopping Bag ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+            Your Shopping Bag ({`${itemCount} ${itemCount === 1 ? 'item' : 'items'}`})
           </h1>
         </div>
 

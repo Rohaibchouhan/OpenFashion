@@ -438,7 +438,7 @@ function TrackOrderContent() {
                   <div key={idx} className="p-4 flex items-center justify-between gap-4 text-xs">
                     <div className="flex items-center gap-3.5">
                       <div className="relative w-12 h-16 bg-surface-container rounded overflow-hidden shrink-0">
-                        <Image src={item.image} alt={item.name} fill className="object-cover" />
+                        <Image src={item.image} alt={item.name} fill sizes="48px" className="object-cover" />
                       </div>
                       <div>
                         <p className="font-serif font-medium text-sm text-on-surface">{item.name}</p>

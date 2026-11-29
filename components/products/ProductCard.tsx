@@ -134,7 +134,7 @@ export default function ProductCard({ product, className = '', viewMode = 'grid'
             </div>
 
             {product.colors && product.colors.length > 1 && (
-              <div className="flex items-center gap-1.5 mt-2.5">
+              <div className="flex items-center gap-0.5 mt-2">
                 {product.colors.map((c, i) => (
                   <button
                     key={c.name}
@@ -144,11 +144,17 @@ export default function ProductCard({ product, className = '', viewMode = 'grid'
                       setActiveColorIndex(i);
                     }}
                     title={c.name}
-                    className={`w-3.5 h-3.5 rounded-full border border-black/20 transition-all ${
-                      activeColorIndex === i ? 'ring-1 ring-black ring-offset-1 scale-110' : 'hover:scale-110 opacity-80'
-                    }`}
-                    style={{ backgroundColor: c.hex }}
-                  />
+                    aria-label={`Select color ${c.name}`}
+                    aria-pressed={activeColorIndex === i}
+                    className="w-6 h-6 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full border border-black/20 transition-all ${
+                        activeColorIndex === i ? 'ring-1 ring-black ring-offset-1 scale-110' : 'hover:scale-110 opacity-80'
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                    />
+                  </button>
                 ))}
                 <span className="text-[10px] text-secondary ml-1 font-light">
                   {product.colors.length} colors
@@ -264,20 +270,27 @@ export default function ProductCard({ product, className = '', viewMode = 'grid'
 
         {/* Color Indicators */}
         {product.colors && product.colors.length > 1 && (
-          <div className="flex items-center gap-1.5 mt-2.5">
+          <div className="flex items-center gap-0.5 mt-2">
             {product.colors.map((c, i) => (
               <button
                 key={c.name}
+                type="button"
                 onClick={(e) => {
                   e.preventDefault();
                   setActiveColorIndex(i);
                 }}
                 title={c.name}
-                className={`w-3.5 h-3.5 rounded-full border border-black/20 transition-all ${
-                  activeColorIndex === i ? 'ring-1 ring-black ring-offset-1 scale-110' : 'hover:scale-110 opacity-80'
-                }`}
-                style={{ backgroundColor: c.hex }}
-              />
+                aria-label={`Select color ${c.name}`}
+                aria-pressed={activeColorIndex === i}
+                className="w-6 h-6 rounded-full flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-1"
+              >
+                <span
+                  className={`w-3.5 h-3.5 rounded-full border border-black/20 transition-all ${
+                    activeColorIndex === i ? 'ring-1 ring-black ring-offset-1 scale-110' : 'hover:scale-110 opacity-80'
+                  }`}
+                  style={{ backgroundColor: c.hex }}
+                />
+              </button>
             ))}
             <span className="text-[10px] text-secondary ml-1 font-light">
               {product.colors.length} colors

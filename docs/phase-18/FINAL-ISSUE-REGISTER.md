@@ -1,0 +1,19 @@
+# VELORA — Final Consolidated Issue Register (Phase 18.1–18.7)
+
+| Issue ID | Phase | Module / Route | Severity | Root Cause & Description | Status | Fix Applied & Verification |
+| --- | --- | --- | --- | --- | --- | --- |
+| `BUG-17-05` | 18.1 | Storefront / `store/wishlist-store.ts` | Medium | Guests triggered `401` on `GET /api/v1/wishlist` on every mount. | **Fixed** | Added `velora_customer_logged_in` auth hint; guests hydrate locally (`0` guest `401`s in browser + `Phase13StorefrontApisTest`). |
+| `BUG-17-06` | 18.1 | Storefront / `ProductCard.tsx` | Medium | Swatch buttons (`14x14px`) failed `24x24px` target size. | **Fixed** | Wrapped swatch in `w-6 h-6` (`24x24px`) `<button>` with `aria-label`, `aria-pressed`, `focus-visible` ring. |
+| `BUG-17-07` | 18.1 | `/shop`, `/products/[slug]`, `/admin` | Medium | Duplicate initial GETs & `"Mock Dataset"` chart footer label. | **Fixed** | Guarded `setFilters`/`fetchDashboardData()` and updated chart label to link to `/admin/analytics` live telemetry. |
+| `BUG-17-08` | 18.1 | `/cart`, `/account`, `/shop`, `/search` | Low | Missing space in `(1 item)` and nested `<main>` landmarks. | **Fixed** | Fixed item count spacing and replaced inner `<main>` with `<section aria-label="...">`. |
+| `IMG-18-01` | 18.1 | Thumbnails (`track-order`, `checkout`, etc.) | Low | `<Image fill>` thumbnails missing explicit `sizes` prop. | **Fixed** | Added explicit `sizes` (`"48px"`, `"44px"`, `"64px"`). |
+| `RA-18.6-01` | 18.6 | `components/layout/Footer.tsx` | Medium | Footer column `<h4>` headings skipped `<h2>`/`<h3>` on `/checkout` & `/cart`. | **Fixed** | Changed footer column headings to `<h2>`, added `aria-label` on newsletter input, added `min-h-[24px]` on links. |
+| `RA-18.6-02` | 18.6 | `components/products/ProductFilters.tsx` | High | Filter headings used `<h4>` under `<h1>`; Min/Max price inputs lacked labels. | **Fixed** | Changed filter headings to `<h2>` and added `id`/`htmlFor`/`aria-label`; `/shop` A11y `93 -> 100`. |
+| `RA-18.6-03` | 18.6 | `tailwind.config.ts` (`/admin`) | High | `text-gold` (`#967540`) failed `4.5:1` contrast (`4.03:1`/`4.27:1`) on 8 admin nodes. | **Fixed** | Darkened `gold` token to `#826333`; `/admin` A11y `96 -> 100`. |
+| `RA-18.6-04` (`SF-18-01`) | 18.3 / 18.6 | `app/checkout/page.tsx` | Medium | Step 1 & Step 2 checkout inputs lacked `id`/`name`/`htmlFor` associations. | **Fixed** | Added `id`, `name`, and `htmlFor` associations; `/checkout` A11y `98 -> 100`. |
+| `RA-18.6-05` | 18.6 | `app/globals.css` | Medium | Missing `@media (prefers-reduced-motion: reduce)` and `:focus-visible` fallback. | **Fixed** | Added both rules to `app/globals.css`. |
+| `ADM-18-01` | 18.4 | `/admin/users` | Low | Subtitle still says `"(frontend demonstration)"` despite live MySQL API backing. | **Open** | Non-blocking copy string; APIs and RBAC are fully live. |
+| `ADM-18-02` | 18.4 | Secondary admin routes (`/admin/marketing`, `/notifications`, `/sales`, `/staff`, `/stores`, `/suppliers`, `/transfers`, `/vip`) | Low | Secondary sidebar pages are static/placeholder overview views rather than full CRUD modules. | **Open** | Documented as non-core secondary views. |
+| `RA-18.6-06` | 18.6 | `/shop` | Low | Lighthouse reported `CLS 0.102` during client-side product grid hydration. | **Open** | Minor layout shift above `0.10`; Accessibility/BP/SEO all `100`. |
+| `RA-18.6-07` | 18.6 | `/` Hero Carousel & Product Card Titles | Low | Hero slide dots (`8x6px` / `32x6px`) and card title links (`20px` height) are `< 24px` on `320px` mobile. | **Open** | Visual polish item; Lighthouse `/` Accessibility is `100`. |
+| `PAY-18-01` | 18.5 | Payment Gateway (`backend/.env`) | Low (Env Limitation) | `STRIPE_KEY` and `STRIPE_SECRET` are empty in `.env`, preventing live external Stripe hosted checkout redirect. | **Open (Env)** | Built-in `sandbox` driver, HMAC webhooks, and `Http::fake` Stripe tests all pass (`92/92`). |

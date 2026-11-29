@@ -90,7 +90,7 @@ export default function TestimonialsSection() {
               {/* Author footer */}
               <div className="pt-4 border-t border-surface-variant/40 flex items-center gap-3.5">
                 <div className="relative w-11 h-11 rounded-full overflow-hidden border border-surface-variant/70 shrink-0">
-                  <Image src={t.image} alt={t.author} fill className="object-cover" />
+                  <Image src={t.image} alt={t.author} fill sizes="44px" className="object-cover" />
                 </div>
                 <div>
                   <h3 className="font-serif text-sm font-medium text-on-surface">{t.author}</h3>

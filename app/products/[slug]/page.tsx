@@ -74,6 +74,12 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   const [reviewFeedback, setReviewFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   useEffect(() => {
+    if (!isLoaded) {
+      fetchCatalog();
+    }
+  }, [isLoaded, fetchCatalog]);
+
+  useEffect(() => {
     let isMounted = true;
     async function fetchProduct() {
       setLoading(true);
@@ -103,7 +109,6 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
       }
     }
     fetchProduct();
-    if (!isLoaded) fetchCatalog();
     serviceApi
       .getProductReviews(slug)
       .then((res) => {
@@ -119,7 +124,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
         // Keep embedded product reviews fallback
       });
     return () => { isMounted = false; };
-  }, [slug, isLoaded, fetchCatalog, getProductBySlug]);
+  }, [slug, getProductBySlug]);
 
   // Track & load Recently Viewed in localStorage
   useEffect(() => {

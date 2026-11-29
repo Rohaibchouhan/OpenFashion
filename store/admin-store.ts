@@ -675,6 +675,7 @@ export const useAdminStore = create<AdminStore>((set, get) => ({
 
   // Live Data Fetching
   fetchDashboardData: async () => {
+    if (get().isLoading) return;
     set({ isLoading: true });
     try {
       const [

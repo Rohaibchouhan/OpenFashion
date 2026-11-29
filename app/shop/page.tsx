@@ -40,15 +40,23 @@ function ShopContent() {
   });
 
   useEffect(() => {
-    setFilters((prev) => ({
-      ...prev,
-      category: initialCategory,
-      sortBy: initialFilter === 'sale' ? 'price-low' : initialFilter === 'new' ? 'newest' : prev.sortBy,
-    }));
+    const targetSort =
+      initialFilter === 'sale' ? 'price-low' : initialFilter === 'new' ? 'newest' : undefined;
+    setFilters((prev) => {
+      const nextSort = targetSort ?? prev.sortBy;
+      if (prev.category === initialCategory && prev.sortBy === nextSort) {
+        return prev;
+      }
+      return {
+        ...prev,
+        category: initialCategory,
+        sortBy: nextSort,
+      };
+    });
   }, [initialCategory, initialFilter]);
 
   useEffect(() => {
-    setCurrentPage(1);
+    setCurrentPage((prev) => (prev === 1 ? prev : 1));
   }, [filters, initialFilter]);
 
   useEffect(() => {
@@ -201,7 +209,7 @@ function ShopContent() {
           </aside>
 
           {/* Product Grid Area */}
-          <main className="lg:col-span-3">
+          <section aria-label="Product catalog" className="lg:col-span-3">
             <ActiveFilterChips
               filters={filters}
               setFilters={setFilters}
@@ -264,7 +272,7 @@ function ShopContent() {
                 ))}
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
 

@@ -208,7 +208,7 @@ export default function CartDrawer() {
                     <div key={item.itemKey} className="flex items-center justify-between gap-3 text-xs bg-white p-2.5 rounded border border-surface-variant/50">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div className="relative w-10 h-12 bg-surface-container rounded overflow-hidden shrink-0">
-                          <Image src={item.image} alt={item.name} fill className="object-cover" />
+                          <Image src={item.image} alt={item.name} fill sizes="64px" className="object-cover" />
                         </div>
                         <div className="truncate">
                           <p className="font-medium text-on-surface truncate">{item.name}</p>

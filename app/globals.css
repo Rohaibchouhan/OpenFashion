@@ -58,3 +58,25 @@
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out forwards;
 }
+
+/* Keyboard focus-visible indicator fallback */
+:focus-visible {
+  outline: 2px solid #1b1c1a;
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion preferences (WCAG 2.2) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

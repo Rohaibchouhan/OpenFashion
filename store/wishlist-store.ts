@@ -24,6 +24,30 @@ export interface WishlistStore {
   clearWishlist: () => Promise<void>;
 }
 
+const AUTH_HINT_KEY = 'velora_customer_logged_in';
+
+function hasCustomerAuthHint(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(AUTH_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setCustomerAuthHint(active: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (active) {
+      localStorage.setItem(AUTH_HINT_KEY, '1');
+    } else {
+      localStorage.removeItem(AUTH_HINT_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export const useWishlistStore = create<WishlistStore>()(
   persist(
     (set, get) => ({
@@ -37,9 +61,14 @@ export const useWishlistStore = create<WishlistStore>()(
 
       hydrateWishlist: async () => {
         if (get().isLoading) return;
+        if (!get().isAuthenticated && !hasCustomerAuthHint()) {
+          set({ isAuthenticated: false, hasHydrated: true, isLoading: false, error: null });
+          return;
+        }
         set({ isLoading: true, error: null });
         try {
           const res = await wishlistApi.getWishlist();
+          setCustomerAuthHint(true);
           set({
             items: res?.data?.items || [],
             isAuthenticated: true,
@@ -48,6 +77,7 @@ export const useWishlistStore = create<WishlistStore>()(
           });
         } catch (err: any) {
           if (err?.status === 401) {
+            setCustomerAuthHint(false);
             set({ isAuthenticated: false, hasHydrated: true, isLoading: false });
           } else {
             set({
@@ -64,6 +94,7 @@ export const useWishlistStore = create<WishlistStore>()(
         set({ isLoading: true, error: null });
         try {
           const res = await wishlistApi.syncWishlist(guestIds);
+          setCustomerAuthHint(true);
           set({
             items: res?.data?.items || [],
             isAuthenticated: true,
@@ -79,6 +110,7 @@ export const useWishlistStore = create<WishlistStore>()(
       },
 
       resetOnLogout: () => {
+        setCustomerAuthHint(false);
         set({
           items: [],
           isAuthenticated: false,

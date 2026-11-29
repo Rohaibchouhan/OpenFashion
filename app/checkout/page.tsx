@@ -433,10 +433,12 @@ export default function CheckoutPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    <label htmlFor="checkout-full-name" className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                       Full Legal Name
                     </label>
                     <input
+                      id="checkout-full-name"
+                      name="fullName"
                       type="text"
                       value={formData.fullName}
                       onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
@@ -447,10 +449,12 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    <label htmlFor="checkout-email" className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                       Email Address
                     </label>
                     <input
+                      id="checkout-email"
+                      name="email"
                       type="email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -461,10 +465,12 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    <label htmlFor="checkout-phone" className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                       Phone Number (For Courier Coordination)
                     </label>
                     <input
+                      id="checkout-phone"
+                      name="phone"
                       type="tel"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -488,10 +494,12 @@ export default function CheckoutPage() {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    <label htmlFor="checkout-country" className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                       Country / Region
                     </label>
                     <select
+                      id="checkout-country"
+                      name="country"
                       value={formData.country}
                       onChange={(e) => setFormData({ ...formData, country: e.target.value })}
                       className="w-full text-xs border border-surface-variant rounded p-3 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black cursor-pointer"
@@ -508,10 +516,12 @@ export default function CheckoutPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                    <label htmlFor="checkout-street" className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                       Street Address & Apartment
                     </label>
                     <input
+                      id="checkout-street"
+                      name="street"
                       type="text"
                       value={formData.street}
                       onChange={(e) => setFormData({ ...formData, street: e.target.value })}
@@ -523,10 +533,12 @@ export default function CheckoutPage() {
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                      <label htmlFor="checkout-city" className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                         City
                       </label>
                       <input
+                        id="checkout-city"
+                        name="city"
                         type="text"
                         value={formData.city}
                         onChange={(e) => setFormData({ ...formData, city: e.target.value })}
@@ -537,10 +549,12 @@ export default function CheckoutPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                      <label htmlFor="checkout-postal-code" className="block text-xs uppercase tracking-wider font-semibold text-on-surface mb-1.5">
                         Postal Code
                       </label>
                       <input
+                        id="checkout-postal-code"
+                        name="postalCode"
                         type="text"
                         value={formData.postalCode}
                         onChange={(e) => setFormData({ ...formData, postalCode: e.target.value })}
@@ -927,7 +941,7 @@ export default function CheckoutPage() {
               {items.map((item) => (
                 <div key={item.itemKey} className="flex gap-3 pt-3 first:pt-0">
                   <div className="relative w-14 h-16 bg-surface-container-low rounded overflow-hidden shrink-0 border border-surface-variant/40">
-                    <Image src={item.image} alt={item.name} fill className="object-cover" />
+                    <Image src={item.image} alt={item.name} fill sizes="64px" className="object-cover" />
                   </div>
                   <div className="flex-1 flex flex-col justify-between text-xs">
                     <div>

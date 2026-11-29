@@ -67,7 +67,7 @@ const config: Config = {
         'border-medium': '#D8D3CC',
         'primary-soft': '#2A2A2A',
         'secondary-dark': '#3D3934',
-        gold: '#967540',
+        gold: '#826333',
         'gold-light': '#F8F3EA',
         'gold-border': '#E5D7BE',
         'accent-green': '#2B6343',

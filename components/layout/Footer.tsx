@@ -63,6 +63,7 @@ export default function Footer() {
                 <form onSubmit={handleSubscribe} className="flex max-w-md">
                   <input
                     type="email"
+                    aria-label="Email address for Atelier Newsletter"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="ENTER YOUR EMAIL"
@@ -87,32 +88,32 @@ export default function Footer() {
 
           {/* Collections Column */}
           <div className="space-y-4">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-primary">
+            <h2 className="text-xs uppercase tracking-widest font-semibold text-primary">
               Collections
-            </h4>
-            <ul className="space-y-2.5 text-xs text-on-surface-variant font-light">
+            </h2>
+            <ul className="space-y-1.5 text-xs text-on-surface-variant font-light">
               <li>
-                <Link href="/shop" className="hover:text-primary transition-colors">
+                <Link href="/shop" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   All Collections
                 </Link>
               </li>
               <li>
-                <Link href="/categories/men" className="hover:text-primary transition-colors">
+                <Link href="/categories/men" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Men&apos;s Tailoring
                 </Link>
               </li>
               <li>
-                <Link href="/categories/women" className="hover:text-primary transition-colors">
+                <Link href="/categories/women" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Women&apos;s Silhouettes
                 </Link>
               </li>
               <li>
-                <Link href="/categories/footwear" className="hover:text-primary transition-colors">
+                <Link href="/categories/footwear" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Artisanal Footwear
                 </Link>
               </li>
               <li>
-                <Link href="/categories/accessories" className="hover:text-primary transition-colors">
+                <Link href="/categories/accessories" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Leather & Accessories
                 </Link>
               </li>
@@ -121,32 +122,32 @@ export default function Footer() {
 
           {/* Client Concierge Column */}
           <div className="space-y-4">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-primary">
+            <h2 className="text-xs uppercase tracking-widest font-semibold text-primary">
               Client Concierge
-            </h4>
-            <ul className="space-y-2.5 text-xs text-on-surface-variant font-light">
+            </h2>
+            <ul className="space-y-1.5 text-xs text-on-surface-variant font-light">
               <li>
-                <Link href="/account" className="hover:text-primary transition-colors">
+                <Link href="/account" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Customer Account
                 </Link>
               </li>
               <li>
-                <Link href="/track-order" className="hover:text-primary transition-colors">
+                <Link href="/track-order" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Track Consignment
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="hover:text-primary transition-colors">
+                <Link href="/contact" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Private Styling Consultation
                 </Link>
               </li>
               <li>
-                <Link href="/faq" className="hover:text-primary transition-colors">
+                <Link href="/faq" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   FAQ & Care Instructions
                 </Link>
               </li>
               <li>
-                <Link href="/about" className="hover:text-primary transition-colors">
+                <Link href="/about" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Maison Story & Craftsmanship
                 </Link>
               </li>
@@ -155,27 +156,27 @@ export default function Footer() {
 
           {/* Legal & Standards Column */}
           <div className="space-y-4">
-            <h4 className="text-xs uppercase tracking-widest font-semibold text-primary">
+            <h2 className="text-xs uppercase tracking-widest font-semibold text-primary">
               Standards & Legal
-            </h4>
-            <ul className="space-y-2.5 text-xs text-on-surface-variant font-light">
+            </h2>
+            <ul className="space-y-1.5 text-xs text-on-surface-variant font-light">
               <li>
-                <Link href="/shipping-policy" className="hover:text-primary transition-colors">
+                <Link href="/shipping-policy" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Complimentary Shipping
                 </Link>
               </li>
               <li>
-                <Link href="/returns" className="hover:text-primary transition-colors">
+                <Link href="/returns" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   30-Day Returns & Exchanges
                 </Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-primary transition-colors">
+                <Link href="/privacy" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms" className="hover:text-primary transition-colors">
+                <Link href="/terms" className="inline-flex items-center min-h-[24px] hover:text-primary transition-colors">
                   Terms & Conditions
                 </Link>
               </li>

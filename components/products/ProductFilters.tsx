@@ -218,9 +218,9 @@ export default function ProductFilters({
 
       {/* Gender Filter */}
       <div className="space-y-3">
-        <h4 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
+        <h2 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
           Department
-        </h4>
+        </h2>
         <div className="space-y-2">
           {genderOptions.map((opt) => (
             <label
@@ -244,9 +244,9 @@ export default function ProductFilters({
 
       {/* Category Filter */}
       <div className="space-y-3">
-        <h4 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
+        <h2 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
           Collection
-        </h4>
+        </h2>
         <div className="space-y-2">
           {categoryOptions.map((opt) => (
             <label
@@ -271,9 +271,9 @@ export default function ProductFilters({
       {/* Brand Filter (only rendered when catalog products have brand data) */}
       {brandOptions.length > 0 && (
         <div className="space-y-3">
-          <h4 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
+          <h2 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
             Brand
-          </h4>
+          </h2>
           <div className="space-y-2">
             {brandOptions.map((brand) => {
               const isSelected = (filters.brands || []).includes(brand);
@@ -301,16 +301,23 @@ export default function ProductFilters({
       {/* Price Range */}
       <div className="space-y-3">
         <div className="flex justify-between items-center text-xs">
-          <h4 className="uppercase tracking-wider font-semibold text-on-surface">Price Range</h4>
+          <h2 className="uppercase tracking-wider font-semibold text-on-surface">Price Range</h2>
           <span className="font-medium text-black">
             ${filters.priceRange[0]} – ${filters.priceRange[1]}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-secondary mb-1">Min ($)</label>
+            <label
+              htmlFor={isMobile ? 'mobile-filter-min-price' : 'filter-min-price'}
+              className="block text-[10px] uppercase tracking-wider text-secondary mb-1"
+            >
+              Min ($)
+            </label>
             <input
+              id={isMobile ? 'mobile-filter-min-price' : 'filter-min-price'}
               type="number"
+              aria-label="Minimum price"
               min={0}
               max={filters.priceRange[1]}
               value={filters.priceRange[0]}
@@ -319,9 +326,16 @@ export default function ProductFilters({
             />
           </div>
           <div>
-            <label className="block text-[10px] uppercase tracking-wider text-secondary mb-1">Max ($)</label>
+            <label
+              htmlFor={isMobile ? 'mobile-filter-max-price' : 'filter-max-price'}
+              className="block text-[10px] uppercase tracking-wider text-secondary mb-1"
+            >
+              Max ($)
+            </label>
             <input
+              id={isMobile ? 'mobile-filter-max-price' : 'filter-max-price'}
               type="number"
+              aria-label="Maximum price"
               min={filters.priceRange[0]}
               max={1500}
               value={filters.priceRange[1]}
@@ -350,9 +364,9 @@ export default function ProductFilters({
       {colorOptions.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
+            <h2 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
               Color Palette
-            </h4>
+            </h2>
             {filters.colors.length > 0 && (
               <button
                 type="button"
@@ -389,9 +403,9 @@ export default function ProductFilters({
       {showClothingSizes && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
+            <h2 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
               Clothing Sizes
-            </h4>
+            </h2>
             {filters.sizes.length > 0 && (
               <button
                 type="button"
@@ -428,9 +442,9 @@ export default function ProductFilters({
       {/* Footwear Sizes */}
       {showFootwearSizes && (
         <div className="space-y-3">
-          <h4 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
+          <h2 className="text-xs uppercase tracking-wider font-semibold text-on-surface">
             Footwear Sizes
-          </h4>
+          </h2>
           <div className="flex flex-wrap gap-1.5">
             {footwearSizes.map((size) => {
               const isSelected = filters.sizes.includes(size);

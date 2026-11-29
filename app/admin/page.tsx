@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useAdminStore } from '@/store/admin-store';
 import {
   DollarSign,
@@ -30,15 +29,7 @@ export default function AdminOverviewPage() {
     reviews,
     openOrderDrawer,
     triggerToast,
-    fetchDashboardData,
-    isLoaded,
   } = useAdminStore();
-
-  useEffect(() => {
-    if (!isLoaded) {
-      fetchDashboardData();
-    }
-  }, [isLoaded, fetchDashboardData]);
 
   const currentKpi = kpis[activePeriod] || kpis['30d'];
   const recentOrders = orders.slice(0, 5);
@@ -320,8 +311,10 @@ export default function AdminOverviewPage() {
             </div>
 
             <div className="mt-3 flex items-center justify-between text-[11.5px] text-tertiary">
-              <span>Simulated storefront metrics for the selected period</span>
-              <span>Mock Dataset</span>
+              <span>Sample demonstration series — live MySQL telemetry available in Analytics</span>
+              <Link href="/admin/analytics" className="text-gold hover:underline font-medium">
+                Sample Demo Data • View Live Analytics →
+              </Link>
             </div>
           </div>
         </div>

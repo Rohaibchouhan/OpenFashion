@@ -15,15 +15,19 @@ import {
   RotateCcw,
   Bell,
   MessageSquare,
+  Star,
+  Trash2,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
-import { authApi, checkoutApi, serviceApi } from '@/lib/api';
-import { useWishlistStore } from '@/store/wishlist-store';
+import { authApi, checkoutApi, productsApi, serviceApi } from '@/lib/api';
+import { useWishlistStore, setCustomerAuthHint } from '@/store/wishlist-store';
 import type {
   CustomerExchangeRecord,
   CustomerNotificationRecord,
   SupportTicketRecord,
 } from '@/lib/api/service';
-import type { ReturnRequest } from '@/types';
+import type { Product, ReturnRequest } from '@/types';
 import { useWishlist } from '@/hooks/use-wishlist';
 import { formatCurrency, formatDate } from '@/lib/utils/format';
 import Breadcrumbs from '@/components/common/Breadcrumbs';
@@ -93,15 +97,75 @@ export default function AccountPage() {
   const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileFeedback, setProfileFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-  const [activeTab, setActiveTab] = useState<'orders' | 'returns' | 'notifications' | 'support' | 'addresses' | 'profile' | 'settings'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'returns' | 'reviews' | 'notifications' | 'support' | 'addresses' | 'profile' | 'settings'>('orders');
   const [orderActionFeedback, setOrderActionFeedback] = useState<string | null>(null);
   const [busyOrderId, setBusyOrderId] = useState<string | null>(null);
   const [customerReturns, setCustomerReturns] = useState<ReturnRequest[]>([]);
   const [customerExchanges, setCustomerExchanges] = useState<CustomerExchangeRecord[]>([]);
+  const [customerReviews, setCustomerReviews] = useState<Array<{
+    id: number | string;
+    productId?: string;
+    productName?: string;
+    productSlug?: string;
+    rating: number;
+    title?: string;
+    content: string;
+    status?: string;
+    createdAt?: string;
+  }>>([]);
   const [customerNotifications, setCustomerNotifications] = useState<CustomerNotificationRecord[]>([]);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
   const [supportTickets, setSupportTickets] = useState<SupportTicketRecord[]>([]);
   const [serviceFeedback, setServiceFeedback] = useState<string | null>(null);
+  // Address management state
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [addressForm, setAddressForm] = useState({
+    title: 'Home',
+    full_name: '',
+    phone: '',
+    street: '',
+    city: '',
+    state: '',
+    postal_code: '',
+    country: 'United States',
+    is_default: false,
+  });
+  const [addressErrors, setAddressErrors] = useState<Record<string, string>>({});
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [busyAddressId, setBusyAddressId] = useState<string | number | null>(null);
+  const [addressFeedback, setAddressFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  // Password change state
+  const [passwordForm, setPasswordForm] = useState({
+    current_password: '',
+    password: '',
+    password_confirmation: '',
+  });
+  const [showPasswordFields, setShowPasswordFields] = useState({
+    current: false,
+    next: false,
+    confirm: false,
+  });
+  const [passwordErrors, setPasswordErrors] = useState<Record<string, string>>({});
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [passwordFeedback, setPasswordFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  // Exchange form state
+  const [exchangeProducts, setExchangeProducts] = useState<Product[]>([]);
+  const [exchangeForm, setExchangeForm] = useState({
+    orderNumber: '',
+    orderItemId: '',
+    replacementProductId: '',
+    replacementVariantId: '',
+    quantity: 1,
+    reason: 'wrong_size',
+    customerNotes: '',
+  });
+  const [isSubmittingExchange, setIsSubmittingExchange] = useState(false);
+  // Review management state
+  const [editingReviewId, setEditingReviewId] = useState<string | number | null>(null);
+  const [editReviewForm, setEditReviewForm] = useState({ rating: 5, title: '', content: '' });
+  const [isSavingReview, setIsSavingReview] = useState(false);
+  const [busyReviewId, setBusyReviewId] = useState<string | number | null>(null);
+  const [reviewActionFeedback, setReviewActionFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [returnForm, setReturnForm] = useState({
     orderNumber: '',
     orderItemId: '',
@@ -123,6 +187,21 @@ export default function AccountPage() {
           ? {
               ...prev,
               orders: list as unknown as AccountUser['orders'],
+            }
+          : prev
+      );
+    }
+  };
+
+  const refreshAddresses = async () => {
+    const meRes = await authApi.getMe().catch(() => null);
+    const u = meRes?.data?.user || meRes?.user;
+    if (u && Array.isArray(u.addresses)) {
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              addresses: u.addresses as unknown as AccountUser['addresses'],
             }
           : prev
       );
@@ -169,6 +248,10 @@ export default function AccountPage() {
         const u = meRes?.data?.user || meRes?.user;
 
         if (u) {
+          setCustomerAuthHint(true);
+          if (!useWishlistStore.getState().isAuthenticated) {
+            useWishlistStore.getState().hydrateWishlist();
+          }
           const ordersRes = await checkoutApi.getOrders().catch(() => {
             setOrdersError('Unable to load your order history right now.');
             return null;
@@ -196,19 +279,23 @@ export default function AccountPage() {
             phone: loadedUser.phone || '',
           });
 
-          const [retRes, excRes, notifRes, supRes] = await Promise.all([
+          const [retRes, excRes, revRes, notifRes, supRes, prodRes] = await Promise.all([
             serviceApi.getMyReturns().catch(() => null),
             serviceApi.getMyExchanges().catch(() => null),
+            serviceApi.getMyReviews().catch(() => null),
             serviceApi.getNotifications().catch(() => null),
             serviceApi.getMySupportRequests().catch(() => null),
+            productsApi.getProducts({ per_page: 100 }).catch(() => null),
           ]);
           if (retRes?.data?.returns) setCustomerReturns(retRes.data.returns);
           if (excRes?.data?.exchanges) setCustomerExchanges(excRes.data.exchanges);
+          if (revRes?.data?.reviews) setCustomerReviews(revRes.data.reviews);
           if (notifRes?.data?.notifications) {
             setCustomerNotifications(notifRes.data.notifications);
             setUnreadNotificationsCount(notifRes.data.unreadCount ?? 0);
           }
           if (supRes?.data?.supportRequests) setSupportTickets(supRes.data.supportRequests);
+          if (Array.isArray(prodRes?.data)) setExchangeProducts(prodRes.data);
         }
       } catch {
         // Leave user as null when unauthenticated or session expired
@@ -393,6 +480,21 @@ export default function AccountPage() {
             </button>
 
             <button
+              onClick={() => setActiveTab('reviews')}
+              className={`w-full flex items-center justify-between p-3 rounded font-medium transition-colors ${
+                activeTab === 'reviews'
+                  ? 'bg-primary text-white'
+                  : 'text-on-surface hover:bg-surface-container'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                <Star className="w-4 h-4" />
+                <span>My Reviews</span>
+              </div>
+              <span className="text-[11px] opacity-80">{customerReviews.length}</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('notifications')}
               className={`w-full flex items-center justify-between p-3 rounded font-medium transition-colors ${
                 activeTab === 'notifications'
@@ -428,7 +530,7 @@ export default function AccountPage() {
           </aside>
 
           {/* Tab Content Body (9 cols) */}
-          <main className="lg:col-span-9 bg-white rounded-lg border border-surface-variant/50 p-6 sm:p-8 shadow-xs">
+          <section aria-label="Account content" className="lg:col-span-9 bg-white rounded-lg border border-surface-variant/50 p-6 sm:p-8 shadow-xs">
             {/* ORDERS TAB */}
             {activeTab === 'orders' && (
               <div className="space-y-6">
@@ -668,12 +770,236 @@ export default function AccountPage() {
             {/* ADDRESSES TAB */}
             {activeTab === 'addresses' && (
               <div className="space-y-6">
-                <div className="flex justify-between items-center">
+                <div className="flex flex-wrap justify-between items-center gap-3">
                   <div>
                     <h2 className="font-serif text-xl font-medium text-on-surface">Saved Destinations</h2>
-                    <p className="text-xs text-secondary font-light mt-0.5">Saved delivery addresses from checkout appear here.</p>
+                    <p className="text-xs text-secondary font-light mt-0.5">Manage your delivery addresses and default shipping destination.</p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAddressForm((prev) => !prev);
+                      setAddressErrors({});
+                      setAddressFeedback(null);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary hover:bg-[#252525] text-white text-[11px] uppercase tracking-wider font-semibold transition-colors"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{showAddressForm ? 'Close Form' : 'Add Address'}</span>
+                  </button>
                 </div>
+
+                {addressFeedback && (
+                  <div
+                    role="status"
+                    className={`p-3 rounded border text-xs ${
+                      addressFeedback.type === 'success'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-rose-200 bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {addressFeedback.message}
+                  </div>
+                )}
+
+                {showAddressForm && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const errs: Record<string, string> = {};
+                      if (!addressForm.title.trim()) errs.title = 'Address label is required';
+                      if (!addressForm.full_name.trim()) errs.full_name = 'Full name is required';
+                      if (!addressForm.street.trim()) errs.street = 'Street address is required';
+                      if (!addressForm.city.trim()) errs.city = 'City is required';
+                      if (!addressForm.postal_code.trim()) errs.postal_code = 'Postal code is required';
+                      if (!addressForm.country.trim()) errs.country = 'Country is required';
+                      setAddressErrors(errs);
+                      if (Object.keys(errs).length > 0 || isSavingAddress) return;
+
+                      setIsSavingAddress(true);
+                      setAddressFeedback(null);
+                      try {
+                        await authApi.addAddress({
+                          title: addressForm.title.trim(),
+                          full_name: addressForm.full_name.trim(),
+                          phone: addressForm.phone.trim() || null,
+                          street: addressForm.street.trim(),
+                          city: addressForm.city.trim(),
+                          state: addressForm.state.trim() || null,
+                          postal_code: addressForm.postal_code.trim(),
+                          country: addressForm.country.trim(),
+                          is_default: addressForm.is_default,
+                        });
+                        await refreshAddresses();
+                        setAddressForm({
+                          title: 'Home',
+                          full_name: user.name || '',
+                          phone: user.phone || '',
+                          street: '',
+                          city: '',
+                          state: '',
+                          postal_code: '',
+                          country: 'United States',
+                          is_default: false,
+                        });
+                        setShowAddressForm(false);
+                        setAddressFeedback({ type: 'success', message: 'Delivery address saved successfully.' });
+                      } catch (err: any) {
+                        if (err?.errors && typeof err.errors === 'object') {
+                          const mapped: Record<string, string> = {};
+                          for (const [k, v] of Object.entries(err.errors)) {
+                            if (Array.isArray(v) && v[0]) mapped[k] = String(v[0]);
+                          }
+                          setAddressErrors(mapped);
+                        }
+                        setAddressFeedback({ type: 'error', message: err?.message || 'Unable to save address.' });
+                      } finally {
+                        setIsSavingAddress(false);
+                      }
+                    }}
+                    className="p-5 rounded-lg border border-surface-variant bg-surface-container-low/50 space-y-4 text-xs"
+                  >
+                    <h3 className="font-serif text-base font-medium text-on-surface">New Delivery Address</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="addr-title" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          Address Label *
+                        </label>
+                        <input
+                          id="addr-title"
+                          type="text"
+                          value={addressForm.title}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, title: e.target.value }))}
+                          placeholder="e.g. Home, Atelier, Office"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                        {addressErrors.title && <p className="text-rose-600 mt-1">{addressErrors.title}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="addr-fullname" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          Recipient Full Name *
+                        </label>
+                        <input
+                          id="addr-fullname"
+                          type="text"
+                          value={addressForm.full_name}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, full_name: e.target.value }))}
+                          placeholder="Full name"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                        {addressErrors.full_name && <p className="text-rose-600 mt-1">{addressErrors.full_name}</p>}
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="addr-street" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          Street Address *
+                        </label>
+                        <input
+                          id="addr-street"
+                          type="text"
+                          value={addressForm.street}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, street: e.target.value }))}
+                          placeholder="Street, apartment, suite"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                        {addressErrors.street && <p className="text-rose-600 mt-1">{addressErrors.street}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="addr-city" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          City *
+                        </label>
+                        <input
+                          id="addr-city"
+                          type="text"
+                          value={addressForm.city}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, city: e.target.value }))}
+                          placeholder="City"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                        {addressErrors.city && <p className="text-rose-600 mt-1">{addressErrors.city}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="addr-state" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          State / Province
+                        </label>
+                        <input
+                          id="addr-state"
+                          type="text"
+                          value={addressForm.state}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, state: e.target.value }))}
+                          placeholder="Optional"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="addr-postal" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          Postal Code *
+                        </label>
+                        <input
+                          id="addr-postal"
+                          type="text"
+                          value={addressForm.postal_code}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, postal_code: e.target.value }))}
+                          placeholder="Postal code"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                        {addressErrors.postal_code && <p className="text-rose-600 mt-1">{addressErrors.postal_code}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="addr-country" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          Country *
+                        </label>
+                        <input
+                          id="addr-country"
+                          type="text"
+                          value={addressForm.country}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, country: e.target.value }))}
+                          placeholder="Country"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                        {addressErrors.country && <p className="text-rose-600 mt-1">{addressErrors.country}</p>}
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label htmlFor="addr-phone" className="block uppercase tracking-wider font-semibold text-on-surface mb-1">
+                          Phone Number
+                        </label>
+                        <input
+                          id="addr-phone"
+                          type="tel"
+                          value={addressForm.phone}
+                          onChange={(e) => setAddressForm((prev) => ({ ...prev, phone: e.target.value }))}
+                          placeholder="+1 555 010 9988"
+                          className="w-full border border-surface-variant rounded p-2.5 bg-white focus:outline-none focus:border-black"
+                        />
+                        {addressErrors.phone && <p className="text-rose-600 mt-1">{addressErrors.phone}</p>}
+                      </div>
+                    </div>
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={addressForm.is_default}
+                        onChange={(e) => setAddressForm((prev) => ({ ...prev, is_default: e.target.checked }))}
+                        className="accent-black w-4 h-4"
+                      />
+                      <span className="text-on-surface font-medium">Set as default delivery address</span>
+                    </label>
+                    <div className="flex items-center gap-3 pt-1">
+                      <button
+                        type="submit"
+                        disabled={isSavingAddress}
+                        className="bg-primary hover:bg-[#252525] text-white px-5 py-2 rounded uppercase tracking-wider font-semibold disabled:opacity-60"
+                      >
+                        {isSavingAddress ? 'Saving...' : 'Save Address'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setShowAddressForm(false)}
+                        className="px-4 py-2 rounded border border-surface-variant text-secondary hover:text-black"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 {user.addresses.length === 0 ? (
                   <div className="py-10 text-center space-y-2 border border-dashed border-surface-variant rounded-lg bg-surface-container-low/40">
@@ -685,26 +1011,75 @@ export default function AccountPage() {
                     {user.addresses.map((addr) => (
                       <div
                         key={addr.id}
-                        className={`p-5 rounded border ${
+                        className={`p-5 rounded border flex flex-col justify-between gap-3 ${
                           addr.isDefault
                             ? 'border-black bg-surface-container-low'
                             : 'border-surface-variant bg-white'
                         }`}
                       >
-                        <div className="flex justify-between items-center mb-2">
-                          <span className="font-serif font-medium text-sm text-on-surface">{addr.title}</span>
-                          {addr.isDefault && (
-                            <span className="text-[10px] bg-black text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider">
-                              Default
-                            </span>
-                          )}
+                        <div>
+                          <div className="flex justify-between items-center mb-2">
+                            <span className="font-serif font-medium text-sm text-on-surface">{addr.title}</span>
+                            {addr.isDefault && (
+                              <span className="text-[10px] bg-black text-white px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                                Default
+                              </span>
+                            )}
+                          </div>
+                          <p className="font-medium text-on-surface">{addr.fullName}</p>
+                          <p className="text-secondary font-light">{addr.street}</p>
+                          <p className="text-secondary font-light">
+                            {addr.city}{addr.state ? `, ${addr.state}` : ''} {addr.postalCode}, {addr.country}
+                          </p>
+                          {addr.phone && <p className="text-secondary font-light mt-1">Tel: {addr.phone}</p>}
                         </div>
-                        <p className="font-medium text-on-surface">{addr.fullName}</p>
-                        <p className="text-secondary font-light">{addr.street}</p>
-                        <p className="text-secondary font-light">
-                          {addr.city}{addr.state ? `, ${addr.state}` : ''} {addr.postalCode}, {addr.country}
-                        </p>
-                        {addr.phone && <p className="text-secondary font-light mt-1">Tel: {addr.phone}</p>}
+
+                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-surface-variant/40">
+                          {!addr.isDefault && (
+                            <button
+                              type="button"
+                              disabled={busyAddressId === addr.id}
+                              onClick={async () => {
+                                setBusyAddressId(addr.id);
+                                setAddressFeedback(null);
+                                try {
+                                  await authApi.setDefaultAddress(addr.id);
+                                  await refreshAddresses();
+                                  setAddressFeedback({ type: 'success', message: `${addr.title} set as default address.` });
+                                } catch (err: any) {
+                                  setAddressFeedback({ type: 'error', message: err?.message || 'Unable to set default address.' });
+                                } finally {
+                                  setBusyAddressId(null);
+                                }
+                              }}
+                              className="px-3 py-1 rounded border border-surface-variant hover:border-black text-[11px] font-semibold text-on-surface disabled:opacity-50"
+                            >
+                              {busyAddressId === addr.id ? 'Updating...' : 'Set as Default'}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={busyAddressId === addr.id}
+                            onClick={async () => {
+                              if (!window.confirm(`Delete saved address "${addr.title}"?`)) return;
+                              setBusyAddressId(addr.id);
+                              setAddressFeedback(null);
+                              try {
+                                await authApi.deleteAddress(addr.id);
+                                await refreshAddresses();
+                                setAddressFeedback({ type: 'success', message: 'Address deleted.' });
+                              } catch (err: any) {
+                                setAddressFeedback({ type: 'error', message: err?.message || 'Unable to delete address.' });
+                              } finally {
+                                setBusyAddressId(null);
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 px-3 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-semibold disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -813,6 +1188,156 @@ export default function AccountPage() {
                     {isSavingProfile ? 'Saving...' : 'Save Changes'}
                   </button>
                 </form>
+
+                {/* Change Password Form */}
+                <div className="pt-8 border-t border-surface-variant/60 space-y-4">
+                  <div>
+                    <h3 className="font-serif text-lg font-medium text-on-surface">Security &amp; Password</h3>
+                    <p className="text-xs text-secondary font-light mt-0.5">
+                      Update your password. Use at least 8 characters including letters and numbers.
+                    </p>
+                  </div>
+
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const errs: Record<string, string> = {};
+                      if (!passwordForm.current_password) {
+                        errs.current_password = 'Current password is required';
+                      }
+                      if (passwordForm.password.length < 8 || !/[A-Za-z]/.test(passwordForm.password) || !/[0-9]/.test(passwordForm.password)) {
+                        errs.password = 'New password must be at least 8 characters with letters and numbers';
+                      } else if (passwordForm.password === passwordForm.current_password) {
+                        errs.password = 'New password must differ from current password';
+                      }
+                      if (passwordForm.password !== passwordForm.password_confirmation) {
+                        errs.password_confirmation = 'Password confirmation does not match';
+                      }
+                      setPasswordErrors(errs);
+                      if (Object.keys(errs).length > 0 || isChangingPassword) return;
+
+                      setIsChangingPassword(true);
+                      setPasswordFeedback(null);
+                      try {
+                        await authApi.changePassword({
+                          current_password: passwordForm.current_password,
+                          password: passwordForm.password,
+                          password_confirmation: passwordForm.password_confirmation,
+                        });
+                        setPasswordForm({ current_password: '', password: '', password_confirmation: '' });
+                        setPasswordFeedback({ type: 'success', message: 'Password updated successfully.' });
+                      } catch (err: any) {
+                        if (err?.errors && typeof err.errors === 'object') {
+                          const mapped: Record<string, string> = {};
+                          for (const [k, v] of Object.entries(err.errors)) {
+                            if (Array.isArray(v) && v[0]) mapped[k] = String(v[0]);
+                          }
+                          setPasswordErrors(mapped);
+                        }
+                        setPasswordFeedback({ type: 'error', message: err?.message || 'Unable to update password.' });
+                      } finally {
+                        setIsChangingPassword(false);
+                      }
+                    }}
+                    className="space-y-4 text-xs"
+                  >
+                    {passwordFeedback && (
+                      <div
+                        role="status"
+                        className={`p-3 rounded border ${
+                          passwordFeedback.type === 'success'
+                            ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                            : 'border-rose-200 bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {passwordFeedback.message}
+                      </div>
+                    )}
+
+                    <div>
+                      <label htmlFor="pwd-current" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                        Current Password *
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="pwd-current"
+                          type={showPasswordFields.current ? 'text' : 'password'}
+                          value={passwordForm.current_password}
+                          onChange={(e) => setPasswordForm((prev) => ({ ...prev, current_password: e.target.value }))}
+                          autoComplete="current-password"
+                          className="w-full border border-surface-variant rounded p-3 pr-10 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPasswordFields((prev) => ({ ...prev, current: !prev.current }))}
+                          aria-label={showPasswordFields.current ? 'Hide current password' : 'Show current password'}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-black"
+                        >
+                          {showPasswordFields.current ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      {passwordErrors.current_password && <p className="text-xs text-rose-600 mt-1">{passwordErrors.current_password}</p>}
+                    </div>
+
+                    <div>
+                      <label htmlFor="pwd-new" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                        New Password *
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="pwd-new"
+                          type={showPasswordFields.next ? 'text' : 'password'}
+                          value={passwordForm.password}
+                          onChange={(e) => setPasswordForm((prev) => ({ ...prev, password: e.target.value }))}
+                          autoComplete="new-password"
+                          className="w-full border border-surface-variant rounded p-3 pr-10 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPasswordFields((prev) => ({ ...prev, next: !prev.next }))}
+                          aria-label={showPasswordFields.next ? 'Hide new password' : 'Show new password'}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-black"
+                        >
+                          {showPasswordFields.next ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      {passwordErrors.password && <p className="text-xs text-rose-600 mt-1">{passwordErrors.password}</p>}
+                    </div>
+
+                    <div>
+                      <label htmlFor="pwd-confirm" className="block uppercase tracking-wider font-semibold text-on-surface mb-1.5">
+                        Confirm New Password *
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="pwd-confirm"
+                          type={showPasswordFields.confirm ? 'text' : 'password'}
+                          value={passwordForm.password_confirmation}
+                          onChange={(e) => setPasswordForm((prev) => ({ ...prev, password_confirmation: e.target.value }))}
+                          autoComplete="new-password"
+                          className="w-full border border-surface-variant rounded p-3 pr-10 bg-surface-container-low focus:bg-white focus:outline-none focus:border-black"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPasswordFields((prev) => ({ ...prev, confirm: !prev.confirm }))}
+                          aria-label={showPasswordFields.confirm ? 'Hide password confirmation' : 'Show password confirmation'}
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-black"
+                        >
+                          {showPasswordFields.confirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      {passwordErrors.password_confirmation && <p className="text-xs text-rose-600 mt-1">{passwordErrors.password_confirmation}</p>}
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isChangingPassword}
+                      className="bg-primary hover:bg-[#252525] text-white px-6 py-2.5 rounded uppercase tracking-wider font-semibold disabled:opacity-60"
+                    >
+                      {isChangingPassword ? 'Updating Password...' : 'Change Password'}
+                    </button>
+                  </form>
+                </div>
               </div>
             )}
 
@@ -1050,11 +1575,181 @@ export default function AccountPage() {
                   )}
                 </div>
 
-                {/* Exchanges List */}
-                <div className="space-y-3 pt-2 border-t border-surface-variant/50">
+                {/* Exchanges List & Initiation */}
+                <div className="space-y-4 pt-4 border-t border-surface-variant/50">
                   <h3 className="font-semibold text-on-surface uppercase tracking-wider text-[11px]">
                     Exchange Requests ({customerExchanges.length})
                   </h3>
+
+                  {user.orders.some((o) => o.status === 'Delivered') && (
+                    <form
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        if (isSubmittingExchange) return;
+                        setServiceFeedback(null);
+                        if (!exchangeForm.orderNumber || !exchangeForm.orderItemId || !exchangeForm.replacementProductId) {
+                          setServiceFeedback('Please select a delivered order, item, and replacement product.');
+                          return;
+                        }
+                        setIsSubmittingExchange(true);
+                        try {
+                          const res = await serviceApi.createExchange({
+                            order_number: exchangeForm.orderNumber,
+                            order_item_id: Number(exchangeForm.orderItemId),
+                            replacement_product_id: exchangeForm.replacementProductId,
+                            ...(exchangeForm.replacementVariantId && !Number.isNaN(Number(exchangeForm.replacementVariantId))
+                              ? { replacement_variant_id: Number(exchangeForm.replacementVariantId) }
+                              : {}),
+                            quantity: Math.max(1, exchangeForm.quantity),
+                            reason: exchangeForm.reason,
+                            customer_notes: exchangeForm.customerNotes.trim() || undefined,
+                          });
+                          if (res?.data?.exchange) {
+                            setCustomerExchanges((prev) => [res.data!.exchange, ...prev]);
+                            setServiceFeedback(`Exchange request ${res.data.exchange.id} submitted.`);
+                            setExchangeForm({
+                              orderNumber: '',
+                              orderItemId: '',
+                              replacementProductId: '',
+                              replacementVariantId: '',
+                              quantity: 1,
+                              reason: 'wrong_size',
+                              customerNotes: '',
+                            });
+                          }
+                        } catch (err: any) {
+                          setServiceFeedback(err?.message || 'Unable to submit exchange request.');
+                        } finally {
+                          setIsSubmittingExchange(false);
+                        }
+                      }}
+                      className="p-4 border border-surface-variant/60 rounded-lg bg-surface-container-low/40 space-y-3"
+                    >
+                      <h4 className="font-semibold text-on-surface uppercase tracking-wider text-[11px]">
+                        Request Exchange from Delivered Order
+                      </h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <select
+                          aria-label="Delivered order for exchange"
+                          value={exchangeForm.orderNumber}
+                          onChange={(e) => {
+                            const ordNo = e.target.value;
+                            const ord = user.orders.find((o) => (o.orderNumber || o.id) === ordNo);
+                            const firstItem = ord?.items?.[0];
+                            const firstProd = exchangeProducts.find((p) => p.name === firstItem?.name) || exchangeProducts[0];
+                            setExchangeForm((prev) => ({
+                              ...prev,
+                              orderNumber: ordNo,
+                              orderItemId: firstItem?.id ? String(firstItem.id) : '',
+                              replacementProductId: firstProd?.id ? String(firstProd.id) : '',
+                              replacementVariantId: firstProd?.variants?.[0]?.id ? String(firstProd.variants[0].id) : '',
+                            }));
+                          }}
+                          className="border border-surface-variant rounded p-2 bg-white"
+                        >
+                          <option value="">Select Delivered Order</option>
+                          {user.orders
+                            .filter((o) => o.status === 'Delivered')
+                            .map((o) => {
+                              const ordNo = o.orderNumber || o.id;
+                              return (
+                                <option key={ordNo} value={ordNo}>
+                                  {ordNo} ({formatCurrency(o.total)})
+                                </option>
+                              );
+                            })}
+                        </select>
+
+                        <select
+                          aria-label="Order item to exchange"
+                          value={exchangeForm.orderItemId}
+                          onChange={(e) => setExchangeForm((prev) => ({ ...prev, orderItemId: e.target.value }))}
+                          className="border border-surface-variant rounded p-2 bg-white"
+                        >
+                          <option value="">Select Order Item</option>
+                          {(user.orders.find((o) => (o.orderNumber || o.id) === exchangeForm.orderNumber)?.items || []).map((it) => (
+                            <option key={String(it.id)} value={String(it.id)}>
+                              {it.name} (Qty {it.quantity})
+                            </option>
+                          ))}
+                        </select>
+
+                        <select
+                          aria-label="Replacement product"
+                          value={exchangeForm.replacementProductId}
+                          onChange={(e) => {
+                            const prodId = e.target.value;
+                            const prod = exchangeProducts.find((p) => String(p.id) === prodId);
+                            setExchangeForm((prev) => ({
+                              ...prev,
+                              replacementProductId: prodId,
+                              replacementVariantId: prod?.variants?.[0]?.id ? String(prod.variants[0].id) : '',
+                            }));
+                          }}
+                          className="border border-surface-variant rounded p-2 bg-white"
+                        >
+                          <option value="">Select Replacement Product</option>
+                          {exchangeProducts.map((p) => (
+                            <option key={String(p.id)} value={String(p.id)}>
+                              {p.name} ({formatCurrency(p.price)})
+                            </option>
+                          ))}
+                        </select>
+
+                        <select
+                          aria-label="Replacement variant"
+                          value={exchangeForm.replacementVariantId}
+                          onChange={(e) => setExchangeForm((prev) => ({ ...prev, replacementVariantId: e.target.value }))}
+                          className="border border-surface-variant rounded p-2 bg-white"
+                        >
+                          <option value="">Select Size / Color Variant</option>
+                          {(exchangeProducts.find((p) => String(p.id) === exchangeForm.replacementProductId)?.variants || []).map((v) => {
+                            const vStock = v.stock ?? 0;
+                            return (
+                              <option key={String(v.id)} value={String(v.id)} disabled={vStock <= 0}>
+                                {[v.color, v.size].filter(Boolean).join(' / ') || v.sku} — {vStock > 0 ? `${vStock} in stock` : 'Out of stock'}
+                              </option>
+                            );
+                          })}
+                        </select>
+
+                        <select
+                          aria-label="Exchange reason"
+                          value={exchangeForm.reason}
+                          onChange={(e) => setExchangeForm((prev) => ({ ...prev, reason: e.target.value }))}
+                          className="border border-surface-variant rounded p-2 bg-white"
+                        >
+                          <option value="wrong_size">Wrong Size / Fit</option>
+                          <option value="style_swap">Style or Color Swap</option>
+                          <option value="damaged">Damaged Item</option>
+                          <option value="wrong_item">Wrong Item Delivered</option>
+                        </select>
+
+                        <input
+                          type="number"
+                          min={1}
+                          aria-label="Exchange quantity"
+                          value={exchangeForm.quantity}
+                          onChange={(e) => setExchangeForm((prev) => ({ ...prev, quantity: Number(e.target.value) || 1 }))}
+                          className="border border-surface-variant rounded p-2 bg-white"
+                        />
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Optional exchange notes (e.g., preferred size or fit feedback)"
+                        value={exchangeForm.customerNotes}
+                        onChange={(e) => setExchangeForm((prev) => ({ ...prev, customerNotes: e.target.value }))}
+                        className="w-full border border-surface-variant rounded p-2 bg-white"
+                      />
+                      <button
+                        type="submit"
+                        disabled={isSubmittingExchange}
+                        className="bg-primary text-white px-4 py-2 rounded uppercase tracking-wider font-semibold text-[11px] disabled:opacity-60"
+                      >
+                        {isSubmittingExchange ? 'Submitting Exchange...' : 'Submit Exchange Request'}
+                      </button>
+                    </form>
+                  )}
                   {customerExchanges.length === 0 ? (
                     <div className="border border-surface-variant/60 rounded p-6 text-center text-secondary">
                       No exchange requests yet.
@@ -1081,6 +1776,226 @@ export default function AccountPage() {
                     ))
                   )}
                 </div>
+              </div>
+            )}
+
+            {/* MY REVIEWS TAB */}
+            {activeTab === 'reviews' && (
+              <div className="space-y-6 text-xs">
+                <div>
+                  <h2 className="font-serif text-xl font-medium text-on-surface">My Product Reviews</h2>
+                  <p className="text-secondary font-light mt-0.5">
+                    Edit or remove your submitted atelier product reviews.
+                  </p>
+                </div>
+
+                {reviewActionFeedback && (
+                  <div
+                    role="status"
+                    className={`p-3 rounded border ${
+                      reviewActionFeedback.type === 'success'
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-rose-200 bg-rose-50 text-rose-700'
+                    }`}
+                  >
+                    {reviewActionFeedback.message}
+                  </div>
+                )}
+
+                {customerReviews.length === 0 ? (
+                  <div className="border border-surface-variant/60 rounded p-8 text-center text-secondary">
+                    You have not submitted any product reviews yet.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {customerReviews.map((rev) => {
+                      const isEditing = editingReviewId === rev.id;
+                      return (
+                        <div key={String(rev.id)} className="border border-surface-variant/60 rounded-lg p-4 space-y-3">
+                          <div className="flex flex-wrap justify-between items-center gap-2">
+                            <div>
+                              {rev.productSlug ? (
+                                <Link
+                                  href={`/products/${rev.productSlug}`}
+                                  className="font-serif text-sm font-medium text-on-surface hover:underline"
+                                >
+                                  {rev.productName || rev.productSlug}
+                                </Link>
+                              ) : (
+                                <span className="font-serif text-sm font-medium text-on-surface">
+                                  {rev.productName || 'Product Review'}
+                                </span>
+                              )}
+                              <div className="flex items-center gap-2 text-[11px] text-secondary mt-0.5">
+                                <span>Rating: {rev.rating}/5</span>
+                                {rev.createdAt && <span>• {formatDate(rev.createdAt)}</span>}
+                              </div>
+                            </div>
+                            <span className="px-2 py-0.5 rounded bg-surface-container font-medium text-on-surface">
+                              {rev.status || 'Pending'}
+                            </span>
+                          </div>
+
+                          {isEditing ? (
+                            <form
+                              onSubmit={async (e) => {
+                                e.preventDefault();
+                                if (isSavingReview) return;
+                                setReviewActionFeedback(null);
+                                if (editReviewForm.content.trim().length < 10) {
+                                  setReviewActionFeedback({
+                                    type: 'error',
+                                    message: 'Review content must be at least 10 characters.',
+                                  });
+                                  return;
+                                }
+                                setIsSavingReview(true);
+                                try {
+                                  const res = await serviceApi.updateReview(rev.id, {
+                                    rating: editReviewForm.rating,
+                                    title: editReviewForm.title.trim() || null,
+                                    content: editReviewForm.content.trim(),
+                                  });
+                                  const updated = res?.data?.review;
+                                  setCustomerReviews((prev) =>
+                                    prev.map((r) =>
+                                      r.id === rev.id
+                                        ? {
+                                            ...r,
+                                            rating: updated?.rating ?? editReviewForm.rating,
+                                            title: updated?.title ?? editReviewForm.title.trim(),
+                                            content: updated?.content ?? editReviewForm.content.trim(),
+                                            status: updated?.status ?? r.status,
+                                          }
+                                        : r
+                                    )
+                                  );
+                                  setEditingReviewId(null);
+                                  setReviewActionFeedback({ type: 'success', message: 'Review updated successfully.' });
+                                } catch (err: any) {
+                                  setReviewActionFeedback({
+                                    type: 'error',
+                                    message: err?.message || 'Unable to update review.',
+                                  });
+                                } finally {
+                                  setIsSavingReview(false);
+                                }
+                              }}
+                              className="space-y-3 pt-2 border-t border-surface-variant/40"
+                            >
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                  <label htmlFor={`rev-rating-${rev.id}`} className="block font-semibold uppercase tracking-wider mb-1">
+                                    Rating *
+                                  </label>
+                                  <select
+                                    id={`rev-rating-${rev.id}`}
+                                    value={editReviewForm.rating}
+                                    onChange={(e) => setEditReviewForm((prev) => ({ ...prev, rating: Number(e.target.value) }))}
+                                    className="w-full border border-surface-variant rounded p-2 bg-white"
+                                  >
+                                    {[5, 4, 3, 2, 1].map((n) => (
+                                      <option key={n} value={n}>
+                                        {n} {n === 1 ? 'Star' : 'Stars'}
+                                      </option>
+                                    ))}
+                                  </select>
+                                </div>
+                                <div>
+                                  <label htmlFor={`rev-title-${rev.id}`} className="block font-semibold uppercase tracking-wider mb-1">
+                                    Review Title
+                                  </label>
+                                  <input
+                                    id={`rev-title-${rev.id}`}
+                                    type="text"
+                                    value={editReviewForm.title}
+                                    onChange={(e) => setEditReviewForm((prev) => ({ ...prev, title: e.target.value }))}
+                                    className="w-full border border-surface-variant rounded p-2 bg-white"
+                                  />
+                                </div>
+                              </div>
+                              <div>
+                                <label htmlFor={`rev-content-${rev.id}`} className="block font-semibold uppercase tracking-wider mb-1">
+                                  Review Content *
+                                </label>
+                                <textarea
+                                  id={`rev-content-${rev.id}`}
+                                  rows={3}
+                                  value={editReviewForm.content}
+                                  onChange={(e) => setEditReviewForm((prev) => ({ ...prev, content: e.target.value }))}
+                                  className="w-full border border-surface-variant rounded p-2 bg-white"
+                                />
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="submit"
+                                  disabled={isSavingReview}
+                                  className="bg-primary text-white px-4 py-1.5 rounded uppercase tracking-wider font-semibold text-[11px] disabled:opacity-60"
+                                >
+                                  {isSavingReview ? 'Saving...' : 'Save Review'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingReviewId(null)}
+                                  className="px-3 py-1.5 rounded border border-surface-variant text-secondary hover:text-black text-[11px]"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            </form>
+                          ) : (
+                            <>
+                              {rev.title && <p className="font-medium text-on-surface">{rev.title}</p>}
+                              <p className="text-secondary leading-relaxed">{rev.content}</p>
+                              <div className="flex items-center gap-2 pt-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingReviewId(rev.id);
+                                    setEditReviewForm({
+                                      rating: rev.rating || 5,
+                                      title: rev.title || '',
+                                      content: rev.content || '',
+                                    });
+                                    setReviewActionFeedback(null);
+                                  }}
+                                  className="px-3 py-1 rounded border border-surface-variant hover:border-black font-semibold text-on-surface text-[11px]"
+                                >
+                                  Edit Review
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={busyReviewId === rev.id}
+                                  onClick={async () => {
+                                    if (!window.confirm('Delete this review permanently?')) return;
+                                    setBusyReviewId(rev.id);
+                                    setReviewActionFeedback(null);
+                                    try {
+                                      await serviceApi.deleteReview(rev.id);
+                                      setCustomerReviews((prev) => prev.filter((r) => r.id !== rev.id));
+                                      setReviewActionFeedback({ type: 'success', message: 'Review deleted successfully.' });
+                                    } catch (err: any) {
+                                      setReviewActionFeedback({
+                                        type: 'error',
+                                        message: err?.message || 'Unable to delete review.',
+                                      });
+                                    } finally {
+                                      setBusyReviewId(null);
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1 px-3 py-1 rounded border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold text-[11px] disabled:opacity-50"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>{busyReviewId === rev.id ? 'Deleting...' : 'Delete'}</span>
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1299,7 +2214,7 @@ export default function AccountPage() {
                 )}
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
     </div>

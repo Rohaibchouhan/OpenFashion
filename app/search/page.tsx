@@ -211,7 +211,7 @@ function SearchPageContent() {
             />
           </aside>
 
-          <main className="lg:col-span-3">
+          <section aria-label="Search results" className="lg:col-span-3">
             <ActiveFilterChips
               filters={filters}
               setFilters={setFilters}
@@ -292,7 +292,7 @@ function SearchPageContent() {
                 )}
               </>
             )}
-          </main>
+          </section>
         </div>
       </div>
 
